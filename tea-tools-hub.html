@@ -60,6 +60,16 @@ body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-
 .tag-new{background:var(--tag-new-bg);color:var(--tag-new);}
 .tag-pm{background:var(--tag-pm-bg);color:var(--tag-pm);}
 .tag-soon{background:var(--tab-inactive);color:var(--muted);}
+.sec-pro{color:var(--orange);border-bottom-color:rgba(232,101,10,.45);margin-top:22px;}
+.tool-card.pro{border-color:rgba(232,101,10,.45);background:linear-gradient(135deg,var(--card) 60%,rgba(232,101,10,.07));}
+.tool-card.pro::before{transform:scaleY(1);}
+.tool-card.pro .tool-num{color:rgba(232,101,10,.28);}
+.lock{font-size:15px;vertical-align:middle;margin-left:4px;}
+.tag-pro{background:var(--orange);color:#fff;font-weight:700;}
+.pro-note{grid-column:1/-1;font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted);letter-spacing:.5px;padding:4px 2px 0;}
+.pro-note strong{color:var(--text);}
+.install-btn{display:none;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;color:#fff;background:var(--orange);text-transform:uppercase;border:1px solid var(--orange);padding:8px 14px;cursor:pointer;}
+.install-btn.show{display:inline-block;}
 .tool-arrow{position:absolute;bottom:18px;right:18px;font-size:16px;color:rgba(232,101,10,.3);transition:color .2s;}
 .tool-card:hover .tool-arrow{color:var(--orange);}
 .cta-section{border-top:2px solid rgba(232,101,10,.25);border-bottom:2px solid rgba(232,101,10,.25);padding:48px 32px;text-align:center;}
@@ -80,12 +90,16 @@ body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-
   .join-btn{display:none;}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#E8650A">
+<script src="tea-pwa.js" defer></script>
 </head>
 <body>
 <script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
 <div class="header">
   <div class="logo">THE EXCAVATION ACADEMY</div>
   <div class="header-right">
+    <button class="install-btn" id="installBtn">&#11015; Install App</button>
     <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button>
     <a class="join-btn" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">Join Free &#8594;</a>
   </div>
@@ -94,7 +108,7 @@ body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-
 <div class="hero">
   <div class="hero-label">&#8212; Field &amp; Office Tools</div>
   <div class="hero-title">TOOLS BUILT FOR<br>THE PEOPLE <span>ON SITE.</span></div>
-  <div class="hero-sub">Built from <strong>25 years in construction and 17 years as a civil excavation superintendent.</strong> Quick calculations for the field. Estimating tools for the office. No fluff.</div>
+  <div class="hero-sub">Built from <strong>25 years in construction and 17 years as a civil excavation superintendent.</strong> Quick calculations for the field. Estimating tools for the office. No fluff. <strong>Install it as an app</strong> and every tool works with no signal.</div>
 </div>
 
 <div class="tabs-wrap">
@@ -222,6 +236,24 @@ body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-
       <div class="tool-desc">Estimate BCY/day per machine type, days to complete a volume, and cost per CY at your hourly rate.</div>
       <div class="tool-tags"><span class="tag tag-soon">COMING SOON</span></div>
     </a>
+
+    <div class="sec-div sec-pro">ACADEMY PRO TOOLS &#8212; MEMBERS ONLY</div>
+
+    <a class="tool-card pro" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">
+      <div class="tool-num">P1</div><div class="tool-icon">&#9968;</div>
+      <div class="tool-name">CUT &amp; FILL PRO <span class="lock">&#128274;</span></div>
+      <div class="tool-desc">Multiple areas totalled into one job. Swell and shrink handled properly. Your truck size, your haul cycle. Save jobs by name and print a client-ready quote sheet.</div>
+      <div class="tool-tags"><span class="tag tag-pro">ACADEMY &middot; $49/MO</span><span class="tag tag-use">Owners &middot; Estimators</span></div>
+      <div class="tool-arrow">&#8594;</div>
+    </a>
+    <a class="tool-card pro" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">
+      <div class="tool-num">P2</div><div class="tool-icon">&#128208;</div>
+      <div class="tool-name">PIPE SLOPE PRO <span class="lock">&#128274;</span></div>
+      <div class="tool-desc">Chain runs manhole to manhole. Real minimum-grade and velocity checks by pipe size. Red flag on any run that fails. Profile drawing, saved jobs, printable grade sheet.</div>
+      <div class="tool-tags"><span class="tag tag-pro">ACADEMY &middot; $49/MO</span><span class="tag tag-use">Foremen &middot; Supers</span></div>
+      <div class="tool-arrow">&#8594;</div>
+    </a>
+    <div class="pro-note">Pro tools are unlocked inside the Academy tier on Skool. Members find the links in the <strong>Pro Field Tools</strong> lesson. 7-day free trial.</div>
   </div>
 </div>
 
@@ -282,6 +314,12 @@ function toggleTheme(){
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';
 }
 (function(){document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+(function(){var b=document.getElementById('installBtn');var dp=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;b.classList.add('show');});
+var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(ios&&!standalone)b.classList.add('show');
+b.addEventListener('click',function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;b.classList.remove('show');});}else{alert(ios?'Tap the Share button at the bottom of Safari, then "Add to Home Screen".':'Open your browser menu (\u22EE) and tap "Add to Home screen" or "Install app".');}});
+window.addEventListener('appinstalled',function(){b.classList.remove('show');});})();
 function switchTab(name,btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));

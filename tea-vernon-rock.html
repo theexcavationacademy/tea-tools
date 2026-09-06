@@ -756,7 +756,7 @@ function flash(){
 }
 function haptic(){ if(navigator.vibrate) navigator.vibrate(50); }
 
-if('serviceWorker' in navigator) navigator.serviceWorker.register('tea-sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();
 </script>
 </body>

@@ -1,0 +1,24 @@
+{
+  "name": "T.E.A. Field Tools — The Excavation Academy",
+  "short_name": "T.E.A. Tools",
+  "description": "Free field and office calculators for civil excavation. Pipe slope, cut and fill, compaction, truck loads, shoring. Works offline.",
+  "id": "/tea-tools/",
+  "start_url": "/tea-tools/tea-tools-hub.html?source=pwa",
+  "scope": "/tea-tools/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#E8650A",
+  "lang": "en",
+  "categories": ["utilities", "productivity", "business"],
+  "icons": [
+    { "src": "/tea-tools/tea-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/tea-tools/tea-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/tea-tools/tea-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Pipe Slope & Grade", "url": "/tea-tools/tea-tool-pipe-slope.html", "icons": [{ "src": "/tea-tools/tea-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cut & Fill Estimator", "url": "/tea-tools/tea-tool-cut-fill.html", "icons": [{ "src": "/tea-tools/tea-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Truck Load Calculator", "url": "/tea-tools/tea-tool-truck-load.html", "icons": [{ "src": "/tea-tools/tea-icon-192.png", "sizes": "192x192" }] }
+  ]
+}

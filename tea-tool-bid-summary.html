@@ -64,6 +64,9 @@ input:focus,select:focus{border-color:var(--orange);}
 @media print{.header,.tool-actions,.cta-bar,.footer,.card:not(.bid-sheet){display:none!important;}.results{display:block!important;}body{background:#fff!important;}}
 @media(max-width:700px){.line-header,.line-row{grid-template-columns:1fr 1fr;}.line-header span:nth-child(n+3),.line-row>*:nth-child(n+3){display:none;}.tool-actions{flex-direction:column;}.cta-bar{flex-direction:column;}.bid-total-value{font-size:32px;}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#E8650A">
+<script src="tea-pwa.js" defer></script>
 </head>
 <body>
 <script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>

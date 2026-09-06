@@ -66,6 +66,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--orange);}
 @media print{.header,.tool-actions,.cta-bar,.footer,.card:not(.co-sheet){display:none!important;}.results{display:block!important;}body{background:#fff!important;}}
 @media(max-width:640px){.grid2,.grid3,.result-grid{grid-template-columns:1fr 1fr;}.tool-actions{flex-direction:column;}.cta-bar{flex-direction:column;}.co-header-bar{flex-direction:column;gap:12px;}.co-meta{text-align:left;}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#E8650A">
+<script src="tea-pwa.js" defer></script>
 </head>
 <body>
 <script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
