@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pipe Slope Pro — The Excavation Academy</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/tea-tools/manifest.webmanifest">
+<meta name="theme-color" content="#E8650A">
+<script src="/tea-tools/tea-pwa.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600;700&display=swap');
+:root{--orange:#E8650A;--bg:#f5f3ee;--panel:#fff;--inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input:#faf9f6;--green:#1e8449;--red:#c0392b;--amber:#b9770e;--blue:#2471a3;}
+body.dark{--bg:#0a0a0a;--panel:#141414;--inner:#1b1b1b;--border:#2a2a2a;--text:#e6e6e6;--muted:#8a8580;--input:#111;--green:#2ecc71;--red:#e74c3c;--amber:#f39c12;--blue:#3498db;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;transition:background .2s,color .2s;padding-bottom:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+.header{background:var(--panel);border-bottom:3px solid var(--orange);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:50}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--orange);letter-spacing:3px;line-height:1}
+.logo small{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:3px}
+.hdr-btns{display:flex;gap:6px;align-items:center}
+.hbtn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:7px 10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.hbtn:hover{border-color:var(--orange);color:var(--orange)}
+.hbtn.pro{border-color:var(--orange);color:var(--orange);font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.tool-title{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:2px;line-height:.95}
+.tool-title span{color:var(--orange)}
+.tool-sub{font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--border);background:var(--panel)}
+.seg button{background:none;border:0;padding:9px 16px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--orange);color:#fff}
+.card{background:var(--panel);border:1px solid var(--border);padding:18px;margin-bottom:16px}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--orange);letter-spacing:2px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card-title .hint{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;color:var(--muted)}
+.g{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--border);padding:11px 12px;font-size:16px;outline:none;border-radius:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+input:disabled{opacity:.55}
+textarea{min-height:60px;resize:vertical}
+.unit{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--orange);letter-spacing:1px;margin-left:4px}
+/* runs */
+.run{background:var(--inner);border:1px solid var(--border);border-left:4px solid var(--muted);padding:14px;margin-bottom:12px}
+.run.pass{border-left-color:var(--green)}.run.fail{border-left-color:var(--red)}.run.warn{border-left-color:var(--amber)}.run.na{border-left-color:var(--blue)}
+.run-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.run-top .num{font-family:'Bebas Neue';font-size:22px;color:var(--muted);letter-spacing:1px}
+.run-top .mh{flex:1;min-width:110px;font-weight:600}
+.arrow{color:var(--orange);font-size:20px}
+.status{margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;padding:6px 12px;color:#fff;background:var(--muted)}
+.pass .status{background:var(--green)}.fail .status{background:var(--red)}.warn .status{background:var(--amber)}.na .status{background:var(--blue)}
+.del{background:none;border:1px solid var(--border);color:var(--muted);padding:8px 11px;cursor:pointer;font-size:15px;line-height:1}
+.del:hover{border-color:var(--red);color:var(--red)}
+.mode{display:inline-flex;border:1px solid var(--border);overflow:hidden;width:100%}
+.mode button{flex:1;border:0;background:var(--panel);padding:10px 6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;font-size:12px;color:var(--muted);cursor:pointer;text-transform:uppercase}
+.mode button.on{background:var(--orange);color:#fff}
+.run-out{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.ro{background:var(--panel);border:1px solid var(--border);padding:10px 8px;text-align:center}
+.ro b{display:block;font-family:'Bebas Neue',sans-serif;font-size:24px;line-height:1}
+.ro span{display:block;font-family:'Barlow Condensed',sans-serif;font-size:10.5px;letter-spacing:1.3px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ro.bad b{color:var(--red)}.ro.good b{color:var(--green)}.ro.amb b{color:var(--amber)}
+.msg{font-family:'Barlow Condensed',sans-serif;font-size:14px;margin-top:10px;padding:8px 10px;border:1px solid var(--border);background:var(--panel)}
+.msg.fail{border-color:var(--red);color:var(--red)}.msg.warn{border-color:var(--amber);color:var(--amber)}.msg.pass{border-color:var(--green);color:var(--green)}
+.add{width:100%;border:2px dashed var(--border);background:none;color:var(--muted);padding:14px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;cursor:pointer}
+.add:hover{border-color:var(--orange);color:var(--orange)}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--inner);border:1px solid var(--border);padding:14px 10px;text-align:center;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;left:0;top:0;height:3px;width:100%;background:var(--orange)}
+.kpi.ok::after{background:var(--green)}.kpi.bad::after{background:var(--red)}
+.kpi .v{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1}
+.kpi .v em{font-style:normal;font-size:16px;color:var(--orange);margin-left:3px}
+.kpi .l{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.kpi.bad .v{color:var(--red)}.kpi.ok .v{color:var(--green)}
+#profile{width:100%;height:auto;display:block;background:var(--inner);border:1px solid var(--border)}
+table.t{width:100%;border-collapse:collapse;font-family:'Barlow Condensed',sans-serif;font-size:15px}
+.t th{text-align:left;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;padding:8px;border-bottom:1px solid var(--border)}
+.t td{padding:9px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t .st{display:inline-block;font-size:11px;letter-spacing:1.5px;padding:2px 7px;color:#fff;border-radius:2px;background:var(--muted)}
+.t .st.pass{background:var(--green)}.t .st.fail{background:var(--red)}.t .st.warn{background:var(--amber)}.t .st.na{background:var(--blue)}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.stake{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:end}
+.stake-out{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:2px solid var(--orange);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:60;flex-wrap:wrap}
+.bar button{font-family:"Bebas Neue",sans-serif;font-size:15px;letter-spacing:1.5px;padding:12px 8px;border:1px solid var(--border);background:var(--inner);color:var(--text);cursor:pointer;flex:1;min-width:0;max-width:220px;white-space:nowrap}
+.bar button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:100;align-items:flex-end;justify-content:center}
+.drawer.open{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:620px;max-height:80vh;overflow:auto;border-top:3px solid var(--orange);padding:18px}
+.sheet h3{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.job{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);margin-bottom:8px;background:var(--inner)}
+.job .jn{font-weight:700;font-size:16px}.job .jm{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted)}
+.job .acts{display:flex;gap:6px}
+.job .acts button{border:1px solid var(--border);background:none;padding:7px 10px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1.5px;cursor:pointer;color:var(--text)}
+.job .acts button.warn:hover{border-color:var(--red);color:var(--red)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid var(--orange);padding:10px 18px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1.5px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.cta{background:linear-gradient(135deg,#1a0f00,#110a00);border:1px solid rgba(232,101,10,.35);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px}
+.cta span{color:var(--orange)}
+@media(max-width:820px){.g6{grid-template-columns:repeat(3,1fr)}.run-out{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:1fr 1fr}.tool-title{font-size:38px}.hbtn.hide-m{display:none}.stake{grid-template-columns:1fr 1fr}.stake>:first-child{grid-column:1/-1}}
+@media(max-width:480px){.g3,.g4,.g6{grid-template-columns:1fr 1fr}.run-out{grid-template-columns:1fr 1fr}}
+#report{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;color:#000!important;padding:0}
+  .header,.wrap,.bar,.drawer,.toast,#teaInstall{display:none!important}
+  #report{display:block;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11.5px}
+  #report .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #E8650A;padding-bottom:10px;margin-bottom:12px}
+  #report .rh h1{font-size:22px;letter-spacing:1px;margin:0}
+  #report .rh .co{text-align:right;font-size:11px;color:#444}
+  #report .rh .co b{display:block;font-size:14px;color:#E8650A;letter-spacing:2px}
+  #report .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px;margin-bottom:12px}
+  #report .meta div span{display:block;font-size:9px;letter-spacing:1.5px;color:#777;text-transform:uppercase}
+  #report table{width:100%;border-collapse:collapse;margin-bottom:12px}
+  #report th{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;text-align:left;border-bottom:1.5px solid #000;padding:5px 4px;color:#333}
+  #report td{padding:5px 4px;border-bottom:1px solid #ddd}
+  #report td.n,#report th.n{text-align:right;font-variant-numeric:tabular-nums}
+  #report .FAIL{color:#c0392b;font-weight:bold}#report .WARN{color:#b9770e;font-weight:bold}#report .PASS{color:#1e8449;font-weight:bold}
+  #report svg{width:100%;height:auto;border:1px solid #ccc;margin:8px 0 12px}
+  #report .notes{white-space:pre-wrap;border:1px solid #ccc;padding:8px;min-height:36px;margin-bottom:12px}
+  #report .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px}
+  #report .sig div{border-top:1px solid #000;padding-top:4px;font-size:10px;color:#555}
+  #report .ft{margin-top:14px;font-size:9px;color:#777;border-top:1px solid #ccc;padding-top:6px}
+}
+</style>
+</head>
+<body>
+<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
+
+<div class="header">
+  <div class="logo">THE EXCAVATION ACADEMY<small>ACADEMY PRO TOOLS</small></div>
+  <div class="hdr-btns">
+    <a class="hbtn hide-m" href="/tea-tools/tea-tools-hub.html">&#8592; Hub</a>
+    <button class="hbtn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="title-row">
+    <div>
+      <div class="tool-title">PIPE SLOPE <span>PRO</span></div>
+      <div class="tool-sub">Manhole-to-manhole run sheet &middot; min grade &amp; velocity checks &middot; profile &middot; stake check</div>
+    </div>
+    <div class="seg" id="unitSeg">
+      <button class="on" data-u="m" onclick="setUnits('m')">METRIC</button>
+      <button data-u="ft" onclick="setUnits('ft')">IMPERIAL</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">JOB DETAILS <span class="hint">shows on the grade sheet</span></div>
+    <div class="g g4">
+      <div><label>Job / Line</label><input data-k="jobName" placeholder="e.g. Oak St sanitary — MH1 to MH4"></div>
+      <div><label>Client / Contractor</label><input data-k="client" placeholder="Optional"></div>
+      <div><label>Date</label><input data-k="date" type="date"></div>
+      <div><label>Prepared By</label><input data-k="preparedBy" placeholder="Your name"></div>
+    </div>
+    <div class="g g4" style="margin-top:12px">
+      <div><label>Pipe Type (default)</label><select data-k="ptype" id="ptype">
+        <option value="san">Sanitary Sewer (gravity)</option><option value="storm">Storm Sewer (gravity)</option><option value="tile">Drain Tile / Perf</option><option value="water">Water Main (pressure)</option><option value="force">Force Main (pressure)</option></select></div>
+      <div><label>Manning's n</label><input data-k="n" type="number" step="0.001" placeholder="0.013"></div>
+      <div><label>Max Velocity <span class="unit" data-vel></span></label><input data-k="vmax" type="number" step="0.1" placeholder=""></div>
+      <div><label>Spec Min Slope Override %</label><input data-k="minOverride" type="number" step="0.01" placeholder="blank = use table"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">RUNS <span class="hint" id="runHint">downstream invert of one run feeds the next</span></div>
+    <div id="runs"></div>
+    <button class="add" onclick="addRun()">+ ADD RUN (NEXT MANHOLE)</button>
+  </div>
+
+  <div class="card" id="resCard">
+    <div class="card-title">LINE SUMMARY <span class="hint">updates live</span></div>
+    <div class="kpis" id="kpis"></div>
+    <svg id="profile" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
+    <div style="overflow-x:auto;margin-top:14px"><table class="t" id="tbl"></table></div>
+    <div class="note" id="tableNote"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">STAKE CHECK <span class="hint">design invert at any point along a run</span></div>
+    <div class="stake">
+      <div><label>Run</label><select id="stakeRun"></select></div>
+      <div><label>Distance from US MH <span class="unit" data-len></span></label><input id="stakeDist" type="number" step="0.1" placeholder="e.g. 23.5"></div>
+      <div><label>Existing Ground / Laser Reading <span class="unit" data-len></span></label><input id="stakeGround" type="number" step="0.001" placeholder="optional"></div>
+    </div>
+    <div class="stake-out" id="stakeOut"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">NOTES</div>
+    <textarea data-k="notes" placeholder="e.g. Inverts from IFC sheet C-301 rev 2. Spec min grade 0.5% per municipal standard. Drop MH at MH3."></textarea>
+  </div>
+
+  <div class="cta">
+    <div>Academy Pro tool &middot; <span>The Excavation Academy</span> &middot; Built by a career civil excavation superintendent. Want a change? Post in the Pro Tools thread.</div>
+    <a class="hbtn pro" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">OPEN SKOOL &#8594;</a>
+  </div>
+</div>
+
+<div class="bar">
+  <button onclick="openJobs()">&#128193; JOBS</button>
+  <button onclick="saveJob()">&#128190; SAVE</button>
+  <button onclick="copySummary()">&#128203; COPY</button>
+  <button class="pri" onclick="printSheet()">&#128424; GRADE SHEET</button>
+</div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeJobs()">
+  <div class="sheet">
+    <h3>SAVED LINES <button class="hbtn" onclick="closeJobs()">CLOSE</button></h3>
+    <div id="jobList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="hbtn" onclick="newJob()">+ NEW BLANK</button>
+      <button class="hbtn" onclick="exportJSON()">EXPORT BACKUP</button>
+      <label class="hbtn" style="cursor:pointer">IMPORT BACKUP<input type="file" accept="application/json" style="display:none" onchange="importJSON(this)"></label>
+    </div>
+    <p class="note">Saved on this device only. Export a backup before clearing your browser or switching phones.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="report"></div>
+
+<script>
+/* ---------------- reference data ----------------
+   Minimum gravity-sewer slopes (%) by nominal diameter, based on 0.6 m/s (2 ft/s) full-flow, n=0.013
+   (Ten States Standards / GLUMRB). 100 & 150 use common plumbing/municipal minimums.
+   ALWAYS defer to the project spec — use the override field when the spec differs. */
+const MIN_SLOPE = {100:1.00, 150:0.60, 200:0.40, 250:0.28, 300:0.22, 350:0.17, 375:0.15, 400:0.14, 450:0.12, 525:0.10, 600:0.08, 675:0.067, 750:0.058, 825:0.052, 900:0.046, 1050:0.040, 1200:0.033};
+const DIAS_M  = [100,150,200,250,300,375,450,525,600,675,750,900,1050,1200];
+const DIAS_FT = [4,6,8,10,12,15,18,21,24,27,30,36,42,48];
+const IN_TO_MM = {4:100,6:150,8:200,10:250,12:300,15:375,18:450,21:525,24:600,27:675,30:750,36:900,42:1050,48:1200};
+const TYPES = {san:'Sanitary', storm:'Storm', tile:'Drain tile', water:'Water main', force:'Force main'};
+const PRESSURE = {water:true, force:true};
+
+let units='m', state=blank(), saveTimer=null;
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function blank(){ return {id:uid(), jobName:'', client:'', date:new Date().toISOString().slice(0,10), preparedBy:'', ptype:'san', n:'', vmax:'', minOverride:'', notes:'', units:'m', runs:[], updated:Date.now()}; }
+function newRun(prev){
+  const r={id:uid(), from:'', to:'', len:'', dia: units==='m'?200:8, ptype:'', mode:'ds', usInv:'', dsInv:'', slope:'', drop:'0', usRim:'', dsRim:'', minOv:''};
+  if(prev){ r.from = prev.to || ''; r.dia = prev.dia; }
+  return r;
+}
+const U={ m:{len:'m',vel:'m/s',dia:'mm',rate:'mm/m',velMax:3.0,fmtRate:s=>(s*10).toFixed(1)+' mm/m'},
+          ft:{len:'ft',vel:'ft/s',dia:'in',rate:'in/ft',velMax:10,fmtRate:s=>(s*0.12).toFixed(3)+' in/ft'} };
+
+/* ---------------- units ---------------- */
+function setUnits(u){
+  if(u!==units){ // convert diameters between systems
+    state.runs.forEach(r=>{ if(u==='ft'){ const i=DIAS_M.indexOf(+r.dia); r.dia = i>=0?DIAS_FT[i]:8; } else { const i=DIAS_FT.indexOf(+r.dia); r.dia = i>=0?DIAS_M[i]:200; } });
+  }
+  units=u; state.units=u;
+  document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===u));
+  document.querySelectorAll('[data-len]').forEach(e=>e.textContent=U[u].len);
+  document.querySelectorAll('[data-vel]').forEach(e=>e.textContent=U[u].vel);
+  document.querySelector('[data-k="vmax"]').placeholder = U[u].velMax;
+  renderRuns(); calc(); scheduleSave();
+}
+
+/* ---------------- runs UI ---------------- */
+function addRun(){ const prev=state.runs[state.runs.length-1]; state.runs.push(newRun(prev)); renderRuns(); calc(); scheduleSave(); }
+function removeRun(id){ state.runs=state.runs.filter(r=>r.id!==id); renderRuns(); calc(); scheduleSave(); }
+function upd(id,k,v){ const r=state.runs.find(x=>x.id===id); if(!r) return; const old=r[k]; r[k]=v;
+  if(k==='to'){ const i=state.runs.indexOf(r), nx=state.runs[i+1]; if(nx && (nx.from===''||nx.from===old)){ nx.from=v; const el=document.querySelectorAll('#runs .run')[i+1]; if(el){ const inp=el.querySelectorAll('input.mh')[0]; if(inp&&document.activeElement!==inp) inp.value=v; } } }
+  if(k==='mode'||k==='ptype') renderRuns(); calc(); patchRuns(); scheduleSave(); }
+function roClass(c){ return c.status==='fail'?'bad':c.status==='pass'?'good':c.status==='warn'?'amb':''; }
+function patchRuns(){
+  const res=state._calc; if(!res) return; const len=U[units].len;
+  document.querySelectorAll('#runs .run').forEach((el,i)=>{
+    const c=res.runs[i]; if(!c) return;
+    el.className='run '+c.status;
+    el.querySelector('.status').textContent=c.label;
+    const ro=el.querySelectorAll('.run-out .ro');
+    ro[0].className='ro '+roClass(c); ro[0].querySelector('b').textContent=isFinite(c.slope)?c.slope.toFixed(2)+'%':'—';
+    ro[1].querySelector('b').textContent=isFinite(c.slope)?U[units].fmtRate(c.slope):'—';
+    ro[2].querySelector('b').textContent=isFinite(c.fall)?c.fall.toFixed(3):'—';
+    ro[3].querySelector('b').textContent=isFinite(c.dsInv)?c.dsInv.toFixed(3):'—';
+    ro[4].className='ro '+(c.vStatus==='fast'?'amb':c.vStatus==='slow'?'bad':''); ro[4].querySelector('b').textContent=isFinite(c.vel)?c.vel.toFixed(2):'—';
+    let m=el.querySelector('.msg'); if(c.msg){ if(!m){ m=document.createElement('div'); el.appendChild(m);} m.className='msg '+c.status; m.textContent=c.msg; } else if(m) m.remove();
+    // chained US invert shows the computed value when left blank
+    if(i>0 && state.runs[i].usInv===''){ const inp=el.querySelectorAll('.g6')[1].querySelector('input'); if(inp && document.activeElement!==inp) inp.value=isFinite(c.usInv)?c.usInv.toFixed(3):''; }
+    // min-slope placeholder
+    const mo=el.querySelectorAll('.g6')[1].querySelectorAll('input'); const last=mo[mo.length-1]; if(last) last.placeholder=isFinite(c.minReq)?c.minReq:'—';
+  });
+  document.getElementById('runHint').textContent = state.runs.length? `${state.runs.length} run${state.runs.length==1?'':'s'} · ${res.fails} fail · ${res.warns} warn` : 'downstream invert of one run feeds the next';
+  // stake dropdown labels
+  const sel=document.getElementById('stakeRun'); Array.from(sel.options).forEach((o,i)=>{ const r=state.runs[i]; if(r) o.textContent=`${i+1}: ${r.from||'MH'} → ${r.to||'MH'}`; });
+}
+function num(v){const n=parseFloat(v);return isFinite(n)?n:NaN}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function renderRuns(){
+  const host=document.getElementById('runs'); const len=U[units].len, dias=units==='m'?DIAS_M:DIAS_FT, du=U[units].dia;
+  const res = compute();
+  host.innerHTML = state.runs.map((r,i)=>{
+    const c=res.runs[i]; const chained = i>0;
+    const typeSel = `<select onchange="upd('${r.id}','ptype',this.value)"><option value="">Job default (${TYPES[state.ptype]})</option>${Object.keys(TYPES).map(k=>`<option value="${k}" ${r.ptype===k?'selected':''}>${TYPES[k]}</option>`).join('')}</select>`;
+    return `<div class="run ${c.status}">
+      <div class="run-top">
+        <span class="num">${String(i+1).padStart(2,'0')}</span>
+        <input class="mh" value="${esc(r.from)}" placeholder="From MH" oninput="upd('${r.id}','from',this.value)">
+        <span class="arrow">&#8594;</span>
+        <input class="mh" value="${esc(r.to)}" placeholder="To MH" oninput="upd('${r.id}','to',this.value)">
+        <span class="status">${c.label}</span>
+        <button class="del" onclick="removeRun('${r.id}')">&#10005;</button>
+      </div>
+      <div class="g g6">
+        <div><label>Length <span class="unit">${len}</span></label><input type="number" step="0.01" value="${r.len}" oninput="upd('${r.id}','len',this.value)"></div>
+        <div><label>Diameter <span class="unit">${du}</span></label><select onchange="upd('${r.id}','dia',this.value)">${dias.map(d=>`<option value="${d}" ${+r.dia===d?'selected':''}>${d}</option>`).join('')}</select></div>
+        <div style="grid-column:span 2"><label>Pipe Type</label>${typeSel}</div>
+        <div style="grid-column:span 2"><label>Enter</label><div class="mode"><button class="${r.mode==='ds'?'on':''}" onclick="upd('${r.id}','mode','ds')">DS invert</button><button class="${r.mode==='slope'?'on':''}" onclick="upd('${r.id}','mode','slope')">Slope %</button><button class="${r.mode==='fall'?'on':''}" onclick="upd('${r.id}','mode','fall')">Fall</button></div></div>
+      </div>
+      <div class="g g6" style="margin-top:12px">
+        <div><label>US Invert <span class="unit">${len}</span>${chained?' <span class="unit" style="color:var(--muted)">auto</span>':''}</label><input type="number" step="0.001" value="${chained&&r.usInv===''?(isFinite(c.usInv)?c.usInv.toFixed(3):''):r.usInv}" placeholder="${chained?'from prev run':'e.g. 100.000'}" oninput="upd('${r.id}','usInv',this.value)"></div>
+        ${r.mode==='ds'?`<div><label>DS Invert <span class="unit">${len}</span></label><input type="number" step="0.001" value="${r.dsInv}" oninput="upd('${r.id}','dsInv',this.value)"></div>`
+          :r.mode==='slope'?`<div><label>Slope %</label><input type="number" step="0.01" value="${r.slope}" oninput="upd('${r.id}','slope',this.value)"></div>`
+          :`<div><label>Fall <span class="unit">${len}</span></label><input type="number" step="0.001" value="${r.slope}" oninput="upd('${r.id}','slope',this.value)"></div>`}
+        <div><label>Drop @ DS MH <span class="unit">${len}</span></label><input type="number" step="0.001" value="${r.drop}" oninput="upd('${r.id}','drop',this.value)"></div>
+        <div><label>US Rim / Cover <span class="unit">${len}</span></label><input type="number" step="0.001" value="${r.usRim}" placeholder="optional" oninput="upd('${r.id}','usRim',this.value)"></div>
+        <div><label>DS Rim / Cover <span class="unit">${len}</span></label><input type="number" step="0.001" value="${r.dsRim}" placeholder="optional" oninput="upd('${r.id}','dsRim',this.value)"></div>
+        <div><label>Min Slope % (this run)</label><input type="number" step="0.01" value="${r.minOv}" placeholder="${isFinite(c.minReq)?c.minReq:'—'}" oninput="upd('${r.id}','minOv',this.value)"></div>
+      </div>
+      <div class="run-out">
+        <div class="ro ${c.status==='fail'?'bad':c.status==='pass'?'good':c.status==='warn'?'amb':''}"><b>${isFinite(c.slope)?c.slope.toFixed(2)+'%':'—'}</b><span>Slope</span></div>
+        <div class="ro"><b>${isFinite(c.slope)?U[units].fmtRate(c.slope):'—'}</b><span>Grade rate</span></div>
+        <div class="ro"><b>${isFinite(c.fall)?c.fall.toFixed(3):'—'}</b><span>Fall ${len}</span></div>
+        <div class="ro"><b>${isFinite(c.dsInv)?c.dsInv.toFixed(3):'—'}</b><span>DS invert</span></div>
+        <div class="ro ${c.vStatus==='fast'?'amb':c.vStatus==='slow'?'bad':''}"><b>${isFinite(c.vel)?c.vel.toFixed(2):'—'}</b><span>Full-flow ${U[units].vel}</span></div>
+      </div>
+      ${c.msg?`<div class="msg ${c.status}">${c.msg}</div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('runHint').textContent = state.runs.length? `${state.runs.length} run${state.runs.length==1?'':'s'} · ${res.fails} fail · ${res.warns} warn` : 'downstream invert of one run feeds the next';
+  // stake select
+  const sel=document.getElementById('stakeRun'); const cur=sel.value;
+  sel.innerHTML = state.runs.map((r,i)=>`<option value="${i}">${i+1}: ${esc(r.from)||'MH'} → ${esc(r.to)||'MH'}</option>`).join('');
+  if(cur && sel.querySelector(`option[value="${cur}"]`)) sel.value=cur;
+}
+
+/* ---------------- engineering ---------------- */
+function compute(){
+  const nMan = num(state.n)||0.013;
+  const vmax = num(state.vmax)|| U[units].velMax;
+  const globalMin = num(state.minOverride);
+  let prevDs=NaN, prevDrop=0, totalLen=0, totalFall=0, fails=0, warns=0;
+  const runs = state.runs.map((r,i)=>{
+    const c={status:'', label:'—', msg:''};
+    const len=num(r.len);
+    let us = num(r.usInv);
+    if(i>0 && r.usInv==='' && isFinite(prevDs)) us = prevDs - prevDrop;
+    c.usInv=us;
+    let slope=NaN, ds=NaN, fall=NaN;
+    if(r.mode==='ds'){ ds=num(r.dsInv); if(isFinite(us)&&isFinite(ds)&&len>0){ fall=us-ds; slope=fall/len*100; } }
+    else if(r.mode==='slope'){ slope=num(r.slope); if(isFinite(slope)&&len>0){ fall=slope/100*len; if(isFinite(us)) ds=us-fall; } }
+    else { fall=num(r.slope); if(isFinite(fall)&&len>0){ slope=fall/len*100; if(isFinite(us)) ds=us-fall; } }
+    c.slope=slope; c.dsInv=ds; c.fall=fall; c.len=len;
+    const type = r.ptype || state.ptype; c.type=type;
+    const diaMM = units==='m'? +r.dia : IN_TO_MM[+r.dia];
+    c.diaMM=diaMM;
+    // min slope
+    let minReq = isFinite(num(r.minOv)) ? num(r.minOv) : isFinite(globalMin) ? globalMin : (type==='tile'?0.10:(MIN_SLOPE[diaMM]??NaN));
+    if(PRESSURE[type]) minReq=NaN;
+    c.minReq=minReq;
+    // velocity (Manning, full flow). D in m.
+    if(isFinite(slope)&&slope>0){
+      const D=diaMM/1000, R=D/4; const v=(1/nMan)*Math.pow(R,2/3)*Math.sqrt(slope/100); // m/s
+      c.vel = units==='m'? v : v*3.28084;
+    } else c.vel=NaN;
+    // depths
+    const usRim=num(r.usRim), dsRim=num(r.dsRim);
+    c.usDepth = isFinite(usRim)&&isFinite(us)? usRim-us : NaN;
+    c.dsDepth = isFinite(dsRim)&&isFinite(ds)? dsRim-ds : NaN;
+    // status
+    if(!isFinite(slope)){ c.status=''; c.label='ENTER DATA'; }
+    else if(PRESSURE[type]){ c.status='na'; c.label='PRESSURE'; c.msg=`${TYPES[type]}: no minimum grade applies. Slope shown for cover/profile only. Watch for high points that need air release.`; }
+    else if(slope<=0){ c.status='fail'; c.label='FAIL'; c.msg='Pipe is flat or running uphill. Downstream invert must be lower than upstream.'; fails++; }
+    else if(isFinite(minReq)&&slope<minReq){ c.status='fail'; c.label='FAIL'; c.msg=`Too flat. ${slope.toFixed(2)}% is below the ${minReq}% minimum for ${units==='m'?diaMM+' mm':r.dia+'"'} ${TYPES[type].toLowerCase()}. Needs ${((minReq/100*len)-fall).toFixed(3)} ${U[units].len} more fall over this run.`; fails++; }
+    else if(isFinite(c.vel)&&c.vel>vmax){ c.status='warn'; c.label='STEEP'; c.vStatus='fast'; c.msg=`Passes minimum grade, but full-flow velocity ${c.vel.toFixed(2)} ${U[units].vel} exceeds ${vmax} ${U[units].vel}. Check spec for max velocity / scour; a drop manhole may be needed.`; warns++; }
+    else { c.status='pass'; c.label='PASS'; c.msg = isFinite(minReq)? `Meets ${minReq}% minimum. ${(slope-minReq).toFixed(2)}% margin.` : 'Positive grade.'; }
+    if(isFinite(c.vel)&&isFinite(minReq)&&c.status==='pass'&&c.vel<(units==='m'?0.6:2.0)) c.vStatus='slow';
+    if(len>0) totalLen+=len; if(isFinite(fall)) totalFall+=fall;
+    prevDs=ds; prevDrop=num(r.drop)||0;
+    return c;
+  });
+  return {runs,totalLen,totalFall,fails,warns};
+}
+
+function calc(){
+  const res=compute(); state._calc=res; const len=U[units].len;
+  const kp=document.getElementById('kpis'); const valid=res.runs.filter(c=>isFinite(c.slope));
+  const first=res.runs[0], last=res.runs[res.runs.length-1];
+  const avg = res.totalLen>0? res.totalFall/res.totalLen*100 : NaN;
+  const okAll = valid.length && res.fails===0;
+  kp.innerHTML = state.runs.length? `
+    <div class="kpi ${res.fails?'bad':okAll?'ok':''}"><div class="v">${valid.length?(res.fails?res.fails+' FAIL':res.warns?res.warns+' STEEP':'ALL PASS'):'—'}</div><div class="l">Grade check</div></div>
+    <div class="kpi"><div class="v">${res.totalLen?fmt(res.totalLen):'—'}<em>${len}</em></div><div class="l">Total length</div></div>
+    <div class="kpi"><div class="v">${isFinite(res.totalFall)&&valid.length?res.totalFall.toFixed(3):'—'}<em>${len}</em></div><div class="l">Total fall</div></div>
+    <div class="kpi"><div class="v">${isFinite(avg)&&valid.length?avg.toFixed(2)+'%':'—'}</div><div class="l">Average grade</div></div>` : '';
+  drawProfile(res, document.getElementById('profile'));
+  document.getElementById('tbl').innerHTML = state.runs.length? `<thead><tr><th>#</th><th>From</th><th>To</th><th class="n">Len ${len}</th><th class="n">Dia</th><th>Type</th><th class="n">US Inv</th><th class="n">DS Inv</th><th class="n">Fall</th><th class="n">Slope</th><th class="n">${U[units].rate}</th><th class="n">Min %</th><th class="n">Vel ${U[units].vel}</th><th class="n">US depth</th><th class="n">DS depth</th><th>Status</th></tr></thead><tbody>
+    ${state.runs.map((r,i)=>{const c=res.runs[i]; return `<tr><td>${i+1}</td><td>${esc(r.from)||'—'}</td><td>${esc(r.to)||'—'}</td><td class="n">${f(c.len,2)}</td><td class="n">${r.dia} ${U[units].dia}</td><td>${TYPES[c.type]}</td><td class="n">${f(c.usInv,3)}</td><td class="n">${f(c.dsInv,3)}</td><td class="n">${f(c.fall,3)}</td><td class="n">${isFinite(c.slope)?c.slope.toFixed(2)+'%':'—'}</td><td class="n">${isFinite(c.slope)?U[units].fmtRate(c.slope).split(' ')[0]:'—'}</td><td class="n">${isFinite(c.minReq)?c.minReq:'—'}</td><td class="n">${f(c.vel,2)}</td><td class="n">${f(c.usDepth,2)}</td><td class="n">${f(c.dsDepth,2)}</td><td><span class="st ${c.status}">${c.label}</span></td></tr>`;}).join('')}
+    </tbody>` : '';
+  document.getElementById('tableNote').innerHTML = `<b>Checks.</b> Minimum slopes are the Ten States Standards gravity-sewer values (0.6 m/s / 2 ft/s full flow, n=0.013) by diameter; 100 &amp; 150 mm (4" &amp; 6") use common plumbing/municipal minimums. Your project spec wins &mdash; type it in the override box (job-wide or per run). Velocity is Manning full-flow with the n you set (0.013 default; PVC often 0.010). STEEP flags velocity over the max you set (${U[units].velMax} ${U[units].vel} default). Pressure pipe gets no grade check. Depths need rim/cover elevations. Grade rate: ${units==='m'?'1% = 10 mm/m':'1% = 0.12 in/ft = 1 ft per 100 ft'}.`;
+  stake();
+}
+function f(v,d){return isFinite(v)?v.toFixed(d):'—'}
+function fmt(n){return n.toLocaleString(undefined,{maximumFractionDigits:2})}
+
+/* ---------------- profile drawing ---------------- */
+function drawProfile(res, svg){
+  const runs=res.runs.filter(c=>isFinite(c.usInv)&&isFinite(c.dsInv)&&c.len>0);
+  const dark=document.body.classList.contains('dark');
+  const ink=dark?'#e6e6e6':'#1a1a1a', mut=dark?'#8a8580':'#6b6560', grid=dark?'#2a2a2a':'#ddd9d0';
+  if(!runs.length){ svg.innerHTML=`<text x="500" y="150" text-anchor="middle" fill="${mut}" font-family="Barlow Condensed" font-size="18" letter-spacing="2">PROFILE APPEARS WHEN INVERTS ARE ENTERED</text>`; return; }
+  const W=1000,H=300,pl=70,pr=30,pt=34,pb=44;
+  let x=0; const pts=[]; const rims=[];
+  runs.forEach((c,i)=>{ const st=state.runs[res.runs.indexOf(c)]; pts.push({x, y:c.usInv, mh:st.from, rim:num(st.usRim), i}); x+=c.len; pts.push({x, y:c.dsInv, mh:st.to, rim:num(st.dsRim), i, end:true}); });
+  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y).concat(pts.map(p=>p.rim).filter(isFinite));
+  const xmin=0,xmax=Math.max(...xs)||1; let ymin=Math.min(...ys), ymax=Math.max(...ys); if(ymax-ymin<0.5){ymax+=0.25;ymin-=0.25;} const pad=(ymax-ymin)*0.12; ymin-=pad; ymax+=pad;
+  const X=v=>pl+(v-xmin)/(xmax-xmin)*(W-pl-pr), Y=v=>pt+(ymax-v)/(ymax-ymin)*(H-pt-pb);
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  // grid
+  for(let k=0;k<=4;k++){ const yv=ymin+(ymax-ymin)*k/4; s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="${grid}" stroke-width="1"/><text x="${pl-8}" y="${Y(yv)+4}" text-anchor="end" fill="${mut}" font-size="11" font-family="Barlow Condensed">${yv.toFixed(2)}</text>`; }
+  // ground line (rims)
+  const rimPts=pts.filter(p=>isFinite(p.rim)); if(rimPts.length>1) s+=`<polyline points="${rimPts.map(p=>X(p.x)+','+Y(p.rim)).join(' ')}" fill="none" stroke="${mut}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  // pipe segments
+  for(let i=0;i<pts.length;i+=2){ const a=pts[i],b=pts[i+1]; const c=runs[i/2]; const col=c.status==='fail'?'#e74c3c':c.status==='warn'?'#f39c12':c.status==='na'?'#3498db':'#E8650A';
+    s+=`<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+    const mx=(X(a.x)+X(b.x))/2, my=(Y(a.y)+Y(b.y))/2-12; s+=`<text x="${mx}" y="${my}" text-anchor="middle" fill="${col}" font-size="13" font-weight="700" font-family="Barlow Condensed">${c.slope.toFixed(2)}% · ${fmt(c.len)} ${U[units].len}</text>`; }
+  // manholes
+  pts.forEach((p,i)=>{ if(i>0&&!p.end&&pts[i-1].end&&Math.abs(pts[i-1].x-p.x)<1e-6){ /* same MH as previous end: draw drop connector */ s+=`<line x1="${X(p.x)}" y1="${Y(pts[i-1].y)}" x2="${X(p.x)}" y2="${Y(p.y)}" stroke="${ink}" stroke-width="3"/>`; return; }
+    const top = isFinite(p.rim)? Y(p.rim) : Y(p.y)-40; s+=`<rect x="${X(p.x)-7}" y="${top}" width="14" height="${Y(p.y)-top+6}" fill="${dark?'#333':'#c9c4b8'}" stroke="${ink}" stroke-width="1.5"/>`;
+    s+=`<text x="${X(p.x)}" y="${H-pb+18}" text-anchor="middle" fill="${ink}" font-size="12" font-weight="700" font-family="Barlow Condensed">${esc(p.mh)||'MH'}</text><text x="${X(p.x)}" y="${H-pb+32}" text-anchor="middle" fill="${mut}" font-size="10.5" font-family="Barlow Condensed">INV ${p.y.toFixed(3)}</text>`; });
+  s+=`<text x="${pl}" y="18" fill="${mut}" font-size="11" letter-spacing="2" font-family="Barlow Condensed">PROFILE · ELEVATION (${U[units].len}) vs DISTANCE · NOT TO SCALE</text>`;
+  svg.innerHTML=s;
+}
+
+/* ---------------- stake check ---------------- */
+function stake(){
+  const out=document.getElementById('stakeOut'); const res=state._calc; if(!res) return;
+  const i=parseInt(document.getElementById('stakeRun').value); const c=res.runs[i]; const d=num(document.getElementById('stakeDist').value); const g=num(document.getElementById('stakeGround').value);
+  const len=U[units].len;
+  if(!c||!isFinite(c.slope)||!isFinite(c.usInv)||!isFinite(d)){ out.innerHTML='<div class="ro" style="grid-column:1/-1"><b>—</b><span>pick a run with inverts, enter a distance</span></div>'; return; }
+  if(d<0||d>c.len+1e-6){ out.innerHTML=`<div class="ro bad" style="grid-column:1/-1"><b>OUT OF RUN</b><span>run is ${fmt(c.len)} ${len} long</span></div>`; return; }
+  const inv = c.usInv - c.slope/100*d; const fallSoFar=c.usInv-inv;
+  out.innerHTML = `<div class="ro good"><b>${inv.toFixed(3)}</b><span>Design invert @ ${fmt(d)} ${len}</span></div>
+    <div class="ro"><b>${fallSoFar.toFixed(3)}</b><span>Fall from US MH (${len})</span></div>
+    ${isFinite(g)?`<div class="ro ${g-inv<0?'bad':''}"><b>${(g-inv).toFixed(3)}</b><span>${g-inv>=0?'Cut to invert from reading':'Reading is BELOW invert — fill'} (${len})</span></div>`:`<div class="ro"><b>${(c.slope*10).toFixed(1)}</b><span>${units==='m'?'mm per m':'× 0.12 = in/ft'}</span></div>`}`;
+}
+['stakeRun','stakeDist','stakeGround'].forEach(id=>document.getElementById(id).addEventListener('input',stake));
+
+/* ---------------- persistence ---------------- */
+const KEY_CUR='tea-pro-pipeslope-current', KEY_JOBS='tea-pro-pipeslope-jobs';
+function bindHeader(){ document.querySelectorAll('[data-k]').forEach(el=>{ el.value=state[el.dataset.k]??''; el.oninput=()=>{ state[el.dataset.k]=el.value; if(el.dataset.k==='ptype') renderRuns(); calc(); scheduleSave(); }; }); }
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ state.updated=Date.now(); try{ const s={...state}; delete s._calc; localStorage.setItem(KEY_CUR,JSON.stringify(s)); }catch(e){} },250); }
+function loadJobs(){ try{return JSON.parse(localStorage.getItem(KEY_JOBS)||'[]');}catch(e){return [];} }
+function storeJobs(j){ try{localStorage.setItem(KEY_JOBS,JSON.stringify(j));}catch(e){toast('Storage full — export a backup');} }
+function saveJob(){ if(!state.jobName){ document.querySelector('[data-k="jobName"]').focus(); toast('Name the line first'); return; } const jobs=loadJobs(); const s={...state}; delete s._calc; s.updated=Date.now(); const i=jobs.findIndex(j=>j.id===s.id); if(i>=0) jobs[i]=s; else jobs.unshift(s); storeJobs(jobs); toast('Saved: '+state.jobName); }
+function openJobs(){ renderJobs(); document.getElementById('drawer').classList.add('open'); }
+function closeJobs(){ document.getElementById('drawer').classList.remove('open'); }
+function renderJobs(){ const jobs=loadJobs(); document.getElementById('jobList').innerHTML = jobs.length? jobs.map(j=>`<div class="job"><div><div class="jn">${esc(j.jobName)||'(unnamed)'}</div><div class="jm">${j.runs.length} run${j.runs.length==1?'':'s'} · ${TYPES[j.ptype]||''} · ${new Date(j.updated).toLocaleDateString()}${j.id===state.id?' · <b style="color:var(--orange)">OPEN</b>':''}</div></div><div class="acts"><button onclick="loadJob('${j.id}')">OPEN</button><button onclick="dupJob('${j.id}')">COPY</button><button class="warn" onclick="delJob('${j.id}')">DEL</button></div></div>`).join('') : '<div class="empty">No saved lines yet. Fill one in and hit SAVE.</div>'; }
+function loadJob(id){ const j=loadJobs().find(x=>x.id===id); if(!j) return; state=JSON.parse(JSON.stringify(j)); units=state.units||'m'; hydrate(); closeJobs(); toast('Opened: '+(j.jobName||'line')); }
+function dupJob(id){ const j=loadJobs().find(x=>x.id===id); if(!j) return; const c=JSON.parse(JSON.stringify(j)); c.id=uid(); c.jobName=(c.jobName||'Line')+' (copy)'; c.updated=Date.now(); const jobs=loadJobs(); jobs.unshift(c); storeJobs(jobs); renderJobs(); }
+function delJob(id){ if(!confirm('Delete this saved line?')) return; storeJobs(loadJobs().filter(j=>j.id!==id)); renderJobs(); }
+function newJob(){ state=blank(); units='m'; state.runs.push(newRun()); hydrate(); closeJobs(); }
+function hydrate(){ bindHeader(); document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===units)); setUnitsNoConvert(); }
+function setUnitsNoConvert(){ document.querySelectorAll('[data-len]').forEach(e=>e.textContent=U[units].len); document.querySelectorAll('[data-vel]').forEach(e=>e.textContent=U[units].vel); document.querySelector('[data-k="vmax"]').placeholder=U[units].velMax; renderRuns(); calc(); }
+function exportJSON(){ const blob=new Blob([JSON.stringify({type:'tea-pro-pipeslope',exported:new Date().toISOString(),jobs:loadJobs()},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='tea-pipeslope-lines-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+function importJSON(inp){ const f=inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); const inc=Array.isArray(d)?d:(d.jobs||[]); const jobs=loadJobs(); let n=0; inc.forEach(j=>{ if(j&&j.id&&!jobs.find(x=>x.id===j.id)){jobs.push(j);n++;} }); storeJobs(jobs); renderJobs(); toast(n+' imported'); }catch(e){ toast('Could not read that file'); } }; rd.readAsText(f); inp.value=''; }
+
+/* ---------------- output ---------------- */
+function summaryText(){
+  const res=state._calc; const len=U[units].len; const L=[`PIPE SLOPE — ${state.jobName||'Line'}${state.date?' · '+state.date:''}`];
+  state.runs.forEach((r,i)=>{ const c=res.runs[i]; L.push(`${i+1}. ${r.from||'MH'}→${r.to||'MH'} ${r.dia}${U[units].dia} ${TYPES[c.type]} L=${f(c.len,2)} US=${f(c.usInv,3)} DS=${f(c.dsInv,3)} fall=${f(c.fall,3)} slope=${isFinite(c.slope)?c.slope.toFixed(2)+'%':'—'} min=${isFinite(c.minReq)?c.minReq+'%':'n/a'} ${c.label}`); });
+  L.push(`Total ${fmt(res.totalLen)} ${len} · fall ${res.totalFall.toFixed(3)} ${len} · ${res.fails} fail / ${res.warns} steep`); L.push('— The Excavation Academy · Pipe Slope Pro'); return L.join('\n');
+}
+function copySummary(){ const t=summaryText(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Run sheet copied')).catch(()=>prompt('Copy:',t)); }
+function printSheet(){
+  const res=state._calc; if(!state.runs.length){ toast('Add a run first'); return; } const len=U[units].len;
+  const tmp=document.createElementNS('http://www.w3.org/2000/svg','svg'); tmp.setAttribute('viewBox','0 0 1000 300'); const wasDark=document.body.classList.contains('dark'); document.body.classList.remove('dark'); drawProfile(res,tmp); if(wasDark) document.body.classList.add('dark');
+  document.getElementById('report').innerHTML=`
+    <div class="rh"><div><h1>PIPE GRADE SHEET</h1><div style="font-size:12px;color:#444;margin-top:3px">${esc(state.jobName)||''}</div></div><div class="co"><b>${esc(state.preparedBy)||'THE EXCAVATION ACADEMY'}</b>${state.date||''}</div></div>
+    <div class="meta"><div><span>Client / contractor</span>${esc(state.client)||'—'}</div><div><span>Default pipe type</span>${TYPES[state.ptype]}</div><div><span>Manning n / max vel</span>${num(state.n)||0.013} / ${num(state.vmax)||U[units].velMax} ${U[units].vel}</div><div><span>Result</span><span class="${res.fails?'FAIL':res.warns?'WARN':'PASS'}" style="display:inline;font-size:12px;letter-spacing:0;text-transform:none">${res.fails?res.fails+' RUN(S) FAIL':res.warns?res.warns+' STEEP':'ALL RUNS PASS'}</span></div></div>
+    ${tmp.outerHTML}
+    <table><thead><tr><th>#</th><th>From</th><th>To</th><th class="n">Len ${len}</th><th class="n">Dia</th><th>Type</th><th class="n">US inv</th><th class="n">DS inv</th><th class="n">Fall</th><th class="n">Slope</th><th class="n">${U[units].rate}</th><th class="n">Min %</th><th class="n">Vel</th><th class="n">US dep</th><th class="n">DS dep</th><th>Status</th></tr></thead><tbody>
+    ${state.runs.map((r,i)=>{const c=res.runs[i];return `<tr><td>${i+1}</td><td>${esc(r.from)||'—'}</td><td>${esc(r.to)||'—'}</td><td class="n">${f(c.len,2)}</td><td class="n">${r.dia}</td><td>${TYPES[c.type]}</td><td class="n">${f(c.usInv,3)}</td><td class="n">${f(c.dsInv,3)}</td><td class="n">${f(c.fall,3)}</td><td class="n">${isFinite(c.slope)?c.slope.toFixed(2)+'%':'—'}</td><td class="n">${isFinite(c.slope)?U[units].fmtRate(c.slope).split(' ')[0]:'—'}</td><td class="n">${isFinite(c.minReq)?c.minReq:'—'}</td><td class="n">${f(c.vel,2)}</td><td class="n">${f(c.usDepth,2)}</td><td class="n">${f(c.dsDepth,2)}</td><td class="${c.label}">${c.label}</td></tr>`;}).join('')}
+    <tr><td colspan="3"><b>Totals</b></td><td class="n"><b>${fmt(res.totalLen)}</b></td><td colspan="4"></td><td class="n"><b>${res.totalFall.toFixed(3)}</b></td><td class="n"><b>${res.totalLen?(res.totalFall/res.totalLen*100).toFixed(2)+'%':''}</b></td><td colspan="6"></td></tr></tbody></table>
+    <div><span style="font-size:9px;letter-spacing:1.5px;color:#777;text-transform:uppercase">Notes</span><div class="notes">${esc(state.notes)||'—'}</div></div>
+    <div class="sig"><div>Prepared by / date</div><div>Checked by / date</div></div>
+    <div class="ft">Minimum slopes per Ten States Standards unless overridden; velocities by Manning full-flow. Verify against IFC drawings and the project specification before construction. Generated with Pipe Slope Pro — The Excavation Academy · skool.com/the-excavation-academy-2540</div>`;
+  window.print();
+}
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');setThemeBtn();calc();}
+function setThemeBtn(){document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'☀ LIGHT':'☾ DARK';}
+
+/* ---------------- boot ---------------- */
+(function(){
+  setThemeBtn();
+  try{ const cur=JSON.parse(localStorage.getItem(KEY_CUR)||'null'); if(cur&&cur.runs){ state=cur; units=state.units||'m'; } }catch(e){}
+  if(!state.runs.length){ state.runs.push(newRun()); }
+  hydrate();
+})();
+</script>
+</body>
+</html>

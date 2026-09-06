@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cut & Fill Pro — The Excavation Academy</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/tea-tools/manifest.webmanifest">
+<meta name="theme-color" content="#E8650A">
+<script src="/tea-tools/tea-pwa.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600;700&display=swap');
+:root{--orange:#E8650A;--orange-d:#c9560a;--bg:#f5f3ee;--panel:#fff;--inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input:#faf9f6;--green:#1e8449;--red:#c0392b;--blue:#2471a3;--cut:#c0392b;--fill:#2471a3;}
+body.dark{--bg:#0a0a0a;--panel:#141414;--inner:#1b1b1b;--border:#2a2a2a;--text:#e6e6e6;--muted:#8a8580;--input:#111;--green:#2ecc71;--red:#e74c3c;--blue:#3498db;--cut:#e74c3c;--fill:#3498db;}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;transition:background .2s,color .2s;padding-bottom:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+.header{background:var(--panel);border-bottom:3px solid var(--orange);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:50}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--orange);letter-spacing:3px;line-height:1}
+.logo small{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:3px}
+.hdr-btns{display:flex;gap:6px;align-items:center}
+.hbtn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:7px 10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.hbtn:hover{border-color:var(--orange);color:var(--orange)}
+.hbtn.pro{border-color:var(--orange);color:var(--orange);font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 16px}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.tool-title{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:2px;line-height:.95}
+.tool-title span{color:var(--orange)}
+.tool-sub{font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--border);background:var(--panel)}
+.seg button{background:none;border:0;padding:9px 16px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--orange);color:#fff}
+.card{background:var(--panel);border:1px solid var(--border);padding:18px;margin-bottom:16px;position:relative}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--orange);letter-spacing:2px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card-title .hint{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:none}
+.g{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--border);padding:11px 12px;font-size:16px;outline:none;border-radius:2px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+input[type=number]{-moz-appearance:textfield}
+textarea{min-height:64px;resize:vertical}
+.unit{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--orange);letter-spacing:1px;margin-left:4px}
+/* areas */
+.area{background:var(--inner);border:1px solid var(--border);border-left:4px solid var(--cut);padding:14px;margin-bottom:12px}
+.area.fill{border-left-color:var(--fill)}
+.area-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.area-top input.nm{flex:1;min-width:160px;font-weight:600}
+.pill{display:inline-flex;border:1px solid var(--border);overflow:hidden}
+.pill button{border:0;background:var(--panel);padding:9px 14px;font-family:'Bebas Neue',sans-serif;letter-spacing:2px;font-size:15px;color:var(--muted);cursor:pointer}
+.pill button.cut.on{background:var(--cut);color:#fff}.pill button.fill.on{background:var(--fill);color:#fff}
+.del{background:none;border:1px solid var(--border);color:var(--muted);padding:8px 11px;cursor:pointer;font-size:15px;line-height:1}
+.del:hover{border-color:var(--red);color:var(--red)}
+.area-vol{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;color:var(--text);text-align:right;line-height:1}
+.area-vol small{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.5px;color:var(--muted);margin-top:3px}
+.area-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px;flex-wrap:wrap}
+.area-foot .mat{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted)}
+.add{width:100%;border:2px dashed var(--border);background:none;color:var(--muted);padding:14px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;cursor:pointer}
+.add:hover{border-color:var(--orange);color:var(--orange)}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--inner);border:1px solid var(--border);padding:14px 10px;text-align:center;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;left:0;top:0;height:3px;width:100%;background:var(--orange)}
+.kpi.c::after{background:var(--cut)}.kpi.f::after{background:var(--fill)}.kpi.ok::after{background:var(--green)}
+.kpi .v{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;color:var(--text)}
+.kpi .v em{font-style:normal;font-size:16px;color:var(--orange);margin-left:3px}
+.kpi .l{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.verdict{display:flex;align-items:center;gap:14px;background:var(--inner);border:1px solid var(--border);padding:14px 16px;margin-bottom:14px}
+.verdict .big{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;line-height:1}
+.verdict.exp .big{color:var(--cut)}.verdict.imp .big{color:var(--fill)}.verdict.bal .big{color:var(--green)}
+.verdict p{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:var(--muted);line-height:1.35}
+.verdict p b{color:var(--text)}
+table.t{width:100%;border-collapse:collapse;font-family:'Barlow Condensed',sans-serif;font-size:15px}
+.t th{text-align:left;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;padding:8px 8px;border-bottom:1px solid var(--border)}
+.t td{padding:9px 8px;border-bottom:1px solid var(--border)}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.tot td{font-weight:700;border-top:2px solid var(--orange);border-bottom:0}
+.t .tag{display:inline-block;font-size:11px;letter-spacing:1.5px;padding:2px 7px;color:#fff;border-radius:2px}
+.t .tag.c{background:var(--cut)}.t .tag.f{background:var(--fill)}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+/* action bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:2px solid var(--orange);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:60;flex-wrap:wrap}
+.bar button{font-family:"Bebas Neue",sans-serif;font-size:15px;letter-spacing:1.5px;padding:12px 8px;border:1px solid var(--border);background:var(--inner);color:var(--text);cursor:pointer;flex:1;min-width:0;max-width:220px;white-space:nowrap}
+.bar button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.bar button:hover{border-color:var(--orange)}
+/* drawer */
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:100;align-items:flex-end;justify-content:center}
+.drawer.open{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:620px;max-height:80vh;overflow:auto;border-top:3px solid var(--orange);padding:18px}
+.sheet h3{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.job{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);margin-bottom:8px;background:var(--inner)}
+.job .jn{font-weight:700;font-size:16px}.job .jm{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted)}
+.job .acts{display:flex;gap:6px}
+.job .acts button{border:1px solid var(--border);background:none;padding:7px 10px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1.5px;cursor:pointer;color:var(--text)}
+.job .acts button.warn:hover{border-color:var(--red);color:var(--red)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid var(--orange);padding:10px 18px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1.5px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.cta{background:linear-gradient(135deg,#1a0f00,#110a00);border:1px solid rgba(232,101,10,.35);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px}
+.cta span{color:var(--orange)}
+@media(max-width:720px){.g3,.g4,.g5{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.tool-title{font-size:38px}.hbtn.hide-m{display:none}}
+@media(max-width:420px){.g2,.g3,.g4,.g5{grid-template-columns:1fr 1fr}}
+/* print */
+#report{display:none}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important;color:#000!important;padding:0}
+  .header,.wrap,.bar,.drawer,.toast,#teaInstall{display:none!important}
+  #report{display:block;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:12px}
+  #report .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #E8650A;padding-bottom:10px;margin-bottom:14px}
+  #report .rh h1{font-size:22px;letter-spacing:1px;margin:0}
+  #report .rh .co{text-align:right;font-size:11px;color:#444}
+  #report .rh .co b{display:block;font-size:14px;color:#E8650A;letter-spacing:2px}
+  #report .meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 18px;margin-bottom:14px;font-size:12px}
+  #report .meta div span{display:block;font-size:9px;letter-spacing:1.5px;color:#777;text-transform:uppercase}
+  #report table{width:100%;border-collapse:collapse;margin-bottom:12px}
+  #report th{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;text-align:left;border-bottom:1.5px solid #000;padding:6px 5px;color:#333}
+  #report td{padding:6px 5px;border-bottom:1px solid #ddd}
+  #report td.n,#report th.n{text-align:right;font-variant-numeric:tabular-nums}
+  #report tr.tot td{font-weight:bold;border-top:2px solid #000;border-bottom:0}
+  #report .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  #report .sum div{border:1px solid #ccc;padding:8px;text-align:center}
+  #report .sum div b{display:block;font-size:20px}
+  #report .sum div span{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#666}
+  #report .vd{border:2px solid #E8650A;padding:10px;margin:10px 0;font-size:13px}
+  #report .notes{white-space:pre-wrap;border:1px solid #ccc;padding:8px;min-height:40px;margin-bottom:14px}
+  #report .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:26px}
+  #report .sig div{border-top:1px solid #000;padding-top:4px;font-size:10px;color:#555}
+  #report .ft{margin-top:18px;font-size:9px;color:#777;border-top:1px solid #ccc;padding-top:6px}
+}
+</style>
+</head>
+<body>
+<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
+
+<div class="header">
+  <div class="logo">THE EXCAVATION ACADEMY<small>ACADEMY PRO TOOLS</small></div>
+  <div class="hdr-btns">
+    <a class="hbtn hide-m" href="/tea-tools/tea-tools-hub.html">&#8592; Hub</a>
+    <button class="hbtn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="title-row">
+    <div>
+      <div class="tool-title">CUT &amp; FILL <span>PRO</span></div>
+      <div class="tool-sub">Multi-area earthwork balance &middot; swell &amp; shrink &middot; haul &middot; client quote sheet</div>
+    </div>
+    <div class="seg" id="unitSeg">
+      <button class="on" data-u="m" onclick="setUnits('m')">METRIC</button>
+      <button data-u="ft" onclick="setUnits('ft')">IMPERIAL</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">JOB DETAILS <span class="hint">shows on the quote sheet</span></div>
+    <div class="g g3">
+      <div><label>Job Name</label><input id="jobName" placeholder="e.g. 14 Smith St — house pad" data-k="jobName"></div>
+      <div><label>Client</label><input id="client" placeholder="Client / builder" data-k="client"></div>
+      <div><label>Date</label><input id="date" type="date" data-k="date"></div>
+      <div><label>Prepared By</label><input id="preparedBy" placeholder="Your name / company" data-k="preparedBy"></div>
+      <div><label>Site Address</label><input id="site" placeholder="Address or lot" data-k="site"></div>
+      <div><label>Job Ref #</label><input id="ref" placeholder="Optional" data-k="ref"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">AREAS <span class="hint" id="areaHint">add every cut and every fill — the tool balances them</span></div>
+    <div id="areas"></div>
+    <button class="add" onclick="addArea()">+ ADD AREA</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">HAUL &amp; PRICING <span class="hint">optional — leave blank to skip on the quote</span></div>
+    <div class="g g4">
+      <div><label>Truck Capacity <span class="unit" data-vol></span></label><input id="truckCap" type="number" step="0.5" placeholder="10" data-k="truckCap"></div>
+      <div><label>Round-Trip Cycle (min)</label><input id="cycle" type="number" step="1" placeholder="e.g. 45" data-k="cycle"></div>
+      <div><label>Haul Hours / Day</label><input id="hoursDay" type="number" step="0.5" placeholder="8" data-k="hoursDay"></div>
+      <div><label>Target Days to Finish Haul</label><input id="targetDays" type="number" step="0.5" placeholder="e.g. 2" data-k="targetDays"></div>
+      <div><label>Excavation $ / <span data-vol></span> bank</label><input id="rateExc" type="number" step="0.5" placeholder="0" data-k="rateExc"></div>
+      <div><label>Haul-Off $ / load</label><input id="rateHaul" type="number" step="1" placeholder="0" data-k="rateHaul"></div>
+      <div><label>Tip / Disposal $ / load</label><input id="rateTip" type="number" step="1" placeholder="0" data-k="rateTip"></div>
+      <div><label>Import Fill $ / <span data-vol></span> loose</label><input id="rateImport" type="number" step="0.5" placeholder="0" data-k="rateImport"></div>
+      <div><label>Place &amp; Compact $ / <span data-vol></span></label><input id="ratePlace" type="number" step="0.5" placeholder="0" data-k="ratePlace"></div>
+      <div><label>Markup %</label><input id="markup" type="number" step="1" placeholder="0" data-k="markup"></div>
+      <div><label>Tax %</label><input id="tax" type="number" step="0.5" placeholder="0" data-k="tax"></div>
+    </div>
+    <div style="margin-top:12px"><label>Notes / Assumptions / Exclusions</label><textarea id="notes" data-k="notes" placeholder="e.g. Volumes from site measure, not survey. Rock excluded. Assumes dry conditions. Price valid 30 days."></textarea></div>
+  </div>
+
+  <div class="card" id="resultsCard">
+    <div class="card-title">RESULTS <span class="hint">updates live</span></div>
+    <div class="verdict bal" id="verdict"><div class="big">ADD AN AREA</div><p>Volumes, balance, loads and pricing appear here as you type.</p></div>
+    <div class="kpis" id="kpis"></div>
+    <div style="overflow-x:auto"><table class="t" id="tbl"></table></div>
+    <div style="overflow-x:auto;margin-top:14px" id="haulWrap"></div>
+    <div style="overflow-x:auto;margin-top:14px" id="priceWrap"></div>
+    <div class="note"><b>How the maths works.</b> Bank = in-ground volume. Loose = bank &times; (1 + swell) &mdash; what goes on the truck. Compacted = the fill you need in place. Bank needed to make that fill = compacted &divide; (1 &minus; shrink). The balance compares total cut (bank) against fill demand (bank). Export is quoted loose (truck volume). Import is quoted loose delivered. Factors are typical field values &mdash; override them per area from your geotech report or your own experience. Always verify against IFC drawings and survey.</div>
+  </div>
+
+  <div class="cta">
+    <div>Academy Pro tool &middot; <span>The Excavation Academy</span> &middot; Built by a career civil excavation superintendent. Want a change? Post in the Pro Tools thread.</div>
+    <a class="hbtn pro" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">OPEN SKOOL &#8594;</a>
+  </div>
+</div>
+
+<div class="bar">
+  <button onclick="openJobs()">&#128193; JOBS</button>
+  <button onclick="saveJob()">&#128190; SAVE</button>
+  <button onclick="copySummary()">&#128203; COPY</button>
+  <button class="pri" onclick="printQuote()">&#128424; QUOTE PDF</button>
+</div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeJobs()">
+  <div class="sheet">
+    <h3>SAVED JOBS <button class="hbtn" onclick="closeJobs()">CLOSE</button></h3>
+    <div id="jobList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="hbtn" onclick="newJob()">+ NEW BLANK JOB</button>
+      <button class="hbtn" onclick="exportJSON()">EXPORT BACKUP</button>
+      <label class="hbtn" style="cursor:pointer">IMPORT BACKUP<input type="file" accept="application/json" style="display:none" onchange="importJSON(this)"></label>
+    </div>
+    <p class="note">Jobs are saved on this device only (no account, no cloud). Export a backup before clearing your browser or switching phones.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="report"></div>
+
+<script>
+/* ---------------- constants ---------------- */
+const MATERIALS = [
+  // swell: bank→loose ; shrink: bank→compacted (negative = bulks when compacted, e.g. rock) ; dens: bank t/m³
+  {k:'sand',   n:'Sand & Gravel',          swell:12, shrink:12, dens:1.90},
+  {k:'earth',  n:'Common Earth / Loam',    swell:25, shrink:10, dens:1.75},
+  {k:'clay',   n:'Clay',                   swell:40, shrink:10, dens:1.85},
+  {k:'till',   n:'Hardpan / Glacial Till', swell:50, shrink:8,  dens:2.10},
+  {k:'topsoil',n:'Topsoil',                swell:25, shrink:15, dens:1.45},
+  {k:'rock',   n:'Rock (blasted / ripped)',swell:60, shrink:-30,dens:2.60},
+  {k:'gran',   n:'Imported Granular (crushed)', swell:15, shrink:10, dens:2.00},
+  {k:'custom', n:'Custom factors',         swell:30, shrink:10, dens:1.80},
+];
+const SHAPES = [
+  {k:'box',  n:'Box (L × W × D)'},
+  {k:'batt', n:'Battered (bottom L × W, D, side slope)'},
+  {k:'manual',n:'Known volume (survey / takeoff)'},
+];
+let units = 'm';
+let state = blank();
+let saveTimer = null;
+
+function blank(){
+  return {id:uid(), jobName:'', client:'', date:new Date().toISOString().slice(0,10), preparedBy:'', site:'', ref:'',
+    units:'m', areas:[], truckCap:'', cycle:'', hoursDay:'', targetDays:'', rateExc:'', rateHaul:'', rateTip:'', rateImport:'', ratePlace:'', markup:'', tax:'', notes:'', updated:Date.now()};
+}
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function newArea(type){
+  const m = MATERIALS[1];
+  return {id:uid(), name:'', type:type||'cut', shape:'box', L:'', W:'', D:'', slope:'1', vol:'', mat:m.k, swell:m.swell, shrink:m.shrink, dens:m.dens};
+}
+
+/* ---------------- units ---------------- */
+const U = {
+  m:  {len:'m', vol:'m³', mass:'t',  toVol:v=>v, volLabel:'m³'},
+  ft: {len:'ft', vol:'yd³', mass:'tons', toVol:v=>v/27, volLabel:'yd³'},
+};
+function setUnits(u){ units=u; state.units=u; document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===u)); document.querySelectorAll('[data-vol]').forEach(e=>e.textContent=U[u].vol); document.querySelectorAll('[data-len]').forEach(e=>e.textContent=U[u].len); renderAreas(); calc(); scheduleSave(); }
+
+/* ---------------- areas UI ---------------- */
+function addArea(type){ state.areas.push(newArea(type|| (state.areas.length%2===0?'cut':'fill'))); renderAreas(); calc(); scheduleSave(); setTimeout(()=>{const el=document.querySelector('#areas .area:last-child input.nm'); if(el) el.focus();},50); }
+function removeArea(id){ state.areas = state.areas.filter(a=>a.id!==id); renderAreas(); calc(); scheduleSave(); }
+function upd(id, k, v){ const a=state.areas.find(x=>x.id===id); if(!a) return; a[k]=v;
+  if(k==='mat'){ const m=MATERIALS.find(x=>x.k===v); if(m&&v!=='custom'){a.swell=m.swell;a.shrink=m.shrink;a.dens=m.dens;} renderAreas(); }
+  if(k==='type'||k==='shape') renderAreas();
+  calc(); patchAreas(); scheduleSave(); }
+function patchAreas(){
+  const vol=U[units].vol;
+  document.querySelectorAll('#areas .area').forEach((el,i)=>{ const a=state.areas[i]; if(!a) return; const r=areaCalc(a);
+    const v=el.querySelector('.area-vol'); if(v) v.innerHTML=`${r.bank>0?fmt(r.bankU):'—'}<small>${a.type==='cut'?'BANK '+vol+' TO EXCAVATE':'COMPACTED '+vol+' IN PLACE'}</small>`; });
+}
+
+function renderAreas(){
+  const host = document.getElementById('areas'); const len=U[units].len, vol=U[units].vol;
+  host.innerHTML = state.areas.map((a,i)=>{
+    const dims = a.shape==='manual'
+      ? `<div><label>Volume (bank) <span class="unit">${vol}</span></label><input type="number" step="0.1" value="${a.vol}" placeholder="from survey" oninput="upd('${a.id}','vol',this.value)"></div>`
+      : a.shape==='batt'
+      ? `<div><label>Bottom Length <span class="unit">${len}</span></label><input type="number" step="0.1" value="${a.L}" oninput="upd('${a.id}','L',this.value)"></div>
+         <div><label>Bottom Width <span class="unit">${len}</span></label><input type="number" step="0.1" value="${a.W}" oninput="upd('${a.id}','W',this.value)"></div>
+         <div><label>Depth <span class="unit">${len}</span></label><input type="number" step="0.05" value="${a.D}" oninput="upd('${a.id}','D',this.value)"></div>
+         <div><label>Side Slope (H:1V)</label><input type="number" step="0.25" value="${a.slope}" placeholder="1 = 45°" oninput="upd('${a.id}','slope',this.value)"></div>`
+      : `<div><label>Length <span class="unit">${len}</span></label><input type="number" step="0.1" value="${a.L}" oninput="upd('${a.id}','L',this.value)"></div>
+         <div><label>Width <span class="unit">${len}</span></label><input type="number" step="0.1" value="${a.W}" oninput="upd('${a.id}','W',this.value)"></div>
+         <div><label>Avg Depth <span class="unit">${len}</span></label><input type="number" step="0.05" value="${a.D}" oninput="upd('${a.id}','D',this.value)"></div>`;
+    const r = areaCalc(a);
+    return `<div class="area ${a.type}">
+      <div class="area-top">
+        <span style="font-family:'Bebas Neue';font-size:22px;color:var(--muted);letter-spacing:1px">${String(i+1).padStart(2,'0')}</span>
+        <input class="nm" value="${esc(a.name)}" placeholder="${a.type==='cut'?'e.g. House pad strip / Footing trench':'e.g. Pad build-up / Backfill'}" oninput="upd('${a.id}','name',this.value)">
+        <span class="pill"><button class="cut ${a.type==='cut'?'on':''}" onclick="upd('${a.id}','type','cut')">CUT</button><button class="fill ${a.type==='fill'?'on':''}" onclick="upd('${a.id}','type','fill')">FILL</button></span>
+        <button class="del" title="Remove" onclick="removeArea('${a.id}')">&#10005;</button>
+      </div>
+      <div class="g g4" style="margin-bottom:10px">
+        <div style="grid-column:span 2"><label>Shape</label><select onchange="upd('${a.id}','shape',this.value)">${SHAPES.map(s=>`<option value="${s.k}" ${s.k===a.shape?'selected':''}>${s.n}</option>`).join('')}</select></div>
+        <div style="grid-column:span 2"><label>Material</label><select onchange="upd('${a.id}','mat',this.value)">${MATERIALS.map(m=>`<option value="${m.k}" ${m.k===a.mat?'selected':''}>${m.n}</option>`).join('')}</select></div>
+      </div>
+      <div class="g g4" style="margin-bottom:10px">${dims}</div>
+      <div class="area-foot">
+        <div class="g g3" style="flex:1;min-width:240px">
+          <div><label>Swell %</label><input type="number" step="1" value="${a.swell}" oninput="upd('${a.id}','swell',this.value)"></div>
+          <div><label>Shrink %</label><input type="number" step="1" value="${a.shrink}" oninput="upd('${a.id}','shrink',this.value)"></div>
+          <div><label>Density t/m³ bank</label><input type="number" step="0.05" value="${a.dens}" oninput="upd('${a.id}','dens',this.value)"></div>
+        </div>
+        <div class="area-vol">${r.bank>0?fmt(r.bankU):'—'}<small>${a.type==='cut'?'BANK '+vol+' TO EXCAVATE':'COMPACTED '+vol+' IN PLACE'}</small></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('areaHint').textContent = state.areas.length ? `${state.areas.filter(a=>a.type==='cut').length} cut · ${state.areas.filter(a=>a.type==='fill').length} fill` : 'add every cut and every fill — the tool balances them';
+}
+
+/* ---------------- maths ---------------- */
+function num(v){ const n=parseFloat(v); return isFinite(n)?n:0; }
+function areaCalc(a){
+  // raw geometric volume in native length units cubed (m³ or ft³)
+  let geo = 0;
+  if(a.shape==='manual'){ geo = units==='m' ? num(a.vol) : num(a.vol)*27; }
+  else if(a.shape==='batt'){
+    const L=num(a.L), W=num(a.W), D=num(a.D), z=Math.max(0,num(a.slope));
+    const Lt=L+2*z*D, Wt=W+2*z*D, Lm=L+z*D, Wm=W+z*D;
+    geo = D/6*(L*W + 4*Lm*Wm + Lt*Wt); // prismoidal
+  } else { geo = num(a.L)*num(a.W)*num(a.D); }
+  const conv = U[units].toVol;  // ft³→yd³ or m³→m³
+  const sw = num(a.swell)/100, sh = num(a.shrink)/100, dens = num(a.dens);
+  const r = {geo};
+  if(a.type==='cut'){
+    r.bank = geo; r.loose = geo*(1+sw); r.comp = geo*(1-sh);
+  } else {
+    r.comp = geo; r.bank = sh<1 ? geo/(1-sh) : geo; r.loose = r.bank*(1+sw);
+  }
+  // display units
+  r.bankU=conv(r.bank); r.looseU=conv(r.loose); r.compU=conv(r.comp);
+  // mass: density is t/m³ bank. Convert bank volume to m³ first.
+  const bankM3 = units==='m' ? r.bank : r.bank*0.0283168;
+  r.tonnes = bankM3*dens; r.massU = units==='m' ? r.tonnes : r.tonnes*1.10231;
+  return r;
+}
+
+function calc(){
+  const vol=U[units].vol, mass=U[units].mass;
+  const rows = state.areas.map(a=>({a, r:areaCalc(a)}));
+  const cuts = rows.filter(x=>x.a.type==='cut'), fills = rows.filter(x=>x.a.type==='fill');
+  const cutBank = sum(cuts,x=>x.r.bankU), cutLoose=sum(cuts,x=>x.r.looseU), cutMass=sum(cuts,x=>x.r.massU);
+  const fillComp = sum(fills,x=>x.r.compU), fillBank = sum(fills,x=>x.r.bankU), fillLoose=sum(fills,x=>x.r.looseU);
+  const net = cutBank - fillBank; // bank basis
+  const avgSwellCut = cutBank>0 ? cutLoose/cutBank : 1.25;
+  const avgSwellFill = fillBank>0 ? fillLoose/fillBank : 1.25;
+  const exportLoose = net>0 ? net*avgSwellCut : 0;
+  const importLoose = net<0 ? -net*avgSwellFill : 0;
+  const reuseBank = Math.min(cutBank, fillBank);
+  const exportMass = cutBank>0 ? cutMass*(net>0?net/cutBank:0) : 0;
+
+  const kp = document.getElementById('kpis'), vd = document.getElementById('verdict');
+  if(!rows.length){ kp.innerHTML=''; document.getElementById('tbl').innerHTML=''; document.getElementById('haulWrap').innerHTML=''; document.getElementById('priceWrap').innerHTML=''; vd.className='verdict bal'; vd.innerHTML='<div class="big">ADD AN AREA</div><p>Volumes, balance, loads and pricing appear here as you type.</p>'; state._calc=null; return; }
+
+  const tol = Math.max(cutBank, fillBank)*0.03;
+  let cls='bal', big='BALANCED', txt=`Cut and fill are within 3% on site. <b>${fmt(reuseBank)} ${vol}</b> bank re-used as fill.`;
+  if(net>tol){ cls='exp'; big='EXPORT '+fmt(exportLoose)+' '+vol; txt=`Surplus of <b>${fmt(net)} ${vol} bank</b> after re-using <b>${fmt(reuseBank)} ${vol}</b> as fill. Trucks carry it loose: <b>${fmt(exportLoose)} ${vol}</b> &asymp; <b>${fmt(exportMass)} ${mass}</b>.`; }
+  else if(net<-tol){ cls='imp'; big='IMPORT '+fmt(importLoose)+' '+vol; txt=`Short by <b>${fmt(-net)} ${vol} bank-equivalent</b> after re-using all <b>${fmt(reuseBank)} ${vol}</b> of cut. Order <b>${fmt(importLoose)} ${vol} loose</b> delivered to end up with ${fmt(fillComp)} ${vol} compacted.`; }
+  vd.className='verdict '+cls; vd.innerHTML=`<div class="big">${big}</div><p>${txt}</p>`;
+
+  kp.innerHTML = `
+    <div class="kpi c"><div class="v">${fmt(cutBank)}<em>${vol}</em></div><div class="l">Total cut · bank</div></div>
+    <div class="kpi c"><div class="v">${fmt(cutLoose)}<em>${vol}</em></div><div class="l">Total cut · loose (trucked)</div></div>
+    <div class="kpi f"><div class="v">${fmt(fillComp)}<em>${vol}</em></div><div class="l">Total fill · compacted in place</div></div>
+    <div class="kpi f"><div class="v">${fmt(fillBank)}<em>${vol}</em></div><div class="l">Fill demand · bank equivalent</div></div>`;
+
+  document.getElementById('tbl').innerHTML = `<thead><tr><th>#</th><th>Area</th><th>Type</th><th>Material</th><th class="n">Bank ${vol}</th><th class="n">Loose ${vol}</th><th class="n">Compacted ${vol}</th><th class="n">${mass}</th></tr></thead><tbody>
+    ${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.a.name)||'<span style="color:var(--muted)">(unnamed)</span>'}</td><td><span class="tag ${x.a.type[0]}">${x.a.type.toUpperCase()}</span></td><td>${matName(x.a)} <span style="color:var(--muted)">+${num(x.a.swell)}% / −${num(x.a.shrink)}%</span></td><td class="n">${fmt(x.r.bankU)}</td><td class="n">${fmt(x.r.looseU)}</td><td class="n">${fmt(x.r.compU)}</td><td class="n">${fmt(x.r.massU)}</td></tr>`).join('')}
+    <tr class="tot"><td></td><td colspan="3">CUT TOTALS</td><td class="n">${fmt(cutBank)}</td><td class="n">${fmt(cutLoose)}</td><td class="n">—</td><td class="n">${fmt(cutMass)}</td></tr>
+    <tr class="tot"><td></td><td colspan="3">FILL TOTALS</td><td class="n">${fmt(fillBank)}</td><td class="n">${fmt(fillLoose)}</td><td class="n">${fmt(fillComp)}</td><td class="n">—</td></tr>
+  </tbody>`;
+
+  // haul
+  const cap=num(state.truckCap), cyc=num(state.cycle), hrs=num(state.hoursDay)||8, tgt=num(state.targetDays);
+  const haulVol = exportLoose + importLoose;
+  let haul = null;
+  if(cap>0 && haulVol>0){
+    const loads = Math.ceil(haulVol/cap);
+    haul = {loads, exportLoads: Math.ceil(exportLoose/cap), importLoads: Math.ceil(importLoose/cap)};
+    if(cyc>0){ haul.loadsPerTruckDay = Math.floor(hrs*60/cyc); haul.truckDays = haul.loadsPerTruckDay>0 ? loads/haul.loadsPerTruckDay : 0;
+      if(tgt>0) haul.trucksNeeded = Math.ceil(haul.truckDays/tgt); }
+  }
+  document.getElementById('haulWrap').innerHTML = haul ? `<table class="t"><thead><tr><th colspan="2">HAUL PLAN · ${fmt(cap)} ${vol} trucks</th></tr></thead><tbody>
+    ${haul.exportLoads?`<tr><td>Export loads (spoil off site)</td><td class="n">${haul.exportLoads}</td></tr>`:''}
+    ${haul.importLoads?`<tr><td>Import loads (fill delivered)</td><td class="n">${haul.importLoads}</td></tr>`:''}
+    <tr class="tot"><td>Total loads</td><td class="n">${haul.loads}</td></tr>
+    ${haul.loadsPerTruckDay!=null?`<tr><td>Loads per truck per day (${cyc} min cycle, ${hrs} h)</td><td class="n">${haul.loadsPerTruckDay}</td></tr><tr><td>Truck-days required</td><td class="n">${haul.truckDays.toFixed(1)}</td></tr>`:''}
+    ${haul.trucksNeeded?`<tr class="tot"><td>Trucks needed to finish in ${tgt} day${tgt==1?'':'s'}</td><td class="n">${haul.trucksNeeded}</td></tr>`:''}
+  </tbody></table>` : (haulVol>0?`<div class="note" style="border:0;margin:0;padding:0">Enter a truck capacity to get loads and fleet size.</div>`:'');
+
+  // pricing
+  const lines=[];
+  const rExc=num(state.rateExc), rHaul=num(state.rateHaul), rTip=num(state.rateTip), rImp=num(state.rateImport), rPl=num(state.ratePlace), mk=num(state.markup), tx=num(state.tax);
+  if(rExc>0&&cutBank>0) lines.push({d:`Excavation — ${fmt(cutBank)} ${vol} bank @ ${money(rExc)}`, v:cutBank*rExc});
+  if(haul&&rHaul>0&&haul.exportLoads) lines.push({d:`Haul-off — ${haul.exportLoads} loads @ ${money(rHaul)}`, v:haul.exportLoads*rHaul});
+  if(haul&&rTip>0&&haul.exportLoads) lines.push({d:`Tip / disposal — ${haul.exportLoads} loads @ ${money(rTip)}`, v:haul.exportLoads*rTip});
+  if(rImp>0&&importLoose>0) lines.push({d:`Import fill — ${fmt(importLoose)} ${vol} loose @ ${money(rImp)}`, v:importLoose*rImp});
+  if(rPl>0&&fillComp>0) lines.push({d:`Place & compact — ${fmt(fillComp)} ${vol} @ ${money(rPl)}`, v:fillComp*rPl});
+  let price=null;
+  if(lines.length){ const sub=sum(lines,l=>l.v); const mkv=sub*mk/100; const pre=sub+mkv; const txv=pre*tx/100; price={lines,sub,mkv,pre,txv,total:pre+txv}; }
+  document.getElementById('priceWrap').innerHTML = price ? `<table class="t"><thead><tr><th colspan="2">PRICE BUILD-UP</th></tr></thead><tbody>
+    ${price.lines.map(l=>`<tr><td>${l.d}</td><td class="n">${money(l.v)}</td></tr>`).join('')}
+    <tr><td>Subtotal</td><td class="n">${money(price.sub)}</td></tr>
+    ${mk?`<tr><td>Markup ${mk}%</td><td class="n">${money(price.mkv)}</td></tr>`:''}
+    ${tx?`<tr><td>Tax ${tx}%</td><td class="n">${money(price.txv)}</td></tr>`:''}
+    <tr class="tot"><td>TOTAL</td><td class="n" style="color:var(--orange);font-size:18px">${money(price.total)}</td></tr>
+  </tbody></table>` : '';
+
+  state._calc = {rows,cutBank,cutLoose,cutMass,fillComp,fillBank,fillLoose,net,reuseBank,exportLoose,importLoose,exportMass,haul,price,cls,big,vol,mass};
+}
+function sum(arr,f){return arr.reduce((s,x)=>s+f(x),0)}
+function fmt(n){ if(!isFinite(n)) return '—'; const a=Math.abs(n); return n.toLocaleString(undefined,{maximumFractionDigits:a>=1000?0:a>=100?1:2}); }
+function money(n){ return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function matName(a){ const m=MATERIALS.find(x=>x.k===a.mat); return m?m.n:'—'; }
+
+/* ---------------- persistence ---------------- */
+const KEY_CUR='tea-pro-cutfill-current', KEY_JOBS='tea-pro-cutfill-jobs';
+function bindHeader(){
+  document.querySelectorAll('[data-k]').forEach(el=>{ el.value = state[el.dataset.k] ?? ''; el.oninput = ()=>{ state[el.dataset.k]=el.value; calc(); scheduleSave(); }; });
+}
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ state.updated=Date.now(); try{localStorage.setItem(KEY_CUR,JSON.stringify(state));}catch(e){} },250); }
+function loadJobs(){ try{ return JSON.parse(localStorage.getItem(KEY_JOBS)||'[]'); }catch(e){ return []; } }
+function storeJobs(j){ try{ localStorage.setItem(KEY_JOBS,JSON.stringify(j)); }catch(e){ toast('Storage full — export a backup'); } }
+function saveJob(){
+  if(!state.jobName){ document.getElementById('jobName').focus(); toast('Give the job a name first'); return; }
+  const jobs=loadJobs(); state.updated=Date.now(); const s=JSON.parse(JSON.stringify(state)); delete s._calc;
+  const i=jobs.findIndex(j=>j.id===s.id); if(i>=0) jobs[i]=s; else jobs.unshift(s);
+  storeJobs(jobs); scheduleSave(); toast('Saved: '+state.jobName);
+}
+function openJobs(){ renderJobs(); document.getElementById('drawer').classList.add('open'); }
+function closeJobs(){ document.getElementById('drawer').classList.remove('open'); }
+function renderJobs(){
+  const jobs=loadJobs(); const host=document.getElementById('jobList');
+  host.innerHTML = jobs.length ? jobs.map(j=>`<div class="job"><div><div class="jn">${esc(j.jobName)||'(unnamed)'}</div><div class="jm">${esc(j.client)||'—'} · ${j.areas.length} area${j.areas.length==1?'':'s'} · ${new Date(j.updated).toLocaleDateString()}${j.id===state.id?' · <b style="color:var(--orange)">OPEN</b>':''}</div></div>
+    <div class="acts"><button onclick="loadJob('${j.id}')">OPEN</button><button onclick="dupJob('${j.id}')">COPY</button><button class="warn" onclick="delJob('${j.id}')">DEL</button></div></div>`).join('') : '<div class="empty">No saved jobs yet. Fill one in and hit SAVE.</div>';
+}
+function loadJob(id){ const j=loadJobs().find(x=>x.id===id); if(!j) return; state=j; units=state.units||'m'; hydrate(); closeJobs(); toast('Opened: '+(j.jobName||'job')); }
+function dupJob(id){ const j=loadJobs().find(x=>x.id===id); if(!j) return; const c=JSON.parse(JSON.stringify(j)); c.id=uid(); c.jobName=(c.jobName||'Job')+' (copy)'; c.updated=Date.now(); const jobs=loadJobs(); jobs.unshift(c); storeJobs(jobs); renderJobs(); }
+function delJob(id){ if(!confirm('Delete this saved job?')) return; storeJobs(loadJobs().filter(j=>j.id!==id)); renderJobs(); }
+function newJob(){ state=blank(); units='m'; hydrate(); closeJobs(); }
+function hydrate(){ bindHeader(); setUnits(units); }
+function exportJSON(){
+  const data={type:'tea-pro-cutfill',exported:new Date().toISOString(),jobs:loadJobs()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='tea-cutfill-jobs-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importJSON(inp){ const f=inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); const inc=Array.isArray(d)?d:(d.jobs||[]); const jobs=loadJobs(); let n=0; inc.forEach(j=>{ if(j&&j.id&&!jobs.find(x=>x.id===j.id)){jobs.push(j);n++;} }); storeJobs(jobs); renderJobs(); toast(n+' job'+(n==1?'':'s')+' imported'); }catch(e){ toast('Could not read that file'); } }; rd.readAsText(f); inp.value=''; }
+
+/* ---------------- output ---------------- */
+function summaryText(){
+  const c=state._calc; if(!c) return 'No areas entered yet.';
+  const L=[]; L.push(`CUT & FILL — ${state.jobName||'Job'}${state.client?' · '+state.client:''}${state.date?' · '+state.date:''}`);
+  c.rows.forEach((x,i)=>L.push(`${i+1}. ${x.a.type.toUpperCase()} ${x.a.name||''}: ${fmt(x.r.bankU)} ${c.vol} bank / ${fmt(x.r.looseU)} loose / ${fmt(x.r.compU)} compacted (${matName(x.a)})`));
+  L.push(`Total cut: ${fmt(c.cutBank)} ${c.vol} bank (${fmt(c.cutLoose)} loose)`); L.push(`Total fill: ${fmt(c.fillComp)} ${c.vol} compacted (${fmt(c.fillBank)} bank equiv.)`);
+  L.push(`RESULT: ${c.big}`);
+  if(c.haul) L.push(`Haul: ${c.haul.loads} loads${c.haul.trucksNeeded?` · ${c.haul.trucksNeeded} trucks for ${state.targetDays} days`:''}`);
+  if(c.price) L.push(`PRICE: ${money(c.price.total)}${num(state.tax)?' incl. tax':''}`);
+  L.push('— The Excavation Academy · Cut & Fill Pro'); return L.join('\n');
+}
+function copySummary(){ const t=summaryText(); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Summary copied — paste it in a text or email')).catch(()=>{ prompt('Copy this summary:',t); }); }
+function printQuote(){
+  const c=state._calc; if(!c){ toast('Add at least one area first'); return; }
+  const r=document.getElementById('report'); const vol=c.vol, mass=c.mass;
+  r.innerHTML = `
+    <div class="rh"><div><h1>${c.price?'EARTHWORKS QUOTATION':'CUT & FILL ESTIMATE'}</h1><div style="font-size:12px;color:#444;margin-top:3px">${esc(state.jobName)||''}</div></div>
+      <div class="co"><b>${esc(state.preparedBy)||'THE EXCAVATION ACADEMY'}</b>${state.ref?'Ref: '+esc(state.ref)+'<br>':''}${state.date||''}</div></div>
+    <div class="meta"><div><span>Client</span>${esc(state.client)||'—'}</div><div><span>Site</span>${esc(state.site)||'—'}</div><div><span>Prepared by</span>${esc(state.preparedBy)||'—'}</div></div>
+    <table><thead><tr><th>#</th><th>Area</th><th>Type</th><th>Material</th><th class="n">Bank ${vol}</th><th class="n">Loose ${vol}</th><th class="n">Compacted ${vol}</th><th class="n">${mass}</th></tr></thead><tbody>
+      ${c.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.a.name)||'—'}</td><td>${x.a.type.toUpperCase()}</td><td>${matName(x.a)} (+${num(x.a.swell)}% / −${num(x.a.shrink)}%)</td><td class="n">${fmt(x.r.bankU)}</td><td class="n">${fmt(x.r.looseU)}</td><td class="n">${fmt(x.r.compU)}</td><td class="n">${fmt(x.r.massU)}</td></tr>`).join('')}
+      <tr class="tot"><td></td><td colspan="3">Cut totals</td><td class="n">${fmt(c.cutBank)}</td><td class="n">${fmt(c.cutLoose)}</td><td class="n">—</td><td class="n">${fmt(c.cutMass)}</td></tr>
+      <tr class="tot"><td></td><td colspan="3">Fill totals</td><td class="n">${fmt(c.fillBank)}</td><td class="n">${fmt(c.fillLoose)}</td><td class="n">${fmt(c.fillComp)}</td><td class="n">—</td></tr></tbody></table>
+    <div class="sum"><div><b>${fmt(c.cutBank)}</b><span>Cut · bank ${vol}</span></div><div><b>${fmt(c.fillComp)}</b><span>Fill · compacted ${vol}</span></div><div><b>${fmt(c.reuseBank)}</b><span>Re-used on site ${vol}</span></div><div><b>${c.net>0?fmt(c.exportLoose):fmt(c.importLoose)}</b><span>${c.net>0?'Export · loose':'Import · loose'} ${vol}</span></div></div>
+    <div class="vd"><b>${c.big}</b>${c.haul?` &nbsp;·&nbsp; ${c.haul.loads} truck loads @ ${fmt(num(state.truckCap))} ${vol}${c.haul.trucksNeeded?` · ${c.haul.trucksNeeded} trucks × ${state.targetDays} day(s)`:''}`:''}</div>
+    ${c.price?`<table><thead><tr><th>Description</th><th class="n">Amount</th></tr></thead><tbody>${c.price.lines.map(l=>`<tr><td>${l.d}</td><td class="n">${money(l.v)}</td></tr>`).join('')}<tr><td>Subtotal</td><td class="n">${money(c.price.sub)}</td></tr>${num(state.markup)?`<tr><td>Markup ${state.markup}%</td><td class="n">${money(c.price.mkv)}</td></tr>`:''}${num(state.tax)?`<tr><td>Tax ${state.tax}%</td><td class="n">${money(c.price.txv)}</td></tr>`:''}<tr class="tot"><td>TOTAL</td><td class="n">${money(c.price.total)}</td></tr></tbody></table>`:''}
+    <div><span style="font-size:9px;letter-spacing:1.5px;color:#777;text-transform:uppercase">Notes, assumptions & exclusions</span><div class="notes">${esc(state.notes)||'—'}</div></div>
+    <div class="sig"><div>Prepared by / date</div><div>Accepted by client / date</div></div>
+    <div class="ft">Volumes are estimates from stated dimensions and typical swell/shrink factors; verify against survey, geotechnical report and IFC drawings. Generated with Cut &amp; Fill Pro — The Excavation Academy · skool.com/the-excavation-academy-2540</div>`;
+  window.print();
+}
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');setThemeBtn();}
+function setThemeBtn(){document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'☀ LIGHT':'☾ DARK';}
+
+/* ---------------- boot ---------------- */
+(function(){
+  setThemeBtn();
+  try{ const cur=JSON.parse(localStorage.getItem(KEY_CUR)||'null'); if(cur&&cur.areas){ state=cur; units=state.units||'m'; } }catch(e){}
+  if(!state.areas.length){ state.areas.push(newArea('cut')); state.areas.push(newArea('fill')); }
+  hydrate();
+})();
+</script>
+</body>
+</html>
