@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD Pipe Takeoff — T.E.A. Field Tools</title>
+<meta name="description" content="Read pipe runs from a CAD vector PDF, set the scale, and total sanitary, storm, and water.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Pipe and utilities</p>
+<h1>CAD pipe takeoff</h1>
+<p class="lede">Open a vector PDF exported from CAD. The sheet reads the lines and the nearby labels, then you confirm each run. Lengths are linear feet first, then metres.</p>
+
+<section class="panel">
+  <h2 class="panel-title">Sheet</h2>
+  <div class="actions">
+    <label class="btn btn-accent" for="file">Open PDF</label>
+    <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+    <button type="button" class="btn btn-ghost" id="fit">Fit</button>
+    <button type="button" class="btn btn-ghost" id="prevPage">Prev</button>
+    <button type="button" class="btn btn-ghost" id="nextPage">Next</button>
+  </div>
+  <p class="panel-note" id="fileNote">Nothing is uploaded. One page is read at a time, in this browser.</p>
+  <div class="pipe-view" id="viewport">
+    <div class="pipe-stage" id="stage">
+      <canvas id="doc"></canvas>
+      <canvas id="overlay"></canvas>
+    </div>
+    <canvas id="loupe" class="pipe-loupe" width="132" height="132" hidden></canvas>
+  </div>
+  <div class="pipe-tools" role="group" aria-label="Sheet tools">
+    <button type="button" class="btn btn-accent" data-mode="pan" aria-pressed="true">Move</button>
+    <button type="button" class="btn btn-ghost" data-mode="scale" aria-pressed="false">Scale</button>
+    <button type="button" class="btn btn-ghost" data-mode="trace" aria-pressed="false">Trace</button>
+  </div>
+  <p class="pipe-read" id="scaleRead">Scale not set</p>
+  <p id="status">Open a CAD vector PDF to start.</p>
+  <p class="panel-note" id="warn"></p>
+</section>
+
+<section class="panel" id="scalePanel">
+  <h2 class="panel-title">Known length</h2>
+  <p class="panel-note">Tap Scale, then the two ends of a dimension you know. A printed ratio is only right when the PDF is true sheet size.</p>
+  <div class="grid g2">
+    <label class="field">Feet<input id="realFeet" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label class="field">Inches<input id="realInches" type="number" min="0" step="0.125" inputmode="decimal"></label>
+    <label class="field">Or metres<input id="realMeters" type="number" min="0" step="0.001" inputmode="decimal" placeholder="optional"></label>
+    <label class="field">Join gap, points<input id="gap" type="number" min="0.5" step="0.5" value="3"></label>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn btn-accent" id="applyScale">Apply this length</button>
+    <button type="button" class="btn btn-ghost" id="clearScale">Clear scale taps</button>
+  </div>
+  <div class="grid g2">
+    <label class="field">1 inch on the sheet equals, feet<input id="paperFeet" type="number" min="0" step="0.1" placeholder="20"></label>
+    <label class="field">Or a ratio, 1:<input id="paperRatio" type="number" min="0" step="1" placeholder="500"></label>
+  </div>
+  <button type="button" class="btn btn-ghost" id="applyRatio">Use the printed ratio</button>
+  <button type="button" class="btn btn-ghost" id="reread">Read this page again</button>
+</section>
+
+<section class="panel" id="review">
+  <h2 class="panel-title">Confirm each run</h2>
+  <div class="run-card" id="runCard">
+    <h3 id="runTitle">No runs yet</h3>
+    <p class="pipe-read" id="runLength">Open a sheet first.</p>
+    <p class="panel-note" id="runGuess"></p>
+    <div class="grid g2">
+      <label class="field">Type
+        <select id="runType">
+          <option value="sanitary">Sanitary</option>
+          <option value="storm">Storm</option>
+          <option value="water">Water</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label class="field">Size<input id="runSize" type="text" placeholder="200mm or 8&quot;"></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-accent" id="confirmRun">Confirm</button>
+      <button type="button" class="btn btn-ghost" id="rejectRun">Reject</button>
+      <button type="button" class="btn btn-ghost" id="prevRun">Previous</button>
+      <button type="button" class="btn btn-ghost" id="nextRun">Next</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="saveTrace">Save traced run</button>
+      <button type="button" class="btn btn-ghost" id="undoTrace">Undo trace point</button>
+    </div>
+  </div>
+  <div id="runList"></div>
+</section>
+
+<section class="panel" id="totalsPanel">
+  <h2 class="panel-title">Totals</h2>
+  <p class="panel-note">Confirmed runs only. Linear feet, then metres.</p>
+  <div id="totals"></div>
+  <div class="actions">
+    <button type="button" class="btn btn-accent" id="csv">CSV</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Shorthand list</h2>
+  <p class="panel-note">The nearest label on the drawing is matched to this list. Longer codes win, so SS is storm and a lone S is sanitary. Saved on this device.</p>
+  <div id="codes"></div>
+  <div class="actions">
+    <button type="button" class="btn btn-ghost" id="addCode">Add code</button>
+    <button type="button" class="btn btn-accent" id="saveCodes">Save list</button>
+    <button type="button" class="btn btn-ghost" id="resetCodes">Reset</button>
+  </div>
+</section>
+
+<details class="how"><summary>How to use this on a drawing</summary>
+<p>Export one sheet from CAD as a vector PDF. Open it here. Pinch to zoom, or drag with Move. Tap Scale on a known dimension and type the real length in feet and inches, or in metres. Check a second known dimension before you trust the rest. A ratio such as 1 inch = 20 feet, or 1:500, is only right when the PDF is printed at true sheet size.</p>
+<p>The page reads stroked lines, including curves, and the text sitting on them. Connected ends within the join gap become one run when the line weight and dash pattern agree. Very short ticks, a tight hatch, a page frame, and a box that contains a title-block word are left out. Anything that still is not pipe, reject it. Trace a run the sheet missed.</p>
+<p>S, SAN map to sanitary. SS, D, SD, and STM map to storm. W and WM map to water. Edit that list if the office uses other letters. These lengths are a takeoff estimate, not a survey.</p>
+<p>There is no server behind this page. A heavy sheet, or a file over about 12 MB, can be slow on a phone because every vector is walked on the device. Read one page at a time. If a page has tens of thousands of vectors, give it a few seconds. If it has many more, a desktop browser is the steadier place to open that sheet.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
+<script>
+(function () {
+  "use strict";
+  var F = TEA.formulas;
+  var pdfjs = window.pdfjsLib;
+  if (pdfjs) pdfjs.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js";
+
+  var NAMES = { sanitary: "Sanitary", storm: "Storm", water: "Water", other: "Other" };
+  var pdfDoc = null, pdfPage = null, pdfViewport = null;
+  var runs = [];
+  var active = 0;
+  var shownId = null;
+  var feetPerPoint = 0;
+  var scalePts = [];
+  var trace = [];
+  var mode = "pan";
+  var view = { x: 0, y: 0, scale: 1 };
+  var info = { name: "", page: 1, pages: 1, width: 0, height: 0, bytes: 0 };
+  var shorthand = loadCodes();
+  var pointers = {}, pinch = null, gesturePinch = false, down = null, moved = 0;
+
+  var viewport = document.getElementById("viewport");
+  var stage = document.getElementById("stage");
+  var docCanvas = document.getElementById("doc");
+  var overlay = document.getElementById("overlay");
+  var octx = overlay.getContext("2d");
+  var loupe = document.getElementById("loupe");
+
+  function $(id) { return document.getElementById(id); }
+  function loadCodes() {
+    try {
+      var raw = localStorage.getItem("tea3:pipe:shorthand");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          return parsed.filter(function (c) { return c && String(c.code || "").trim(); }).map(function (c) {
+            return { code: String(c.code).trim(), type: c.type || "other" };
+          });
+        }
+      }
+    } catch (e) {}
+    return F.pipeDefaultShorthand();
+  }
+  function readCodesFromForm() {
+    var rows = document.querySelectorAll(".code-row");
+    var out = [];
+    rows.forEach(function (row) {
+      var code = row.querySelector("input").value.trim();
+      var type = row.querySelector("select").value;
+      if (code) out.push({ code: code, type: type });
+    });
+    return out.length ? out : F.pipeDefaultShorthand();
+  }
+  function paintCodes() {
+    var box = $("codes");
+    box.innerHTML = "";
+    shorthand.forEach(function (c, i) {
+      var row = document.createElement("div");
+      row.className = "code-row";
+      var input = document.createElement("input");
+      input.value = c.code;
+      input.setAttribute("aria-label", "Code");
+      input.maxLength = 12;
+      var select = document.createElement("select");
+      select.setAttribute("aria-label", "Pipe type");
+      ["sanitary", "storm", "water", "other"].forEach(function (t) {
+        var opt = document.createElement("option");
+        opt.value = t; opt.textContent = NAMES[t];
+        if (t === c.type) opt.selected = true;
+        select.appendChild(opt);
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-ghost"; del.textContent = "Remove";
+      del.addEventListener("click", function () {
+        shorthand.splice(i, 1);
+        if (!shorthand.length) shorthand = F.pipeDefaultShorthand();
+        paintCodes();
+      });
+      row.appendChild(input); row.appendChild(select); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  function applyView() {
+    stage.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.scale + ")";
+    draw();
+  }
+  function fit() {
+    if (!docCanvas.width) return;
+    view.scale = Math.max(0.05, (viewport.clientWidth - 2) / docCanvas.width);
+    view.x = 0; view.y = 0;
+    applyView();
+  }
+  function sizeCanvases(w, h) {
+    docCanvas.width = w; docCanvas.height = h;
+    overlay.width = w; overlay.height = h;
+    stage.style.width = w + "px"; stage.style.height = h + "px";
+  }
+  function toBitmap(clientX, clientY) {
+    var rect = viewport.getBoundingClientRect();
+    return { x: (clientX - rect.left - view.x) / view.scale, y: (clientY - rect.top - view.y) / view.scale };
+  }
+  function toPdf(clientX, clientY) {
+    var b = toBitmap(clientX, clientY);
+    if (!pdfViewport) return b;
+    var p = pdfViewport.convertToPdfPoint(b.x, b.y);
+    return { x: p[0], y: p[1] };
+  }
+  function toCanvas(x, y) {
+    if (!pdfViewport) return { x: x, y: y };
+    var p = pdfViewport.convertToViewportPoint(x, y);
+    return { x: p[0], y: p[1] };
+  }
+  function zoomAt(clientX, clientY, factor) {
+    var rect = viewport.getBoundingClientRect();
+    var sx = clientX - rect.left, sy = clientY - rect.top;
+    var bx = (sx - view.x) / view.scale, by = (sy - view.y) / view.scale;
+    view.scale = Math.min(16, Math.max(0.12, view.scale * factor));
+    view.x = sx - bx * view.scale; view.y = sy - by * view.scale;
+    applyView();
+  }
+  function lengthText(points) {
+    if (!(feetPerPoint > 0)) return "Set the scale to get feet";
+    var feet = points * feetPerPoint;
+    return F.pipeFormatFtIn(feet) + " · " + F.pipeMeters(feet).toFixed(3) + " m";
+  }
+  function scaleText() {
+    if (!(feetPerPoint > 0)) { $("scaleRead").textContent = "Scale not set"; return; }
+    var perIn = feetPerPoint * 72;
+    $("scaleRead").textContent = "1 in = " + F.pipeFormatFtIn(perIn) + " (" + F.pipeMeters(perIn).toFixed(3) + " m) · 1:" + Math.round(perIn * 12);
+  }
+  function draw() {
+    var ctx = octx;
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    var lw = Math.max(2, 2.4 / view.scale);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    runs.forEach(function (run, idx) {
+      if (run.status === "rejected") return;
+      var on = idx === active;
+      ctx.strokeStyle = on ? "#f5c400" : (run.status === "confirmed" ? "#3ddc97" : "rgba(142,191,255,0.9)");
+      ctx.lineWidth = on ? lw * 2.4 : lw;
+      ctx.beginPath();
+      (run.segments || []).forEach(function (s) {
+        var a = toCanvas(s.x1, s.y1), b = toCanvas(s.x2, s.y2);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      });
+      ctx.stroke();
+    });
+    if (scalePts.length) {
+      ctx.strokeStyle = "#ff7a1a"; ctx.fillStyle = "#ff7a1a"; ctx.lineWidth = lw;
+      ctx.beginPath();
+      scalePts.forEach(function (p, i) {
+        var c = toCanvas(p.x, p.y);
+        if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y);
+        ctx.moveTo(c.x, c.y); ctx.arc(c.x, c.y, 5 / view.scale, 0, Math.PI * 2);
+      });
+      ctx.stroke();
+    }
+    if (trace.length) {
+      ctx.strokeStyle = "#ff7a1a"; ctx.lineWidth = lw * 1.6;
+      ctx.beginPath();
+      trace.forEach(function (p, i) {
+        var c = toCanvas(p.x, p.y);
+        if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y);
+      });
+      ctx.stroke();
+    }
+  }
+  function paint() {
+    draw();
+    scaleText();
+    var run = runs[active];
+    if (!run) {
+      $("runTitle").textContent = runs.length ? "Nothing left on this page" : "No runs yet";
+      $("runLength").textContent = runs.length ? "Confirmed lengths are in the totals." : "Open a sheet first.";
+      $("runGuess").textContent = "";
+    } else {
+      if (run.id !== shownId) {
+        shownId = run.id;
+        $("runType").value = run.type || "other";
+        $("runSize").value = run.size || "";
+      }
+      var name = NAMES[run.type] || "Unlabeled";
+      $("runTitle").textContent = "Run " + (active + 1) + " of " + runs.length + " · " + name + (run.size ? " " + run.size : "");
+      $("runLength").textContent = lengthText(run.length);
+      var guess = run.label ? "Label on the drawing: " + run.label + "." : "No pipe label was close to this run.";
+      var state = run.status === "confirmed" ? " Confirmed." : (run.status === "rejected" ? " Rejected." : " Waiting.");
+      $("runGuess").textContent = guess + state + (run.source === "traced" ? " Traced by hand." : "");
+    }
+    var list = $("runList");
+    list.innerHTML = "";
+    runs.forEach(function (r, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-ghost";
+      btn.style.margin = "6px 6px 0 0";
+      var tag = r.status === "confirmed" ? "yes" : (r.status === "rejected" ? "no" : "check");
+      btn.textContent = (NAMES[r.type] || "Unlabeled") + (r.size ? " " + r.size : "") + " · " + (feetPerPoint > 0 ? F.pipeFormatFtIn(r.length * feetPerPoint) : "no scale") + " · " + tag;
+      if (idx === active) btn.setAttribute("aria-pressed", "true");
+      btn.addEventListener("click", function () { active = idx; shownId = null; paint(); });
+      list.appendChild(btn);
+    });
+    var totals = { sanitary: 0, storm: 0, water: 0, other: 0 };
+    var counts = { sanitary: 0, storm: 0, water: 0, other: 0 };
+    runs.forEach(function (r) {
+      if (r.status !== "confirmed") return;
+      var key = totals.hasOwnProperty(r.type) ? r.type : "other";
+      totals[key] += feetPerPoint > 0 ? r.length * feetPerPoint : 0;
+      counts[key] += 1;
+    });
+    var html = "";
+    ["sanitary", "storm", "water", "other"].forEach(function (key) {
+      if (!counts[key] && key === "other") return;
+      html += "<p><strong>" + NAMES[key] + "</strong> · " + counts[key] + " · " + (feetPerPoint > 0 ? F.pipeFormatFtIn(totals[key]) + " · " + F.pipeMeters(totals[key]).toFixed(3) + " m" : "set the scale") + "</p>";
+    });
+    $("totals").innerHTML = html || "<p>Confirm a run to start the total.</p>";
+  }
+
+  function realFeet() {
+    var metres = parseFloat($("realMeters").value);
+    if (metres > 0) return metres / 0.3048;
+    var feet = parseFloat($("realFeet").value) || 0;
+    var inches = parseFloat($("realInches").value) || 0;
+    var total = feet + inches / 12;
+    return total > 0 ? total : 0;
+  }
+  function setScale(value, note) {
+    feetPerPoint = value;
+    paint();
+    TEA.toast(note || "Scale set");
+  }
+
+  async function extract(keepScale) {
+    if (!pdfPage) return;
+    $("status").textContent = "Reading vectors…";
+    $("warn").textContent = "";
+    await new Promise(function (r) { setTimeout(r, 30); });
+    try {
+      var opList = await pdfPage.getOperatorList();
+      var text = await pdfPage.getTextContent();
+      shorthand = readCodesFromForm();
+      var result = F.pipeExtract(opList, text, {
+        ops: pdfjs.OPS,
+        pageWidth: info.width,
+        pageHeight: info.height,
+        shorthand: shorthand,
+        tolerance: Math.max(0.5, parseFloat($("gap").value) || 3),
+        fileBytes: info.bytes
+      });
+      runs = result.runs;
+      active = 0;
+      shownId = null;
+      trace = [];
+      if (!keepScale) { feetPerPoint = 0; scalePts = []; }
+      var base = result.runs.length + " runs to check · " + result.operatorCount.toLocaleString("en-US") + " operators";
+      if (!result.segmentCount) base = "No vector paths on this page. A scan has no lines to follow. Export the sheet as vectors from CAD.";
+      else if (!result.runs.length) base = "No runs left after the short-line and title-block filters. Widen the join gap, or trace the pipe.";
+      $("status").textContent = base;
+      $("warn").textContent = result.notes.join(" ");
+      info.pageNote = result.operatorCount;
+    } catch (err) {
+      $("status").textContent = "Could not read the vectors on this page.";
+    }
+    fit();
+    paint();
+  }
+
+  async function showPage(num) {
+    pdfPage = await pdfDoc.getPage(num);
+    pdfViewport = pdfPage.getViewport({ scale: 2 });
+    sizeCanvases(pdfViewport.width, pdfViewport.height);
+    await pdfPage.render({ canvasContext: docCanvas.getContext("2d"), viewport: pdfViewport }).promise;
+    var box = pdfPage.view;
+    info.width = box[2] - box[0];
+    info.height = box[3] - box[1];
+    info.page = num;
+    info.pages = pdfDoc.numPages;
+    $("fileNote").textContent = info.name + (info.pages > 1 ? " · page " + num + " of " + info.pages : "") + " · stays on this device";
+    await extract(false);
+  }
+
+  async function openFile(file) {
+    if (!file || !pdfjs) { $("status").textContent = "PDF reading did not load."; return; }
+    info.name = file.name;
+    info.bytes = file.size;
+    if (file.size > 12 * 1024 * 1024) TEA.toast("Large file. A phone may be slow. Nothing leaves this device.");
+    try {
+      var data = new Uint8Array(await file.arrayBuffer());
+      pdfDoc = await pdfjs.getDocument({ data: data }).promise;
+      await showPage(1);
+    } catch (err) {
+      $("status").textContent = "Could not open that PDF.";
+    }
+  }
+
+  function onDown(e) {
+    if (e.target.closest && e.target.closest("button, a, input, select, label")) return;
+    viewport.setPointerCapture(e.pointerId);
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pointers).length >= 2) { gesturePinch = true; pinch = pair(); return; }
+    down = toPdf(e.clientX, e.clientY);
+    moved = 0;
+    if (mode === "scale") showLoupe(e);
+  }
+  function pair() {
+    var pts = Object.keys(pointers).map(function (id) { return pointers[id]; });
+    if (pts.length < 2) return null;
+    return { a: pts[0], b: pts[1], dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 };
+  }
+  function onMove(e) {
+    if (!pointers[e.pointerId]) return;
+    var prev = pointers[e.pointerId];
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pointers).length >= 2 && pinch) {
+      var now = pair();
+      if (now && pinch.dist) {
+        zoomAt(now.midX, now.midY, now.dist / pinch.dist);
+        view.x += now.midX - pinch.midX; view.y += now.midY - pinch.midY;
+        applyView();
+        pinch = now;
+      }
+      return;
+    }
+    moved += Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
+    if (mode === "pan" && down) { view.x += e.clientX - prev.x; view.y += e.clientY - prev.y; applyView(); }
+    if (mode === "scale") showLoupe(e);
+  }
+  function onUp(e) {
+    delete pointers[e.pointerId];
+    if (Object.keys(pointers).length >= 1) return;
+    var skip = gesturePinch;
+    gesturePinch = false;
+    pinch = null;
+    loupe.hidden = true;
+    if (skip) { down = null; return; }
+    var p = down || toPdf(e.clientX, e.clientY);
+    if (moved < 8 && mode === "scale") {
+      if (scalePts.length >= 2) scalePts = [];
+      scalePts.push({ x: p.x, y: p.y });
+      paint();
+      if (scalePts.length === 2) $("status").textContent = "Enter the real length, then apply it.";
+    } else if (moved < 8 && mode === "trace") {
+      trace.push({ x: p.x, y: p.y });
+      paint();
+      if (trace.length > 1) {
+        var len = 0;
+        for (var i = 1; i < trace.length; i++) len += Math.hypot(trace[i].x - trace[i - 1].x, trace[i].y - trace[i - 1].y);
+        $("runLength").textContent = "Trace · " + lengthText(len);
+      }
+    }
+    down = null;
+  }
+  function showLoupe(e) {
+    var b = toBitmap(e.clientX, e.clientY);
+    var ctx = loupe.getContext("2d");
+    var src = 28;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 132, 132);
+    ctx.drawImage(docCanvas, b.x - src, b.y - src, src * 2, src * 2, 0, 0, 132, 132);
+    ctx.strokeStyle = "#f5c400"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(66, 50); ctx.lineTo(66, 82); ctx.moveTo(50, 66); ctx.lineTo(82, 66); ctx.stroke();
+    var rect = viewport.getBoundingClientRect();
+    loupe.style.left = Math.max(8, e.clientX - rect.left - 150) + "px";
+    loupe.style.top = Math.max(8, e.clientY - rect.top - 150) + "px";
+    loupe.hidden = false;
+  }
+
+  viewport.addEventListener("pointerdown", onDown);
+  viewport.addEventListener("pointermove", onMove);
+  viewport.addEventListener("pointerup", onUp);
+  viewport.addEventListener("pointercancel", onUp);
+  viewport.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive: false });
+
+  document.querySelectorAll("[data-mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      mode = btn.getAttribute("data-mode");
+      document.querySelectorAll("[data-mode]").forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.classList.toggle("btn-accent", on);
+        b.classList.toggle("btn-ghost", !on);
+      });
+    });
+  });
+
+  $("file").addEventListener("change", function () { if (this.files && this.files[0]) openFile(this.files[0]); });
+  $("fit").addEventListener("click", fit);
+  $("prevPage").addEventListener("click", function () { if (pdfDoc && info.page > 1) showPage(info.page - 1); });
+  $("nextPage").addEventListener("click", function () { if (pdfDoc && info.page < info.pages) showPage(info.page + 1); });
+  $("applyScale").addEventListener("click", function () {
+    if (scalePts.length < 2) { TEA.toast("Tap the two ends first"); return; }
+    var feet = realFeet();
+    var scale = F.pipeScaleFromPoints(scalePts[0], scalePts[1], feet);
+    if (!scale) { TEA.toast("Enter a length greater than zero"); return; }
+    setScale(scale.feetPerPoint, "Scale set from the known line");
+  });
+  $("applyRatio").addEventListener("click", function () {
+    var ratio = parseFloat($("paperRatio").value);
+    var paper = parseFloat($("paperFeet").value);
+    var scale = F.pipeScaleFromSheet({ ratio: ratio, feetPerPaperInch: paper });
+    if (!scale) { TEA.toast("Enter a ratio or feet per inch"); return; }
+    setScale(scale.feetPerPoint, "Scale set from the printed ratio");
+  });
+  $("clearScale").addEventListener("click", function () { scalePts = []; paint(); });
+  $("reread").addEventListener("click", function () { extract(true); });
+  $("confirmRun").addEventListener("click", function () {
+    var run = runs[active];
+    if (!run) return;
+    run.type = $("runType").value || "other";
+    run.size = $("runSize").value.trim();
+    run.status = "confirmed";
+    shownId = null;
+    var next = runs.findIndex(function (r, i) { return i > active && r.status === "pending"; });
+    if (next < 0) next = runs.findIndex(function (r) { return r.status === "pending"; });
+    if (next >= 0) active = next;
+    paint();
+  });
+  $("rejectRun").addEventListener("click", function () {
+    var run = runs[active];
+    if (!run) return;
+    run.status = "rejected";
+    shownId = null;
+    var next = runs.findIndex(function (r, i) { return i > active && r.status === "pending"; });
+    if (next < 0) next = runs.findIndex(function (r) { return r.status === "pending"; });
+    if (next >= 0) active = next;
+    paint();
+  });
+  $("prevRun").addEventListener("click", function () { if (active > 0) { active -= 1; shownId = null; paint(); } });
+  $("nextRun").addEventListener("click", function () { if (active < runs.length - 1) { active += 1; shownId = null; paint(); } });
+  $("undoTrace").addEventListener("click", function () { trace.pop(); paint(); });
+  $("saveTrace").addEventListener("click", function () {
+    if (trace.length < 2) { TEA.toast("Tap at least two points"); return; }
+    var segs = [];
+    var len = 0;
+    for (var i = 1; i < trace.length; i++) {
+      var a = trace[i - 1], b = trace[i];
+      var d = Math.hypot(b.x - a.x, b.y - a.y);
+      if (d < 0.05) continue;
+      segs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, length: d, width: 1, dash: "" });
+      len += d;
+    }
+    if (segs.length < 1) return;
+    runs.push({
+      id: runs.length + 1,
+      segments: segs,
+      length: len,
+      width: 1,
+      dash: "",
+      type: $("runType").value || "other",
+      size: $("runSize").value.trim(),
+      label: "",
+      status: "confirmed",
+      source: "traced"
+    });
+    trace = [];
+    active = runs.length - 1;
+    shownId = null;
+    paint();
+    TEA.toast("Traced run added");
+  });
+  $("csv").addEventListener("click", function () {
+    var rows = [["Type", "Size", "Feet", "Metres", "Label", "Source", "Status"]];
+    var totals = { sanitary: 0, storm: 0, water: 0, other: 0 };
+    runs.forEach(function (r) {
+      var feet = feetPerPoint > 0 ? r.length * feetPerPoint : "";
+      var metres = feet === "" ? "" : F.pipeMeters(feet);
+      rows.push([NAMES[r.type] || "Unlabeled", r.size || "", feet === "" ? "" : feet.toFixed(3), metres === "" ? "" : metres.toFixed(3), r.label || "", r.source, r.status]);
+      if (r.status === "confirmed" && feet !== "") {
+        var key = totals.hasOwnProperty(r.type) ? r.type : "other";
+        totals[key] += feet;
+      }
+    });
+    rows.push([]);
+    rows.push(["Totals", "", "", "", "", "", ""]);
+    Object.keys(totals).forEach(function (key) {
+      rows.push([NAMES[key], "", totals[key].toFixed(3), F.pipeMeters(totals[key]).toFixed(3), "", "", "confirmed"]);
+    });
+    TEA.csv((info.name || "pipe-takeoff").replace(/\.pdf$/i, "") + "-takeoff.csv", rows);
+  });
+  $("addCode").addEventListener("click", function () {
+    shorthand = readCodesFromForm();
+    shorthand.push({ code: "", type: "other" });
+    paintCodes();
+  });
+  $("saveCodes").addEventListener("click", function () {
+    shorthand = readCodesFromForm();
+    try { localStorage.setItem("tea3:pipe:shorthand", JSON.stringify(shorthand)); } catch (e) {}
+    paintCodes();
+    TEA.toast("Shorthand list saved on this device");
+    if (pdfPage) extract(true);
+  });
+  $("resetCodes").addEventListener("click", function () {
+    shorthand = F.pipeDefaultShorthand();
+    try { localStorage.removeItem("tea3:pipe:shorthand"); } catch (e) {}
+    paintCodes();
+  });
+
+  paintCodes();
+  paint();
+})();
+</script>
+</body>
+</html>

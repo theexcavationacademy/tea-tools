@@ -623,3 +623,17 @@ tr.total td { font-weight: 700; color: var(--accent); border-bottom: 0; }
   #tea-print td.num, #tea-print th.num { text-align: right; }
   #tea-print .brandline { color: #8a6a00; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
 }
+
+.pipe-view { position: relative; width: 100%; height: min(52vh, 560px); min-height: 240px; background: #0c1014; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; touch-action: none; }
+.pipe-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.pipe-stage canvas { position: absolute; left: 0; top: 0; }
+.pipe-loupe { position: absolute; width: 132px; height: 132px; border-radius: 50%; border: 3px solid var(--accent); pointer-events: none; background: #000; box-shadow: 0 10px 28px rgba(0,0,0,.5); z-index: 3; }
+.pipe-tools { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.pipe-tools .btn { flex: 0 0 auto; min-height: 48px; }
+.pipe-read { font-family: var(--display); letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent); font-size: 18px; margin: 8px 0; }
+.run-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card-2); }
+.run-card h3 { margin: 0 0 6px; font-family: var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.code-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+@media (max-width: 640px) {
+  .pipe-view { height: 42vh; min-height: 220px; }
+}

@@ -491,6 +491,441 @@
       return (field / max) * 100;
     },
 
+    /* Two-point scale shared with the plan sheet. Points are in whatever
+       space the taps use (PDF points here). feetPerPoint is ground feet per unit. */
+    pipeScaleFromPoints: function (a, b, realFeet) {
+      if (formulas.planScaleFromPoints) {
+        var shared = formulas.planScaleFromPoints(a, b, realFeet);
+        if (!shared) return null;
+        shared.feetPerPoint = shared.feetPerPixel;
+        return shared;
+      }
+      var d = Math.hypot(b.x - a.x, b.y - a.y);
+      if (!(d > 0) || !(realFeet > 0)) return null;
+      return { feetPerPixel: realFeet / d, feetPerPoint: realFeet / d, pixels: d };
+    },
+    pipeMeters: function (feet) {
+      if (formulas.planMeters) return formulas.planMeters(feet);
+      return feet * 0.3048;
+    },
+    pipeFormatFtIn: function (feet) {
+      if (formulas.planFormatFtIn) return formulas.planFormatFtIn(feet);
+      if (!isFinite(feet)) return "—";
+      var sign = feet < 0 ? "-" : "";
+      var totalIn = Math.abs(feet) * 12;
+      var whole = Math.floor(totalIn / 12 + 1e-8);
+      var inches = totalIn - whole * 12;
+      var sixteenths = Math.round(inches * 16);
+      if (sixteenths >= 192) { whole += 1; sixteenths = 0; }
+      var inchWhole = Math.floor(sixteenths / 16);
+      var rem = sixteenths % 16;
+      var frac = "";
+      if (rem) {
+        var g = rem, h = 16;
+        while (h) { var t = g % h; g = h; h = t; }
+        frac = " " + (rem / g) + "/" + (16 / g);
+      }
+      var inchStr = inchWhole ? String(inchWhole) + frac : (frac ? frac.trim() : "0");
+      return sign + whole + "'-" + inchStr + '"';
+    },
+    /* 1 inch on the sheet = feetPerPaperInch of ground, or a unitless 1:ratio.
+       Only right when the PDF is at true sheet size. Returns feet per PDF point. */
+    pipeScaleFromSheet: function (o) {
+      var feetPerInch = o.ratio > 0 ? o.ratio / 12 : o.feetPerPaperInch;
+      if (!(feetPerInch > 0)) return null;
+      return {
+        feetPerPoint: feetPerInch / 72,
+        feetPerPaperInch: feetPerInch,
+        paperRatio: Math.round(feetPerInch * 12)
+      };
+    },
+    pipeDefaultShorthand: function () {
+      return [
+        { code: "SAN", type: "sanitary" },
+        { code: "STM", type: "storm" },
+        { code: "SD", type: "storm" },
+        { code: "SS", type: "storm" },
+        { code: "WM", type: "water" },
+        { code: "W", type: "water" },
+        { code: "S", type: "sanitary" },
+        { code: "D", type: "storm" }
+      ];
+    },
+    pipeReadNotes: function (opCount, fileBytes) {
+      var notes = [];
+      if (fileBytes > 12 * 1024 * 1024) notes.push("This file is over 12 MB. A phone can take a while, and it all stays on this device.");
+      if (opCount > 80000) notes.push("This page has " + opCount.toLocaleString("en-US") + " vector operators. A phone may stall on a sheet this heavy. One page is read at a time.");
+      else if (opCount > 20000) notes.push("This page has " + opCount.toLocaleString("en-US") + " vector operators. Give it a few seconds on a phone.");
+      return notes;
+    },
+    /* Read stroked path segments and nearby pipe labels from one pdf.js page.
+       opList is page.getOperatorList(), textContent is page.getTextContent().
+       ops defaults to pdf.js 3.11 operator numbers. */
+    pipeExtract: function (opList, textContent, options) {
+      options = options || {};
+      var OPS = options.ops || {
+        setLineWidth: 2, setDash: 6, save: 10, restore: 11, transform: 12,
+        moveTo: 13, lineTo: 14, curveTo: 15, curveTo2: 16, curveTo3: 17,
+        closePath: 18, rectangle: 19, stroke: 20, closeStroke: 21,
+        fill: 22, eoFill: 23, fillStroke: 24, eoFillStroke: 25,
+        closeFillStroke: 26, closeEOFillStroke: 27, endPath: 28,
+        constructPath: 91
+      };
+      var shorthand = (options.shorthand && options.shorthand.length) ? options.shorthand : formulas.pipeDefaultShorthand();
+      var tolerance = options.tolerance > 0 ? options.tolerance : 3;
+      var minLen = options.minLength > 0 ? options.minLength : 6;
+      var maxLabel = options.maxLabelDist > 0 ? options.maxLabelDist : 42;
+      var pageW = options.pageWidth || 0;
+      var pageH = options.pageHeight || 0;
+
+      function applyM(m, x, y) {
+        return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+      }
+      function mulM(m, n) {
+        return [
+          m[0] * n[0] + m[2] * n[1],
+          m[1] * n[0] + m[3] * n[1],
+          m[0] * n[2] + m[2] * n[3],
+          m[1] * n[2] + m[3] * n[3],
+          m[0] * n[4] + m[2] * n[5] + m[4],
+          m[1] * n[4] + m[3] * n[5] + m[5]
+        ];
+      }
+      function numArr(a) {
+        if (!a || typeof a.length !== "number") return [];
+        var out = [];
+        for (var i = 0; i < a.length; i++) out.push(a[i]);
+        return out;
+      }
+
+      var ctm = [1, 0, 0, 1, 0, 0];
+      var stack = [];
+      var lineWidth = 1;
+      var dash = [];
+      var pending = [];
+      var segments = [];
+      var cx = 0, cy = 0, sx = 0, sy = 0, has = false;
+
+      function pushUser(x1, y1, x2, y2) {
+        if (Math.hypot(x2 - x1, y2 - y1) < 0.04) return;
+        pending.push({ x1: x1, y1: y1, x2: x2, y2: y2 });
+      }
+      function flatten(x0, y0, x1, y1, x2, y2, x3, y3) {
+        var steps = 10;
+        var px = x0, py = y0;
+        for (var s = 1; s <= steps; s++) {
+          var t = s / steps, u = 1 - t;
+          var x = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3;
+          var y = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3;
+          pushUser(px, py, x, y);
+          px = x; py = y;
+        }
+      }
+      function consume(opCodes, coords) {
+        var i = 0;
+        var codes = numArr(opCodes);
+        var xy = numArr(coords);
+        for (var k = 0; k < codes.length; k++) {
+          var op = codes[k];
+          if (i >= xy.length && op !== OPS.closePath) break;
+          if (op === OPS.moveTo) {
+            cx = xy[i++]; cy = xy[i++]; sx = cx; sy = cy; has = true;
+          } else if (op === OPS.lineTo) {
+            var x = xy[i++], y = xy[i++];
+            if (has) pushUser(cx, cy, x, y);
+            cx = x; cy = y; has = true;
+          } else if (op === OPS.curveTo) {
+            var c1x = xy[i++], c1y = xy[i++], c2x = xy[i++], c2y = xy[i++], ex = xy[i++], ey = xy[i++];
+            if (has) flatten(cx, cy, c1x, c1y, c2x, c2y, ex, ey);
+            cx = ex; cy = ey; has = true;
+          } else if (op === OPS.curveTo2) {
+            var v2x = xy[i++], v2y = xy[i++], vx = xy[i++], vy = xy[i++];
+            if (has) flatten(cx, cy, cx, cy, v2x, v2y, vx, vy);
+            cx = vx; cy = vy; has = true;
+          } else if (op === OPS.curveTo3) {
+            var y1x = xy[i++], y1y = xy[i++], yx = xy[i++], yy = xy[i++];
+            if (has) flatten(cx, cy, y1x, y1y, yx, yy, yx, yy);
+            cx = yx; cy = yy; has = true;
+          } else if (op === OPS.closePath) {
+            if (has) pushUser(cx, cy, sx, sy);
+            cx = sx; cy = sy;
+          } else if (op === OPS.rectangle) {
+            var rx = xy[i++], ry = xy[i++], rw = xy[i++], rh = xy[i++];
+            pushUser(rx, ry, rx + rw, ry);
+            pushUser(rx + rw, ry, rx + rw, ry + rh);
+            pushUser(rx + rw, ry + rh, rx, ry + rh);
+            pushUser(rx, ry + rh, rx, ry);
+            cx = rx; cy = ry; sx = rx; sy = ry; has = true;
+          }
+        }
+      }
+      function commit(doClose) {
+        if (doClose && has) pushUser(cx, cy, sx, sy);
+        var scx = Math.hypot(ctm[0], ctm[1]);
+        var scy = Math.hypot(ctm[2], ctm[3]);
+        var w = (lineWidth || 0) * ((scx + scy) / 2 || 1);
+        var dashKey = dash.join(",");
+        for (var i = 0; i < pending.length; i++) {
+          var s = pending[i];
+          var a = applyM(ctm, s.x1, s.y1);
+          var b = applyM(ctm, s.x2, s.y2);
+          var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (len < 0.05) continue;
+          segments.push({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], length: len, width: Math.round(w * 100) / 100, dash: dashKey });
+        }
+        pending = [];
+        has = false;
+      }
+      function discard() { pending = []; has = false; }
+
+      var fns = opList.fnArray || [];
+      var argsList = opList.argsArray || [];
+      for (var oi = 0; oi < fns.length; oi++) {
+        var fn = fns[oi];
+        var args = argsList[oi];
+        if (fn === OPS.save) stack.push({ ctm: ctm.slice(), lineWidth: lineWidth, dash: dash.slice() });
+        else if (fn === OPS.restore) {
+          var prev = stack.pop();
+          if (prev) { ctm = prev.ctm; lineWidth = prev.lineWidth; dash = prev.dash; }
+        } else if (fn === OPS.transform && args) {
+          ctm = mulM(ctm, numArr(args).slice(0, 6));
+        } else if (fn === OPS.setLineWidth && args) lineWidth = Number(args[0]) || 0;
+        else if (fn === OPS.setDash && args) {
+          var da = numArr(args[0]);
+          dash = [];
+          for (var di = 0; di < da.length; di++) dash.push(Math.round(Number(da[di]) * 100) / 100);
+          if (dash.length && dash.every(function (n) { return !n; })) dash = [];
+        } else if (fn === OPS.constructPath && args) consume(args[0], args[1]);
+        else if (fn === OPS.moveTo || fn === OPS.lineTo || fn === OPS.curveTo || fn === OPS.curveTo2 || fn === OPS.curveTo3 || fn === OPS.closePath || fn === OPS.rectangle) {
+          consume([fn], args || []);
+        } else if (fn === OPS.stroke || fn === OPS.fillStroke || fn === OPS.eoFillStroke) commit(false);
+        else if (fn === OPS.closeStroke || fn === OPS.closeFillStroke || fn === OPS.closeEOFillStroke) commit(true);
+        else if (fn === OPS.fill || fn === OPS.eoFill || fn === OPS.endPath) discard();
+      }
+
+      var notes = formulas.pipeReadNotes(fns.length, options.fileBytes || 0);
+      var texts = [];
+      ((textContent && textContent.items) || []).forEach(function (it) {
+        if (!it.str || !String(it.str).trim()) return;
+        var tr = it.transform || [1, 0, 0, 1, 0, 0];
+        var adv = Math.hypot(tr[0], tr[1]) || 1;
+        var w = it.width || 0;
+        texts.push({
+          str: String(it.str).trim(),
+          x: tr[4] + (tr[0] / adv) * w / 2,
+          y: tr[5] + (tr[1] / adv) * w / 2
+        });
+      });
+
+      var pad = 36;
+      var onPage = segments.filter(function (s) {
+        if (!(pageW > 0) || !(pageH > 0)) return true;
+        function out(x, y) { return x < -pad || y < -pad || x > pageW + pad || y > pageH + pad; }
+        return !(out(s.x1, s.y1) && out(s.x2, s.y2));
+      });
+      var kept = onPage.filter(function (s) { return s.length >= minLen; });
+      var maybe = [], solid = [];
+      kept.forEach(function (s) { (s.length < 18 ? maybe : solid).push(s); });
+      if (maybe.length > 2500) {
+        solid = kept;
+        notes.push("A lot of short lines were left in. Reject hatching and ticks when you confirm each run.");
+      } else {
+        var drop = {};
+        for (var i = 0; i < maybe.length; i++) {
+          if (drop[i]) continue;
+          var ang = Math.atan2(maybe[i].y2 - maybe[i].y1, maybe[i].x2 - maybe[i].x1);
+          var friends = [i];
+          var mx = (maybe[i].x1 + maybe[i].x2) / 2, my = (maybe[i].y1 + maybe[i].y2) / 2;
+          for (var j = 0; j < maybe.length; j++) {
+            if (i === j || drop[j]) continue;
+            var ang2 = Math.atan2(maybe[j].y2 - maybe[j].y1, maybe[j].x2 - maybe[j].x1);
+            var da = Math.abs(ang - ang2);
+            if (da > Math.PI) da = 2 * Math.PI - da;
+            da = Math.min(da, Math.PI - da);
+            if (da > 0.22) continue;
+            var nx = (maybe[j].x1 + maybe[j].x2) / 2, ny = (maybe[j].y1 + maybe[j].y2) / 2;
+            if (Math.hypot(mx - nx, my - ny) > 48) continue;
+            if (Math.abs(maybe[i].length - maybe[j].length) > Math.max(4, maybe[i].length * 0.4)) continue;
+            friends.push(j);
+          }
+          if (friends.length >= 8) friends.forEach(function (k) { drop[k] = true; });
+        }
+        maybe.forEach(function (s, idx) { if (!drop[idx]) solid.push(s); });
+      }
+
+      function styleOk(a, b) {
+        if ((a.dash || "") !== (b.dash || "")) return false;
+        var wa = a.width || 0, wb = b.width || 0;
+        return Math.abs(wa - wb) <= Math.max(0.35, 0.25 * Math.max(wa, wb));
+      }
+      var n = solid.length;
+      var parent = [];
+      for (var pi = 0; pi < n; pi++) parent[pi] = pi;
+      function find(a) {
+        while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; }
+        return a;
+      }
+      function unite(a, b) { a = find(a); b = find(b); if (a !== b) parent[b] = a; }
+      var cell = Math.max(tolerance, 0.5);
+      var buckets = {};
+      function put(x, y, idx) {
+        var k = Math.floor(x / cell) + "," + Math.floor(y / cell);
+        (buckets[k] || (buckets[k] = [])).push({ idx: idx, x: x, y: y });
+      }
+      for (var si = 0; si < n; si++) {
+        put(solid[si].x1, solid[si].y1, si);
+        put(solid[si].x2, solid[si].y2, si);
+      }
+      for (var si2 = 0; si2 < n; si2++) {
+        [ [solid[si2].x1, solid[si2].y1], [solid[si2].x2, solid[si2].y2] ].forEach(function (pt) {
+          var gx = Math.floor(pt[0] / cell), gy = Math.floor(pt[1] / cell);
+          for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) {
+            var list = buckets[(gx + dx) + "," + (gy + dy)];
+            if (!list) continue;
+            for (var li = 0; li < list.length; li++) {
+              var o = list[li];
+              if (o.idx <= si2) continue;
+              if (!styleOk(solid[si2], solid[o.idx])) continue;
+              if (Math.hypot(o.x - pt[0], o.y - pt[1]) <= tolerance) unite(si2, o.idx);
+            }
+          }
+        });
+      }
+      var groups = {};
+      for (var gi = 0; gi < n; gi++) {
+        var root = find(gi);
+        (groups[root] || (groups[root] = [])).push(solid[gi]);
+      }
+
+      function bbox(segs) {
+        var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        segs.forEach(function (s) {
+          minX = Math.min(minX, s.x1, s.x2); minY = Math.min(minY, s.y1, s.y2);
+          maxX = Math.max(maxX, s.x1, s.x2); maxY = Math.max(maxY, s.y1, s.y2);
+        });
+        return { minX: minX, minY: minY, maxX: maxX, maxY: maxY };
+      }
+      var titleRe = /\b(TITLE|SHEET|DRAWN|CHECKED|REVISION|REV)\b/i;
+      var titlePts = texts.filter(function (t) { return titleRe.test(t.str); });
+
+      var runs = Object.keys(groups).map(function (k) {
+        var segs = groups[k];
+        var length = 0;
+        for (var i = 0; i < segs.length; i++) length += segs[i].length;
+        return { segments: segs, length: length, width: segs[0].width, dash: segs[0].dash, box: bbox(segs) };
+      }).filter(function (run) {
+        if (pageW > 0 && pageH > 0 && run.segments.length >= 4 && run.segments.length <= 8) {
+          var bw = run.box.maxX - run.box.minX, bh = run.box.maxY - run.box.minY;
+          if (bw > pageW * 0.9 && bh > pageH * 0.9) return false;
+        }
+        if (run.segments.length >= 3 && titlePts.some(function (p) {
+          return p.x >= run.box.minX - 8 && p.x <= run.box.maxX + 8 && p.y >= run.box.minY - 8 && p.y <= run.box.maxY + 8;
+        })) return false;
+        return true;
+      });
+
+      var codes = shorthand.map(function (c) {
+        return { code: String(c.code || "").trim().toUpperCase(), type: c.type || "other" };
+      }).filter(function (c) { return c.code; }).sort(function (a, b) { return b.code.length - a.code.length; });
+      function parsePhrase(str) {
+        var words = String(str).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+        var type = "", matched = "";
+        for (var w = 0; w < words.length && !type; w++) {
+          for (var c = 0; c < codes.length; c++) {
+            if (words[w] === codes[c].code) { type = codes[c].type; matched = codes[c].code; break; }
+          }
+        }
+        var size = "";
+        var m = String(str).match(/(\d+(?:\.\d+)?)\s*(mm|"|in\b|inch(?:es)?)/i);
+        if (m) {
+          var unit = m[2].toLowerCase();
+          size = m[1] + (unit === '"' ? '"' : unit === "mm" ? "mm" : " in");
+        }
+        return { type: type, size: size, matched: matched };
+      }
+      var used = [];
+      var phrases = [];
+      for (var ti = 0; ti < texts.length; ti++) {
+        if (used[ti]) continue;
+        var group = [texts[ti]];
+        used[ti] = true;
+        var grew = true;
+        while (grew) {
+          grew = false;
+          for (var tj = 0; tj < texts.length; tj++) {
+            if (used[tj]) continue;
+            for (var g = 0; g < group.length; g++) {
+              if (Math.abs(texts[tj].y - group[g].y) < 8 && Math.hypot(texts[tj].x - group[g].x, texts[tj].y - group[g].y) < 28) {
+                used[tj] = true; group.push(texts[tj]); grew = true; break;
+              }
+            }
+          }
+        }
+        group.sort(function (a, b) { return a.x - b.x; });
+        var sx2 = 0, sy2 = 0;
+        group.forEach(function (g) { sx2 += g.x; sy2 += g.y; });
+        phrases.push({ str: group.map(function (g) { return g.str; }).join(" "), x: sx2 / group.length, y: sy2 / group.length });
+      }
+      var parsed = [];
+      phrases.forEach(function (p) {
+        var info = parsePhrase(p.str);
+        if (!info.type && !info.size) return;
+        parsed.push({ str: p.str, x: p.x, y: p.y, type: info.type, size: info.size });
+      });
+      function distToSeg(px, py, s) {
+        var dx = s.x2 - s.x1, dy = s.y2 - s.y1, l2 = dx * dx + dy * dy;
+        var t = l2 ? ((px - s.x1) * dx + (py - s.y1) * dy) / l2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (s.x1 + t * dx), py - (s.y1 + t * dy));
+      }
+      function distToRun(lb, run) {
+        var best = Infinity;
+        for (var i = 0; i < run.segments.length; i++) best = Math.min(best, distToSeg(lb.x, lb.y, run.segments[i]));
+        return best;
+      }
+      parsed.forEach(function (lb) {
+        if (!lb.type) return;
+        var best = -1, bestD = maxLabel;
+        for (var i = 0; i < runs.length; i++) {
+          var d = distToRun(lb, runs[i]);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        if (best < 0) return;
+        if (!runs[best]._hit || bestD < runs[best]._hit.d) runs[best]._hit = { d: bestD, lb: lb };
+      });
+      parsed.forEach(function (lb) {
+        if (lb.type || !lb.size) return;
+        var best = -1, bestD = maxLabel;
+        for (var i = 0; i < runs.length; i++) {
+          if (!runs[i]._hit) continue;
+          var d = distToRun(lb, runs[i]);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        if (best >= 0 && !runs[best].size) runs[best].size = lb.size;
+      });
+
+      runs.forEach(function (run, idx) {
+        var hit = run._hit;
+        run.id = idx + 1;
+        run.type = hit ? hit.lb.type : "";
+        run.size = run.size || (hit ? hit.lb.size : "");
+        run.label = hit ? hit.lb.str : "";
+        run.status = "pending";
+        run.source = "auto";
+        delete run._hit;
+      });
+      runs.sort(function (a, b) { return b.length - a.length; });
+      runs.forEach(function (run, idx) { run.id = idx + 1; });
+
+      return {
+        runs: runs,
+        segmentCount: segments.length,
+        keptCount: solid.length,
+        operatorCount: fns.length,
+        notes: notes
+      };
+    },
+
     truckCycle: function (o) {
       if (!(o.speed > 0)) return null;
       var travelMin = (o.distance / o.speed) * 2 * 60;

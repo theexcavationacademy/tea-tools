@@ -1,7 +1,7 @@
 // T.E.A. Field Tools — Service Worker
 // Caches every tool so the whole hub works offline once it has been opened online.
 // Bump CACHE_VERSION on any deploy so phones pick up the new files.
-const CACHE_VERSION = 'tea-tools-v2026-12-02-plan';
+const CACHE_VERSION = 'tea-tools-v2026-12-02-pipe';
 const BASE = '/tea-tools/';
 
 const PRECACHE = [
@@ -16,7 +16,8 @@ const PRECACHE = [
   'tea-tool-stockpile-volume.html', 'tea-tool-trench-volume.html',
   // PM tools
   'tea-tool-unit-price.html', 'tea-tool-bid-summary.html', 'tea-tool-change-order.html',
-  'tea-tool-plan-measure.html', 'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'vendor/pdfjs/pdf-lib.min.js',
+  'tea-tool-plan-measure.html', 'tea-tool-pipe-takeoff.html',
+  'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'vendor/pdfjs/pdf-lib.min.js',
   // Academy (pro) tools — cached only after a member opens them
 ].map(p => BASE + p);
 
