@@ -516,6 +516,7 @@ tr.total td { font-weight: 700; color: var(--accent); border-bottom: 0; }
   border-radius: 16px;
   overflow: hidden;
   margin-bottom: 10px;
+  scroll-margin-top: 80px;
 }
 .truck.flash { border-color: var(--accent); }
 .truck-h { display: flex; justify-content: space-between; gap: 8px; padding: 12px 12px 8px; }
@@ -538,6 +539,35 @@ tr.total td { font-weight: 700; color: var(--accent); border-bottom: 0; }
 .count-box b { font-family: var(--display); font-size: 48px; color: var(--accent); line-height: 1; }
 .count-box b.bump { transform: scale(1.15); }
 .truck-stats { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 12px; color: var(--muted); font-size: 13px; background: var(--card-2); }
+.mode-tabs { display: flex; gap: 8px; margin: 8px 0 12px; }
+.mode-tabs button { flex: 1; }
+.arrive-btn {
+  width: 100%;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  min-height: 96px;
+  padding: 16px 12px;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: clamp(26px, 7vw, 34px);
+  line-height: 1;
+}
+.arrive-btn small { display: block; margin-top: 6px; font-size: 13px; letter-spacing: 0.06em; font-weight: 600; opacity: 0.75; }
+.arrive-btn.due { background: var(--orange); color: #1a0d00; }
+.arrive-btn.late { background: var(--red); color: #2a0808; }
+.arrive-btn.home { background: var(--card-2); color: var(--muted); }
+.truck.due { border-color: var(--orange); }
+.truck.late { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.truck.home { opacity: 0.72; }
+.clock { font-variant-numeric: tabular-nums; color: var(--text); font-family: var(--display); font-size: 22px; letter-spacing: 0.03em; }
+.truck.due .clock { color: var(--orange); }
+.truck.late .clock { color: var(--red); }
+.tap-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+.haul-office { width: min(1100px, calc(100% - 24px)); }
+.sync-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 .log-row, .co-row { display: grid; grid-template-columns: 36px 64px 1fr 1fr 52px 72px; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .co-row { grid-template-columns: 1.4fr 0.6fr 0.9fr 0.7fr 0.8fr; }
 @media (max-width: 640px) {

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haul Tracker — T.E.A. Field Tools</title>
-<meta name="description" content="Count loads by truck, cycle time, and a daily haul report.">
+<meta name="description" content="Live truck arrival tracker for the field, with an office summary of the day.">
 <meta name="theme-color" content="#12161c">
 <link rel="icon" href="tea-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,95 +29,94 @@
 <main id="main" class="haul-wrap">
   <p class="kicker">Field admin</p>
   <h1>Haul tracker</h1>
-  <p class="lede">Tap a truck when it leaves. The day stays in this browser until you export it.</p>
-  <div class="warn"><div><strong>Save the day before you close.</strong> Clearing the browser removes the log. Export or print before you leave the site.</div></div>
-
-  <section class="panel">
-    <h2 class="panel-title">Job</h2>
-    <div class="grid g2">
-      <label class="field">Date<input type="date" id="jobDate"></label>
-      <label class="field">Job<input type="text" id="jobName" placeholder="Job name or location"></label>
-      <label class="field">Material
-        <select id="matType">
-          <option value="">Material</option>
-          <option>Common fill</option>
-          <option>Select fill</option>
-          <option>Gravel</option>
-          <option>Sand</option>
-          <option>Rock</option>
-          <option>Topsoil</option>
-          <option>Asphalt</option>
-          <option>Custom</option>
-        </select>
-      </label>
-      <label class="field" id="matCustomWrap" hidden>Describe it<input type="text" id="matCustom" placeholder="Material"></label>
-      <label class="field">Units
-        <select id="unitSel">
-          <option value="imperial" selected>Imperial (yd³)</option>
-          <option value="metric">Metric (m³)</option>
-        </select>
-      </label>
-      <label class="field">$ per load<input type="number" id="haulRate" min="0" step="0.01" placeholder="optional"></label>
-      <label class="field">Overhead %<input type="number" id="haulOh" min="0" step="0.1" value="0"></label>
-    </div>
-    <p class="panel-note">Switching units does not convert loads already logged. Start a new day if you change units. Overhead sits on loads × rate.</p>
-  </section>
-
-  <section class="panel">
-    <h2 class="panel-title">Add a truck</h2>
-    <div class="grid g2">
-      <label class="field">Company<input list="companyList" id="newCompany" placeholder="Hauling company"></label>
-      <datalist id="companyList"></datalist>
-      <label class="field">Truck number<input list="truckNumList" id="newTruckNum" placeholder="T-14"></label>
-      <datalist id="truckNumList"></datalist>
-      <label class="field">Type
-        <select id="newType">
-          <option>Tandem</option>
-          <option>Tridem</option>
-          <option>Wagon (B-Train)</option>
-          <option>Super B</option>
-          <option>Belly Dump</option>
-          <option>Rock Truck</option>
-          <option>Custom</option>
-        </select>
-      </label>
-      <label class="field" id="volLbl">Volume per load<input type="number" id="newVol" min="0" step="0.1"></label>
-    </div>
-    <button type="button" class="btn btn-accent btn-wide" id="addTruck">Add this truck</button>
-  </section>
-
-  <h2 class="panel-title" style="margin-top:16px">On site</h2>
-  <div id="truckList"></div>
-
-  <div class="stat-grid" style="margin:12px 0">
-    <div class="stat"><b id="tLoads">0</b><span>Loads</span></div>
-    <div class="stat"><b id="tVol">0</b><span id="tVolLbl">Volume</span></div>
-    <div class="stat"><b id="tWt">—</b><span>Scale weight</span></div>
-    <div class="stat"><b id="tAvgCyc">—</b><span>Average cycle</span></div>
-    <div class="stat"><b id="tCost">—</b><span>Haul cost</span></div>
+  <p class="lede">Tap a truck when it arrives. The clock runs until the next arrival. This phone keeps the days. It does not sync to another device.</p>
+  <div class="mode-tabs" role="tablist">
+    <button type="button" class="btn btn-accent" id="tabField" role="tab">Field</button>
+    <button type="button" class="btn btn-ghost" id="tabOffice" role="tab">Office</button>
   </div>
+  <div class="warn"><div><strong>This browser only.</strong> There is no live sync between the field phone and the office. Export the JSON and import it on the other computer. Clearing this browser removes the log.</div></div>
 
-  <section class="panel">
-    <h2 class="panel-title">By company</h2>
-    <div id="coSummary" class="sheet"></div>
-  </section>
-  <section class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <h2 class="panel-title" style="margin:0">Load log</h2>
-      <button type="button" class="btn btn-ghost" id="clearLoads">Clear loads</button>
-    </div>
-    <div id="logList"></div>
-  </section>
-  <section class="panel">
-    <h2 class="panel-title">End of day</h2>
-    <div id="sumDetail"></div>
+  <section id="fieldView">
+    <section class="panel">
+      <h2 class="panel-title">Today</h2>
+      <div class="grid g2">
+        <label class="field">Date<input type="date" id="fieldDate"></label>
+        <label class="field">Job<input type="text" id="jobName" placeholder="Job or pit"></label>
+        <label class="field">Material
+          <select id="matType">
+            <option value="">Material</option>
+            <option>Common fill</option>
+            <option>Select fill</option>
+            <option>Gravel</option>
+            <option>Sand</option>
+            <option>Rock</option>
+            <option>Topsoil</option>
+            <option>Asphalt</option>
+            <option>Custom</option>
+          </select>
+        </label>
+        <label class="field" id="matCustomWrap" hidden>Describe it<input type="text" id="matCustom"></label>
+        <label class="field">Units
+          <select id="unitSel">
+            <option value="imperial" selected>Imperial (yd³)</option>
+            <option value="metric">Metric (m³)</option>
+          </select>
+        </label>
+        <label class="field">Late margin, minutes<input type="number" id="marginMin" min="0" step="1" value="10"></label>
+      </div>
+      <p class="panel-note">A truck turns amber when the wait passes its cycle, and red when it also passes this margin. The cycle is the one you set, or the average gap between arrivals.</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Add a truck</h2>
+      <div class="grid g2">
+        <label class="field">Truck number or name<input id="newLabel" placeholder="13, 14, or a plate" autocomplete="off"></label>
+        <label class="field">Plate, if it is not the name<input id="newPlate" placeholder="Optional" autocomplete="off"></label>
+        <label class="field">Hauler<input id="newCompany" list="companyList" placeholder="Company" autocomplete="off"></label>
+        <datalist id="companyList"></datalist>
+        <label class="field">Capacity, <span id="unitWord">yd³</span><input id="newCap" type="number" min="0" step="0.1" placeholder="Optional"></label>
+        <label class="field">$ per load<input id="newRate" type="number" min="0" step="0.01" placeholder="Optional"></label>
+        <label class="field">Expected cycle, minutes<input id="newExpect" type="number" min="0" step="1" placeholder="Optional"></label>
+      </div>
+      <button type="button" class="btn btn-accent btn-wide" id="addTruck">Add this truck</button>
+    </section>
+
+    <div class="stat-grid" style="margin:12px 0" id="fieldStats"></div>
+    <div id="truckList"></div>
     <div class="actions">
-      <button type="button" class="btn btn-accent" id="doPrint">Print / PDF</button>
-      <button type="button" class="btn btn-ghost" id="doCSV">CSV</button>
-      <button type="button" class="btn btn-ghost" id="doCopy">Copy</button>
-      <button type="button" class="btn btn-ghost" id="doEmail">Email</button>
-      <button type="button" class="btn btn-ghost" id="resetDay">New day</button>
+      <button type="button" class="btn btn-ghost" id="newDay">Start today</button>
     </div>
+  </section>
+
+  <section id="officeView" hidden>
+    <section class="panel">
+      <h2 class="panel-title">Day</h2>
+      <div class="grid g2">
+        <label class="field">Date<input type="date" id="officeDate"></label>
+        <label class="field">Overhead % on the haul<input type="number" id="overhead" min="0" step="0.1" value="0"></label>
+      </div>
+      <div class="stat-grid" id="officeStats" style="margin-top:12px"></div>
+      <p class="sync-note">No live link between devices. Hand the JSON file from the phone to the office computer and import it there.</p>
+    </section>
+    <section class="panel">
+      <h2 class="panel-title">By truck</h2>
+      <div class="sheet" id="truckTable"></div>
+    </section>
+    <section class="panel">
+      <h2 class="panel-title">By hauler</h2>
+      <div class="sheet" id="haulerTable"></div>
+    </section>
+    <section class="panel">
+      <h2 class="panel-title">Every arrival</h2>
+      <div class="sheet" id="logTable"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-accent" id="doPrint">Print / PDF</button>
+        <button type="button" class="btn btn-ghost" id="doCSV">CSV</button>
+        <button type="button" class="btn btn-ghost" id="doJsonDay">JSON this day</button>
+        <button type="button" class="btn btn-ghost" id="doJsonAll">JSON all days</button>
+        <label class="btn btn-ghost">Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      </div>
+    </section>
   </section>
 </main>
 <footer class="site-foot">
@@ -131,333 +130,623 @@
 <script src="tea-tools.js"></script>
 <script src="tea-pwa.js" defer></script>
 <script>
-var PRESETS = {
-  "Tandem": { vol: 10, payload: 15 },
-  "Tridem": { vol: 14, payload: 20 },
-  "Wagon (B-Train)": { vol: 20, payload: 28 },
-  "Super B": { vol: 26, payload: 34 },
-  "Belly Dump": { vol: 22, payload: 30 },
-  "Rock Truck": { vol: 30, payload: 40 },
-  "Custom": { vol: 0, payload: 0 }
-};
-var trucks = [];
-var loads = [];
-var known = { companies: [], truckNums: [] };
-var lc = 0;
-var metric = false;
+(function () {
+  var KEY = "tea_haul2";
+  var state = null;
 
-function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-  });
-}
-function toast(msg) { TEA.toast(msg); }
-function $(id) { return document.getElementById(id); }
-function getUnit() { return metric ? "m³" : "yd³"; }
-function materialName() {
-  var mat = $("matType").value;
-  if (mat === "Custom") return $("matCustom").value || "Custom";
-  return mat || "Not specified";
-}
-function setDefaultVol() {
-  var t = $("newType").value;
-  var preset = PRESETS[t] || PRESETS.Custom;
-  if (t === "Custom") return;
-  $("newVol").value = metric ? preset.vol : (preset.vol * 1.307950619).toFixed(1);
-}
-function onUnit() {
-  metric = $("unitSel").value === "metric";
-  $("volLbl").firstChild.textContent = "Volume per load (" + getUnit() + ") ";
-  setDefaultVol();
-  renderAll();
-  save();
-}
-function fmtCyc(mins) {
-  if (mins == null || mins === "") return "—";
-  if (mins < 60) return mins + "m";
-  return Math.floor(mins / 60) + "h " + (mins % 60) + "m";
-}
-function getCycles(tid) {
-  return loads.filter(function (l) { return l.tid === tid; }).map(function (l) { return l.cycMins; }).filter(function (m) { return m != null; });
-}
-function avgCyc(cycles) {
-  if (!cycles || !cycles.length) return null;
-  return Math.round(cycles.reduce(function (a, b) { return a + b; }, 0) / cycles.length);
-}
-function haulCost() {
-  var rate = parseFloat($("haulRate").value) || 0;
-  var oh = parseFloat($("haulOh").value) || 0;
-  var direct = loads.length * rate;
-  return { direct: direct, total: direct * (1 + oh / 100), rate: rate, oh: oh };
-}
-function addTruck() {
-  var co = $("newCompany").value.trim();
-  var num = $("newTruckNum").value.trim();
-  var type = $("newType").value;
-  var vol = parseFloat($("newVol").value) || 0;
-  if (!co) { toast("Enter the company"); return; }
-  if (!num) { toast("Enter the truck number"); return; }
-  if (!(vol > 0)) { toast("Enter the volume per load"); return; }
-  if (trucks.some(function (t) { return t.num === num && t.company === co; })) { toast("That truck is already on site"); return; }
-  var next = trucks.reduce(function (m, t) { return Math.max(m, Number(t.id) || 0); }, 0) + 1;
-  trucks.push({ id: next, num: num, company: co, type: type, vol: vol, loads: [] });
-  if (known.companies.indexOf(co) === -1) known.companies.push(co);
-  if (known.truckNums.indexOf(num) === -1) known.truckNums.push(num);
-  $("newTruckNum").value = "";
-  $("newCompany").value = "";
-  setDefaultVol();
-  renderAll();
-  save();
-  toast(num + " added");
-}
-function removeTruck(id) {
-  if (!confirm("Remove this truck? Loads stay in the log.")) return;
-  trucks = trucks.filter(function (t) { return !sameId(t.id, id); });
-  renderAll();
-  save();
-}
-function sameId(a, b) { return String(a) === String(b); }
-function logLoad(id) {
-  var t = trucks.filter(function (tr) { return sameId(tr.id, id); })[0];
-  if (!t) return;
-  lc += 1;
-  var now = Date.now();
-  var time = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  var prev = loads.filter(function (l) { return l.tid === id; });
-  var cycMins = null;
-  if (prev.length) cycMins = Math.round((now - prev[prev.length - 1].ts) / 60000);
-  t.loads.push({ ts: now, time: time, weight: "" });
-  loads.push({ id: lc, tid: id, tnum: t.num, company: t.company, type: t.type, time: time, ts: now, vol: t.vol, weight: "", cycMins: cycMins });
-  renderAll();
-  save();
-  toast(t.num + " load " + t.loads.length + (cycMins != null ? " · " + fmtCyc(cycMins) : ""));
-  var el = $("cnt-" + id);
-  if (el) { el.classList.add("bump"); setTimeout(function () { el.classList.remove("bump"); }, 160); }
-}
-function undoLoad(id) {
-  var t = trucks.filter(function (tr) { return sameId(tr.id, id); })[0];
-  if (!t || !t.loads.length) { toast("Nothing to undo"); return; }
-  t.loads.pop();
-  for (var i = loads.length - 1; i >= 0; i--) { if (loads[i].tid === id) { loads.splice(i, 1); break; } }
-  renderAll();
-  save();
-}
-function setWt(idx, v) {
-  if (!loads[idx]) return;
-  loads[idx].weight = v;
-  updateTotals();
-  save();
-}
-function clearLoads() {
-  if (!loads.length) return;
-  if (!confirm("Clear every load? Trucks stay on site.")) return;
-  loads = [];
-  lc = 0;
-  trucks.forEach(function (t) { t.loads = []; });
-  renderAll();
-  save();
-}
-function renderTrucks() {
-  var fl = $("truckList");
-  if (!trucks.length) {
-    fl.innerHTML = '<p class="panel-note">No trucks on site yet.</p>';
-    return;
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
-  var u = getUnit();
-  fl.innerHTML = trucks.map(function (tr) {
-    var tl = loads.filter(function (l) { return l.tid === tr.id; });
-    var tv = tl.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
-    var avg = avgCyc(getCycles(tr.id));
-    var last = tr.loads.length ? tr.loads[tr.loads.length - 1].time : "—";
-    return '<article class="truck" id="card-' + tr.id + '"><div class="truck-h"><div><b>' + esc(tr.num) + '</b><span>' + esc(tr.company) + '</span><span style="color:var(--muted)">' + esc(tr.type) + " · " + esc(tr.vol) + " " + u + '/load</span></div><button type="button" class="icon-x" data-remove="' + tr.id + '">Remove</button></div><div class="clicker"><button type="button" class="load-btn" data-load="' + tr.id + '">Loaded<small>Tap when it leaves</small></button><div class="count-box"><b id="cnt-' + tr.id + '">' + tr.loads.length + '</b><button type="button" class="btn btn-ghost" data-undo="' + tr.id + '">Undo</button></div></div><div class="truck-stats"><span>Volume <b>' + tv.toFixed(1) + " " + u + '</b></span><span>Last out <b>' + esc(last) + '</b></span>' + (avg != null ? "<span>Cycle <b>" + fmtCyc(avg) + "</b></span>" : "") + "</div></article>";
-  }).join("");
-}
-function renderLog() {
-  var ll = $("logList");
-  if (!loads.length) { ll.innerHTML = '<p class="panel-note">No loads yet.</p>'; return; }
-  var u = getUnit();
-  ll.innerHTML = loads.slice().reverse().map(function (l, ri) {
-    var idx = loads.length - 1 - ri;
-    return '<div class="log-row"><div>' + l.id + '</div><div>' + esc(l.time) + '</div><div>' + esc(l.company) + '</div><div>' + esc(l.tnum) + " · " + esc(l.vol) + " " + u + '</div><div>' + (l.cycMins != null ? fmtCyc(l.cycMins) : "—") + '</div><input class="winp" type="number" step="0.1" placeholder="weight" value="' + esc(l.weight || "") + '" data-wt="' + idx + '"></div>';
-  }).join("");
-}
-function renderCompanySummary() {
-  var u = getUnit();
-  var companies = [];
-  loads.forEach(function (l) { if (companies.indexOf(l.company) === -1) companies.push(l.company); });
-  var el = $("coSummary");
-  if (!companies.length) { el.innerHTML = '<p class="panel-note">No loads yet.</p>'; return; }
-  var rows = companies.map(function (co) {
-    var cl = loads.filter(function (l) { return l.company === co; });
-    var cv = cl.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
-    var wts = cl.map(function (l) { return parseFloat(l.weight); }).filter(function (w) { return w > 0; });
-    var wt = wts.length ? wts.reduce(function (a, b) { return a + b; }, 0).toFixed(1) : "—";
-    var ids = [];
-    cl.forEach(function (l) { if (ids.indexOf(l.tid) === -1) ids.push(l.tid); });
-    var avg = avgCyc(ids.reduce(function (all, tid) { return all.concat(getCycles(tid)); }, []));
-    return "<tr><td>" + esc(co) + "</td><td class='num'>" + cl.length + "</td><td class='num'>" + cv.toFixed(1) + " " + u + "</td><td class='num'>" + wt + "</td><td class='num'>" + (avg != null ? fmtCyc(avg) : "—") + "</td></tr>";
-  }).join("");
-  el.innerHTML = "<table><thead><tr><th>Company</th><th class='num'>Loads</th><th class='num'>Volume</th><th class='num'>Scale</th><th class='num'>Cycle</th></tr></thead><tbody>" + rows + "</tbody></table>";
-}
-function updateTotals() {
-  var u = getUnit();
-  var vol = loads.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
-  var wts = loads.map(function (l) { return parseFloat(l.weight); }).filter(function (w) { return w > 0; });
-  var avg = avgCyc(loads.map(function (l) { return l.cycMins; }).filter(function (m) { return m != null; }));
-  var cost = haulCost();
-  $("tLoads").textContent = String(loads.length);
-  $("tVol").textContent = vol.toFixed(1);
-  $("tVolLbl").textContent = "Est. " + u;
-  $("tWt").textContent = wts.length ? wts.reduce(function (a, b) { return a + b; }, 0).toFixed(1) : "—";
-  $("tAvgCyc").textContent = avg != null ? fmtCyc(avg) : "—";
-  $("tCost").textContent = cost.rate > 0 ? TEA.money(cost.total) : "—";
-}
-function renderSumDetail() {
-  var u = getUnit();
-  var el = $("sumDetail");
-  if (!loads.length) { el.textContent = "Log a load to build the summary."; return; }
-  var companies = [];
-  loads.forEach(function (l) { if (companies.indexOf(l.company) === -1) companies.push(l.company); });
-  var cost = haulCost();
-  el.innerHTML = companies.map(function (co) {
-    var cl = loads.filter(function (l) { return l.company === co; });
-    var cv = cl.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
-    return "<p><strong>" + esc(co) + "</strong> — " + cl.length + " loads · " + cv.toFixed(1) + " " + u + "</p>";
-  }).join("") + "<p>Grand total: " + loads.length + " loads" + (cost.rate > 0 ? " · " + TEA.money(cost.total) : "") + "</p>";
-}
-function updateDataLists() {
-  $("companyList").innerHTML = known.companies.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("");
-  $("truckNumList").innerHTML = known.truckNums.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
-}
-function renderAll() {
-  renderTrucks();
-  renderLog();
-  updateTotals();
-  renderCompanySummary();
-  renderSumDetail();
-  updateDataLists();
-}
-function reportRows() {
-  var u = getUnit();
-  return loads.map(function (l) {
-    return [l.id, l.time, l.company, l.tnum, l.type, l.vol + " " + u, l.weight || "", l.cycMins != null ? l.cycMins : ""];
-  });
-}
-function plainReport() {
-  var u = getUnit();
-  var cost = haulCost();
-  var vol = loads.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0).toFixed(1);
-  var lines = ["T.E.A. HAUL TRACKER", $("jobDate").value, $("jobName").value || "Job", materialName(), "Loads: " + loads.length + "  Volume: " + vol + " " + u];
-  if (cost.rate > 0) lines.push("Haul cost: " + TEA.money(cost.total) + " (" + loads.length + " x " + TEA.money(cost.rate) + ", overhead " + cost.oh + "%)");
-  lines.push("");
-  loads.forEach(function (l) {
-    lines.push("#" + l.id + " " + l.time + " " + l.company + " / " + l.tnum + " " + l.vol + " " + u + (l.weight ? " " + l.weight : "") + (l.cycMins != null ? " cycle " + l.cycMins + " min" : ""));
-  });
-  lines.push("", "The Excavation Academy");
-  return lines.join("\n");
-}
-function save() {
-  try {
-    localStorage.setItem("tea_haul2", JSON.stringify({
-      trucks: trucks, loads: loads, lc: lc, known: known,
-      metric: metric,
-      dark: !document.body.classList.contains("light"),
-      job: $("jobName").value,
-      date: $("jobDate").value,
-      mat: $("matType").value,
-      matc: $("matCustom").value,
-      unit: $("unitSel").value,
-      rate: $("haulRate").value,
-      oh: $("haulOh").value
-    }));
-  } catch (e) {}
-}
-function loadState() {
-  try {
-    var raw = localStorage.getItem("tea_haul2");
-    if (!raw) return;
-    var s = JSON.parse(raw);
-    trucks = s.trucks || [];
-    loads = s.loads || [];
-    lc = s.lc || loads.length;
-    known = s.known || { companies: [], truckNums: [] };
-    if (s.job) $("jobName").value = s.job;
-    if (s.date) $("jobDate").value = s.date;
-    if (s.mat) $("matType").value = s.mat;
-    if (s.matc) $("matCustom").value = s.matc;
-    if (s.unit) $("unitSel").value = s.unit;
-    if (s.rate != null) $("haulRate").value = s.rate;
-    if (s.oh != null) $("haulOh").value = s.oh;
-    metric = $("unitSel").value === "metric";
-    $("matCustomWrap").hidden = $("matType").value !== "Custom";
-    if (typeof s.dark === "boolean") {
-      document.body.classList.toggle("light", !s.dark);
-      try { localStorage.setItem("tea-theme", s.dark ? "dark" : "light"); } catch (e) {}
-      var btn = document.querySelector("[data-theme]");
-      if (btn) btn.textContent = s.dark ? "Light" : "Dark";
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function unitWord() { return state.metric ? "m³" : "yd³"; }
+  function day() { return state.days[state.activeDate]; }
+  function blankDay(trucks, from) {
+    return {
+      job: from && from.job || "",
+      material: from && from.material || "",
+      matCustom: from && from.matCustom || "",
+      overhead: from && from.overhead || 0,
+      trucks: trucks || [],
+      loads: []
+    };
+  }
+  function cloneRoster(source) {
+    return (source.trucks || []).map(function (t, i) {
+      return {
+        id: i + 1,
+        label: t.label,
+        plate: t.plate || "",
+        company: t.company || "",
+        capacity: t.capacity || 0,
+        rate: t.rate || 0,
+        expectedMin: t.expectedMin || "",
+        status: "active"
+      };
+    });
+  }
+  function latestDayKey() {
+    return Object.keys(state.days).sort().pop() || "";
+  }
+
+  function truckFromLegacy(t, i, fallbackRate) {
+    return {
+      id: t.id != null ? t.id : i + 1,
+      label: String(t.label || t.num || ("Truck " + (i + 1))),
+      plate: t.plate || "",
+      company: t.company || "",
+      capacity: num(t.capacity != null ? t.capacity : t.vol),
+      rate: num(t.rate) || fallbackRate,
+      expectedMin: t.expectedMin || "",
+      status: t.status === "done" ? "done" : "active"
+    };
+  }
+  function migrateLegacy(s) {
+    var date = s.date || todayKey();
+    var fallbackRate = num(s.rate);
+    var trucks = (s.trucks || []).map(function (t, i) { return truckFromLegacy(t, i, fallbackRate); });
+    var loads = [];
+    if (Array.isArray(s.loads) && s.loads.length) {
+      s.loads.forEach(function (l, i) {
+        var truck = trucks.filter(function (t) { return String(t.id) === String(l.tid); })[0];
+        loads.push({
+          id: l.id != null ? l.id : i + 1,
+          tid: l.tid,
+          ts: l.ts || Date.now(),
+          capacity: num(l.capacity != null ? l.capacity : l.vol) || (truck ? truck.capacity : 0),
+          rate: num(l.rate) || (truck ? truck.rate : fallbackRate)
+        });
+      });
+    } else {
+      (s.trucks || []).forEach(function (t, i) {
+        (t.loads || []).forEach(function (l) {
+          loads.push({
+            id: loads.length + 1,
+            tid: trucks[i].id,
+            ts: l.ts || Date.now(),
+            capacity: trucks[i].capacity,
+            rate: trucks[i].rate
+          });
+        });
+      });
     }
-  } catch (e) {}
-}
-document.getElementById("main").addEventListener("click", function (e) {
-  var t = e.target.closest("[data-load],[data-undo],[data-remove]");
-  if (!t) return;
-  if (t.hasAttribute("data-load")) logLoad(Number(t.getAttribute("data-load")));
-  if (t.hasAttribute("data-undo")) undoLoad(Number(t.getAttribute("data-undo")));
-  if (t.hasAttribute("data-remove")) removeTruck(Number(t.getAttribute("data-remove")));
-});
-document.getElementById("main").addEventListener("input", function (e) {
-  if (e.target.hasAttribute("data-wt")) setWt(Number(e.target.getAttribute("data-wt")), e.target.value);
-});
-$("addTruck").addEventListener("click", addTruck);
-$("newType").addEventListener("change", function () { setDefaultVol(); save(); });
-$("unitSel").addEventListener("change", onUnit);
-$("matType").addEventListener("change", function () {
-  $("matCustomWrap").hidden = $("matType").value !== "Custom";
-  save();
-});
-["jobName", "jobDate", "matCustom", "haulRate", "haulOh"].forEach(function (id) {
-  $(id).addEventListener("input", save);
-});
-$("clearLoads").addEventListener("click", clearLoads);
-$("resetDay").addEventListener("click", function () {
-  if (!confirm("Start a new day? Trucks and loads on this sheet will clear.")) return;
-  trucks = []; loads = []; lc = 0;
-  $("jobName").value = "";
-  $("jobDate").value = new Date().toISOString().slice(0, 10);
-  $("matType").value = "";
-  $("matCustom").value = "";
-  $("matCustomWrap").hidden = true;
-  renderAll();
-  save();
-});
-$("doCSV").addEventListener("click", function () {
-  var u = metric ? "m3" : "yd3";
-  TEA.csv("TEA-haul-" + ($("jobDate").value || "day") + ".csv", [["Load", "Time", "Company", "Truck", "Type", "Volume (" + u + ")", "Scale weight", "Cycle min"]].concat(reportRows()));
-});
-$("doCopy").addEventListener("click", function () {
-  var text = plainReport();
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Copied"); });
-  else toast("Copy is not available in this browser");
-});
-$("doEmail").addEventListener("click", function () {
-  window.location.href = "mailto:?subject=" + encodeURIComponent("Haul report " + $("jobDate").value) + "&body=" + encodeURIComponent(plainReport());
-});
-$("doPrint").addEventListener("click", function () {
-  var u = getUnit();
-  var cost = haulCost();
-  var vol = loads.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
-  TEA.printReport({
-    title: "Haul report",
-    subtitle: materialName(),
-    meta: [["Date", $("jobDate").value], ["Job", $("jobName").value || "—"], ["Material", materialName()], ["Units", u]],
-    tables: [{ title: "Loads", columns: ["#", "Time", "Company", "Truck", "Type", "Volume", "Weight", "Cycle min"], rows: reportRows().map(function (r) { return r.map(String); }) }],
-    totals: [["Loads", String(loads.length)], ["Volume", vol.toFixed(1) + " " + u], ["Haul cost", cost.rate > 0 ? TEA.money(cost.total) : "—"]],
-    notes: ["Cycle time is the gap since that truck’s previous load.", "Volume is the capacity you entered, not a scale ticket, unless you typed a weight.", "Overhead is applied on loads times the rate per load."]
+    var known = s.known || {};
+    var out = {
+      version: 3,
+      metric: s.unit ? s.unit === "metric" : !!s.metric,
+      marginMin: num(s.marginMin) || 10,
+      mode: "field",
+      activeDate: date,
+      known: { companies: known.companies || [], labels: known.labels || known.truckNums || [] },
+      days: {}
+    };
+    out.days[date] = {
+      job: s.job || "",
+      material: s.mat || s.material || "",
+      matCustom: s.matc || s.matCustom || "",
+      overhead: num(s.oh != null ? s.oh : s.overhead),
+      trucks: trucks,
+      loads: loads
+    };
+    return out;
+  }
+  function ensureToday() {
+    var today = todayKey();
+    if (state.days[today]) return;
+    var prevKey = Object.keys(state.days).filter(function (k) { return k < today; }).sort().pop();
+    var prev = prevKey ? state.days[prevKey] : null;
+    state.days[today] = blankDay(prev ? cloneRoster(prev) : [], prev);
+    state.activeDate = today;
+  }
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) {}
+    if (!raw) {
+      state = { version: 3, metric: false, marginMin: 10, mode: "field", activeDate: todayKey(), known: { companies: [], labels: [] }, days: {} };
+      state.days[state.activeDate] = blankDay([]);
+      return;
+    }
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.version === 3 && parsed.days) state = parsed;
+      else state = migrateLegacy(parsed || {});
+    } catch (e) {
+      state = { version: 3, metric: false, marginMin: 10, mode: "field", activeDate: todayKey(), known: { companies: [], labels: [] }, days: {} };
+      state.days[state.activeDate] = blankDay([]);
+    }
+    if (!state.known) state.known = { companies: [], labels: [] };
+    if (!(state.marginMin >= 0)) state.marginMin = 10;
+    ensureToday();
+    if (!state.days[state.activeDate]) state.activeDate = todayKey();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { TEA.toast("This browser could not save the day"); }
+  }
+
+  function loadsFor(truck) {
+    return day().loads.filter(function (l) { return String(l.tid) === String(truck.id); }).sort(function (a, b) { return a.ts - b.ts; });
+  }
+  function cyclesOf(truck) {
+    return TEA.formulas.haulCycles(loadsFor(truck).map(function (l) { return l.ts; }));
+  }
+  function expectedOf(truck, cycles) {
+    var set = num(truck.expectedMin);
+    if (set > 0) return set;
+    return cycles && cycles.average > 0 ? cycles.average : 0;
+  }
+  function statusOf(truck, now) {
+    var cycles = cyclesOf(truck);
+    return TEA.formulas.haulLateness({
+      now: now || Date.now(),
+      lastTs: cycles.last,
+      expectedMin: num(truck.expectedMin),
+      averageMin: cycles.average,
+      marginMin: num(state.marginMin),
+      done: truck.status === "done"
+    });
+  }
+  function fmtMin(min) {
+    if (!(min > 0) && min !== 0) return "—";
+    if (!isFinite(min)) return "—";
+    if (min < 60) return Math.round(min) + "m";
+    return Math.floor(min / 60) + "h " + Math.round(min % 60) + "m";
+  }
+  function fmtClock(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    if (h) return h + "h " + m + "m " + pad(s) + "s";
+    return m + "m " + pad(s) + "s";
+  }
+  function fmtWhen(ts) {
+    var d = new Date(ts);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  function fmtStamp(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + fmtWhen(ts);
+  }
+  function toInput(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  function statusWord(code) {
+    if (code === "late") return "Not back";
+    if (code === "due") return "Due";
+    if (code === "home") return "Sent home";
+    if (code === "waiting") return "Waiting on a cycle";
+    if (code === "idle") return "No arrival yet";
+    return "On cycle";
+  }
+
+  function readJob() {
+    var d = day();
+    d.job = $("jobName").value;
+    d.material = $("matType").value;
+    d.matCustom = $("matCustom").value;
+    state.metric = $("unitSel").value === "metric";
+    state.marginMin = Math.max(0, num($("marginMin").value));
+    if ($("overhead")) d.overhead = num($("overhead").value);
+  }
+  function fillJob() {
+    var d = day();
+    $("fieldDate").value = state.activeDate;
+    $("officeDate").value = state.activeDate;
+    $("jobName").value = d.job || "";
+    $("matType").value = d.material || "";
+    $("matCustom").value = d.matCustom || "";
+    $("matCustomWrap").hidden = d.material !== "Custom";
+    $("unitSel").value = state.metric ? "metric" : "imperial";
+    $("unitWord").textContent = unitWord();
+    $("marginMin").value = state.marginMin;
+    $("overhead").value = d.overhead || 0;
+  }
+
+  function setMode(mode) {
+    state.mode = mode === "office" ? "office" : "field";
+    var office = state.mode === "office";
+    $("fieldView").hidden = office;
+    $("officeView").hidden = !office;
+    $("tabField").className = "btn " + (office ? "btn-ghost" : "btn-accent");
+    $("tabOffice").className = "btn " + (office ? "btn-accent" : "btn-ghost");
+    document.getElementById("main").classList.toggle("haul-office", office);
+    save();
+  }
+
+  function render() {
+    fillJob();
+    setMode(state.mode);
+    if (state.mode === "office") renderOffice();
+    else renderField();
+    var companies = {};
+    Object.keys(state.days).forEach(function (k) {
+      state.days[k].trucks.forEach(function (t) { if (t.company) companies[t.company] = 1; });
+    });
+    $("companyList").innerHTML = Object.keys(companies).concat(state.known.companies || []).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).map(function (c) {
+      return "<option value=\"" + esc(c) + "\">";
+    }).join("");
+  }
+
+  function renderField() {
+    var now = Date.now();
+    var d = day();
+    var loads = d.loads.length;
+    var vol = d.loads.reduce(function (s, l) { return s + (num(l.capacity) || 0); }, 0);
+    var late = d.trucks.filter(function (t) { return statusOf(t, now) === "late"; }).length;
+    TEA.fillStats($("fieldStats"), [
+      { label: "Loads", value: String(loads) },
+      { label: "Volume", value: TEA.fmt(vol, 1), sub: unitWord() },
+      { label: "Not back", value: String(late) },
+      { label: "Trucks", value: String(d.trucks.length) }
+    ]);
+    var list = d.trucks.slice().sort(function (a, b) {
+      var rank = { late: 0, due: 1, ok: 2, waiting: 3, idle: 4, home: 5 };
+      return (rank[statusOf(a, now)] || 9) - (rank[statusOf(b, now)] || 9);
+    });
+    if (!list.length) {
+      $("truckList").innerHTML = "<p class=\"panel-note\">No trucks on site. Add one above. A number, a plate, or a hauler name is enough.</p>";
+      return;
+    }
+    $("truckList").innerHTML = list.map(function (t) {
+      var mine = loadsFor(t);
+      var cycles = cyclesOf(t);
+      var code = statusOf(t, now);
+      var since = cycles.last ? fmtClock(now - cycles.last) : "—";
+      var last = cycles.last ? fmtWhen(cycles.last) : "—";
+      var taps = mine.slice().reverse().slice(0, 5).map(function (l) {
+        var gap = "";
+        return "<div class=\"tap-row\"><label class=\"field\">Arrival<input type=\"datetime-local\" step=\"1\" data-edit=\"" + l.id + "\" value=\"" + toInput(l.ts) + "\"></label><button type=\"button\" class=\"btn btn-ghost\" data-del=\"" + l.id + "\">Delete</button></div>";
+      }).join("");
+      var verb = code === "late" ? "Not back" : code === "due" ? "Due" : code === "home" ? "Sent home" : "Arrived";
+      var sub = code === "home" ? "Back on site if they return" : "Tap when this truck arrives";
+      return "<article class=\"truck " + code + "\" data-truck=\"" + t.id + "\">" +
+        "<div class=\"truck-h\"><div><b>" + esc(t.label) + "</b><span>" + esc(t.company || "No hauler") + (t.plate ? " · " + esc(t.plate) : "") + "</span>" +
+        "<span style=\"color:var(--muted)\">" + (t.capacity ? esc(t.capacity) + " " + unitWord() : "No capacity") + (t.rate ? " · " + esc(TEA.money(t.rate)) + "/load" : "") + "</span></div>" +
+        "<div><div class=\"clock\" data-since=\"" + t.id + "\">" + since + "</div><div>" + esc(statusWord(code)) + "</div></div></div>" +
+        "<button type=\"button\" class=\"arrive-btn " + code + "\" data-arrive=\"" + t.id + "\"" + (code === "home" ? " disabled" : "") + ">" + esc(verb) + "<small>" + esc(sub) + "</small></button>" +
+        "<div class=\"truck-stats\"><span>Loads <b>" + mine.length + "</b></span><span>Last <b data-last=\"" + t.id + "\">" + last + "</b></span><span>Avg cycle <b>" + fmtMin(cycles.average) + "</b></span>" +
+        "<span>Expected <b>" + (num(t.expectedMin) ? fmtMin(num(t.expectedMin)) : "avg") + "</b></span></div>" +
+        "<div class=\"actions\" style=\"padding:8px 12px 12px\">" +
+        "<button type=\"button\" class=\"btn btn-ghost\" data-undo=\"" + t.id + "\">Undo last</button>" +
+        (code === "home"
+          ? "<button type=\"button\" class=\"btn btn-ghost\" data-back=\"" + t.id + "\">Bring back</button>"
+          : "<button type=\"button\" class=\"btn btn-ghost\" data-home=\"" + t.id + "\">Sent home</button>") +
+        "</div>" +
+        "<details style=\"padding:0 12px 12px\"><summary>Edit this truck or a tap</summary>" +
+        "<div class=\"grid g2\" style=\"margin-top:8px\">" +
+        "<label class=\"field\">Number<input data-field=\"label\" data-tid=\"" + t.id + "\" value=\"" + esc(t.label) + "\"></label>" +
+        "<label class=\"field\">Plate<input data-field=\"plate\" data-tid=\"" + t.id + "\" value=\"" + esc(t.plate) + "\"></label>" +
+        "<label class=\"field\">Hauler<input data-field=\"company\" data-tid=\"" + t.id + "\" value=\"" + esc(t.company) + "\"></label>" +
+        "<label class=\"field\">Capacity<input data-field=\"capacity\" data-tid=\"" + t.id + "\" type=\"number\" min=\"0\" step=\"0.1\" value=\"" + esc(t.capacity || "") + "\"></label>" +
+        "<label class=\"field\">$ / load<input data-field=\"rate\" data-tid=\"" + t.id + "\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + esc(t.rate || "") + "\"></label>" +
+        "<label class=\"field\">Expected minutes<input data-field=\"expectedMin\" data-tid=\"" + t.id + "\" type=\"number\" min=\"0\" step=\"1\" value=\"" + esc(t.expectedMin || "") + "\"></label>" +
+        "</div>" + taps + "</details></article>";
+    }).join("");
+  }
+
+  function costOf(loads) {
+    var direct = loads.reduce(function (s, l) { return s + (num(l.rate) || 0); }, 0);
+    var oh = num(day().overhead);
+    return { direct: direct, total: direct * (1 + oh / 100) };
+  }
+  function rowFor(truck) {
+    var mine = loadsFor(truck);
+    var cycles = cyclesOf(truck);
+    var expected = expectedOf(truck, cycles);
+    var lateGaps = TEA.formulas.haulLateGaps(cycles.gaps, expected, num(state.marginMin));
+    var live = statusOf(truck);
+    if (live === "late") lateGaps += 1;
+    var vol = mine.reduce(function (s, l) { return s + (num(l.capacity) || 0); }, 0);
+    var cost = costOf(mine);
+    return {
+      truck: truck,
+      loads: mine,
+      cycles: cycles,
+      lateGaps: lateGaps,
+      vol: vol,
+      cost: cost.total,
+      expected: expected
+    };
+  }
+  function renderOffice() {
+    var d = day();
+    var rows = d.trucks.map(rowFor);
+    var loads = d.loads.length;
+    var vol = rows.reduce(function (s, r) { return s + r.vol; }, 0);
+    var cost = costOf(d.loads);
+    var late = rows.reduce(function (s, r) { return s + r.lateGaps; }, 0);
+    TEA.fillStats($("officeStats"), [
+      { label: "Loads", value: String(loads) },
+      { label: "Volume", value: TEA.fmt(vol, 1), sub: unitWord() },
+      { label: "Late gaps", value: String(late) },
+      { label: "Haul cost", value: cost.direct > 0 ? TEA.money(cost.total) : "—" }
+    ]);
+    $("truckTable").innerHTML = tableHtml(
+      ["Truck", "Hauler", "Loads", "Volume", "First", "Last", "Avg cycle", "Longest", "Late", "Cost"],
+      rows.map(function (r) {
+        var c = r.cycles;
+        return [r.truck.label, r.truck.company || "—", String(r.loads.length), TEA.fmt(r.vol, 1) + " " + unitWord(), c.first ? fmtWhen(c.first) : "—", c.last ? fmtWhen(c.last) : "—", fmtMin(c.average), fmtMin(c.longest), String(r.lateGaps), r.cost ? TEA.money(r.cost) : "—"];
+      })
+    );
+    var haulers = {};
+    rows.forEach(function (r) {
+      var name = r.truck.company || "No hauler";
+      if (!haulers[name]) haulers[name] = { loads: 0, vol: 0, cost: 0, late: 0, first: null, last: null };
+      var h = haulers[name];
+      h.loads += r.loads.length;
+      h.vol += r.vol;
+      h.cost += r.cost;
+      h.late += r.lateGaps;
+      if (r.cycles.first && (h.first == null || r.cycles.first < h.first)) h.first = r.cycles.first;
+      if (r.cycles.last && (h.last == null || r.cycles.last > h.last)) h.last = r.cycles.last;
+    });
+    $("haulerTable").innerHTML = tableHtml(
+      ["Hauler", "Loads", "Volume", "First", "Last", "Late", "Cost"],
+      Object.keys(haulers).map(function (name) {
+        var h = haulers[name];
+        return [name, String(h.loads), TEA.fmt(h.vol, 1) + " " + unitWord(), h.first ? fmtWhen(h.first) : "—", h.last ? fmtWhen(h.last) : "—", String(h.late), h.cost ? TEA.money(h.cost) : "—"];
+      })
+    );
+    var log = d.loads.slice().sort(function (a, b) { return a.ts - b.ts; });
+    if (!log.length) {
+      $("logTable").innerHTML = "<p class=\"panel-note\">No arrivals on this day.</p>";
+      return;
+    }
+    $("logTable").innerHTML = "<table><thead><tr><th>Arrival</th><th>Truck</th><th>Hauler</th><th class=\"num\">Volume</th><th class=\"num\">Cycle</th><th></th></tr></thead><tbody>" +
+      log.map(function (l) {
+        var t = d.trucks.filter(function (tr) { return String(tr.id) === String(l.tid); })[0];
+        var mine = t ? loadsFor(t) : [];
+        var idx = mine.indexOf(l);
+        var gap = idx > 0 ? fmtMin((l.ts - mine[idx - 1].ts) / 60000) : "—";
+        return "<tr><td><input type=\"datetime-local\" step=\"1\" data-edit=\"" + l.id + "\" value=\"" + toInput(l.ts) + "\"></td><td>" + esc(t ? t.label : "Removed") + "</td><td>" + esc(t ? t.company : "") + "</td><td class=\"num\">" + esc(TEA.fmt(num(l.capacity), 1)) + "</td><td class=\"num\">" + gap + "</td><td><button type=\"button\" class=\"btn btn-ghost\" data-del=\"" + l.id + "\">Delete</button></td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  function tableHtml(heads, rows) {
+    if (!rows.length) return "<p class=\"panel-note\">Nothing on this day yet.</p>";
+    return "<table><thead><tr>" + heads.map(function (h, i) { return "<th" + (i > 1 ? " class=\"num\"" : "") + ">" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (i > 1 ? " class=\"num\"" : "") + ">" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
+      "</tbody></table>";
+  }
+
+  function tick() {
+    if (state.mode !== "field") return;
+    var now = Date.now();
+    day().trucks.forEach(function (t) {
+      var card = document.querySelector(".truck[data-truck=\"" + t.id + "\"]");
+      if (!card) return;
+      var code = statusOf(t, now);
+      card.className = "truck " + code;
+      var btn = card.querySelector(".arrive-btn");
+      if (btn && t.status !== "done") {
+        btn.className = "arrive-btn " + code;
+        var verb = code === "late" ? "Not back" : code === "due" ? "Due" : "Arrived";
+        btn.firstChild.textContent = verb;
+      }
+      var cycles = cyclesOf(t);
+      var clock = card.querySelector("[data-since]");
+      if (clock) clock.textContent = cycles.last ? fmtClock(now - cycles.last) : "—";
+      var word = card.querySelector(".truck-h > div:last-child > div:last-child");
+      if (word) word.textContent = statusWord(code);
+    });
+  }
+
+  function addTruck() {
+    var label = $("newLabel").value.trim();
+    if (!label) { TEA.toast("Enter a truck number, plate, or name"); return; }
+    var company = $("newCompany").value.trim();
+    var d = day();
+    if (d.trucks.some(function (t) { return t.label.toLowerCase() === label.toLowerCase() && (t.company || "") === company && t.status !== "done"; })) {
+      TEA.toast("That truck is already on site");
+      return;
+    }
+    var id = d.trucks.reduce(function (m, t) { return Math.max(m, Number(t.id) || 0); }, 0) + 1;
+    d.trucks.push({
+      id: id,
+      label: label,
+      plate: $("newPlate").value.trim(),
+      company: company,
+      capacity: num($("newCap").value),
+      rate: num($("newRate").value),
+      expectedMin: $("newExpect").value,
+      status: "active"
+    });
+    if (company && state.known.companies.indexOf(company) === -1) state.known.companies.push(company);
+    $("newLabel").value = "";
+    $("newPlate").value = "";
+    $("newCap").value = "";
+    $("newRate").value = "";
+    $("newExpect").value = "";
+    save();
+    render();
+    TEA.toast(label + " is on site");
+  }
+  function arrive(id) {
+    var t = day().trucks.filter(function (tr) { return String(tr.id) === String(id); })[0];
+    if (!t || t.status === "done") return;
+    var next = day().loads.reduce(function (m, l) { return Math.max(m, Number(l.id) || 0); }, 0) + 1;
+    var ts = Date.now();
+    day().loads.push({ id: next, tid: t.id, ts: ts, capacity: num(t.capacity), rate: num(t.rate) });
+    save();
+    render();
+    TEA.toast(t.label + " arrived " + fmtWhen(ts));
+  }
+  function undo(id) {
+    var mine = day().loads.filter(function (l) { return String(l.tid) === String(id); });
+    if (!mine.length) { TEA.toast("Nothing to undo"); return; }
+    var last = mine[mine.length - 1];
+    day().loads = day().loads.filter(function (l) { return l.id !== last.id; });
+    save();
+    render();
+    TEA.toast("Last arrival removed");
+  }
+  function removeLoad(id) {
+    day().loads = day().loads.filter(function (l) { return String(l.id) !== String(id); });
+    save();
+    render();
+  }
+  function editLoad(id, value) {
+    var l = day().loads.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!l || !value) return;
+    var ts = new Date(value).getTime();
+    if (!isFinite(ts)) return;
+    l.ts = ts;
+    save();
+    render();
+  }
+  function patchTruck(id, field, value) {
+    var t = day().trucks.filter(function (tr) { return String(tr.id) === String(id); })[0];
+    if (!t) return;
+    if (field === "capacity" || field === "rate") t[field] = num(value);
+    else t[field] = value;
+    save();
+  }
+
+  function reportRows() {
+    return day().loads.slice().sort(function (a, b) { return a.ts - b.ts; }).map(function (l) {
+      var t = day().trucks.filter(function (tr) { return String(tr.id) === String(l.tid); })[0];
+      var mine = t ? loadsFor(t) : [];
+      var idx = mine.indexOf(l);
+      var gap = idx > 0 ? Math.round((l.ts - mine[idx - 1].ts) / 60000) : "";
+      return [fmtStamp(l.ts), t ? t.label : "", t ? t.plate : "", t ? t.company : "", num(l.capacity), num(l.rate), gap];
+    });
+  }
+  function download(filename, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  document.getElementById("main").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-arrive],[data-undo],[data-home],[data-back],[data-del]");
+    if (!t) return;
+    if (t.hasAttribute("data-arrive")) arrive(t.getAttribute("data-arrive"));
+    if (t.hasAttribute("data-undo")) undo(t.getAttribute("data-undo"));
+    if (t.hasAttribute("data-home")) {
+      var truck = day().trucks.filter(function (tr) { return String(tr.id) === t.getAttribute("data-home"); })[0];
+      if (truck) truck.status = "done";
+      save(); render();
+    }
+    if (t.hasAttribute("data-back")) {
+      var back = day().trucks.filter(function (tr) { return String(tr.id) === t.getAttribute("data-back"); })[0];
+      if (back) back.status = "active";
+      save(); render();
+    }
+    if (t.hasAttribute("data-del")) removeLoad(t.getAttribute("data-del"));
   });
-});
-$("jobDate").value = new Date().toISOString().slice(0, 10);
-loadState();
-onUnit();
+  document.getElementById("main").addEventListener("change", function (e) {
+    if (e.target.hasAttribute("data-edit")) editLoad(e.target.getAttribute("data-edit"), e.target.value);
+    if (e.target.hasAttribute("data-field")) {
+      patchTruck(e.target.getAttribute("data-tid"), e.target.getAttribute("data-field"), e.target.value);
+      tick();
+    }
+  });
+  ["jobName", "matCustom"].forEach(function (id) {
+    $(id).addEventListener("input", function () { readJob(); save(); });
+  });
+  $("marginMin").addEventListener("input", function () { readJob(); save(); tick(); });
+  $("overhead").addEventListener("input", function () { readJob(); save(); if (state.mode === "office") renderOffice(); });
+  $("matType").addEventListener("change", function () { readJob(); $("matCustomWrap").hidden = $("matType").value !== "Custom"; save(); });
+  $("unitSel").addEventListener("change", function () {
+    readJob();
+    save();
+    render();
+    TEA.toast("Stored loads stay in the unit they were tapped in");
+  });
+  function switchDate(value) {
+    if (!value) return;
+    readJob();
+    if (!state.days[value]) {
+      var prevKey = Object.keys(state.days).filter(function (k) { return k < value; }).sort().pop();
+      var prev = prevKey ? state.days[prevKey] : null;
+      state.days[value] = blankDay(value === todayKey() && prev ? cloneRoster(prev) : [], prev);
+    }
+    state.activeDate = value;
+    save();
+    render();
+  }
+  $("fieldDate").addEventListener("change", function () { switchDate($("fieldDate").value); });
+  $("officeDate").addEventListener("change", function () { switchDate($("officeDate").value); });
+  $("addTruck").addEventListener("click", function () { readJob(); addTruck(); });
+  $("tabField").addEventListener("click", function () { readJob(); state.mode = "field"; save(); render(); });
+  $("tabOffice").addEventListener("click", function () { readJob(); state.mode = "office"; save(); render(); });
+  $("newDay").addEventListener("click", function () {
+    readJob();
+    var today = todayKey();
+    var existing = state.days[today];
+    if (existing && existing.loads.length && !confirm("Start today over? Today's loads clear. The truck list stays. Earlier days stay.")) return;
+    var source = state.days[state.activeDate] || day();
+    state.days[today] = blankDay(cloneRoster(source), source);
+    state.activeDate = today;
+    save();
+    render();
+    TEA.toast("Today is ready");
+  });
+  $("doCSV").addEventListener("click", function () {
+    TEA.csv("TEA-haul-" + state.activeDate + ".csv", [["Arrival", "Truck", "Plate", "Hauler", "Volume (" + (state.metric ? "m3" : "yd3") + ")", "Rate", "Cycle min"]].concat(reportRows()));
+  });
+  $("doPrint").addEventListener("click", function () {
+    var rows = day().trucks.map(rowFor);
+    var cost = costOf(day().loads);
+    TEA.printReport({
+      title: "Haul day",
+      subtitle: (day().job || "Job") + " · " + (day().material === "Custom" ? day().matCustom : day().material || "Material"),
+      meta: [["Date", state.activeDate], ["Job", day().job || "—"], ["Units", unitWord()], ["Late margin", state.marginMin + " min"]],
+      tables: [
+        { title: "Trucks", columns: ["Truck", "Hauler", "Loads", "Volume", "Avg", "Longest", "Late", "Cost"], rows: rows.map(function (r) { return [r.truck.label, r.truck.company || "—", String(r.loads.length), TEA.fmt(r.vol, 1), fmtMin(r.cycles.average), fmtMin(r.cycles.longest), String(r.lateGaps), r.cost ? TEA.money(r.cost) : "—"]; }) },
+        { title: "Arrivals", columns: ["Arrival", "Truck", "Plate", "Hauler", "Volume", "Rate", "Cycle min"], rows: reportRows().map(function (r) { return r.map(String); }) }
+      ],
+      totals: [["Loads", String(day().loads.length)], ["Haul cost", cost.direct > 0 ? TEA.money(cost.total) : "—"]],
+      notes: ["Cycle time is the gap between arrivals for that truck.", "A late gap is longer than the expected cycle, or the average cycle, plus the margin.", "There is no live sync. This sheet is the copy you hand over."]
+    });
+  });
+  function exportJson(all) {
+    var payload = all ? state : { version: 3, metric: state.metric, marginMin: state.marginMin, days: {} };
+    if (!all) payload.days[state.activeDate] = day();
+    download("TEA-haul-" + (all ? "all" : state.activeDate) + ".json", JSON.stringify(payload, null, 2), "application/json");
+  }
+  $("doJsonDay").addEventListener("click", function () { readJob(); save(); exportJson(false); });
+  $("doJsonAll").addEventListener("click", function () { readJob(); save(); exportJson(true); });
+  $("importFile").addEventListener("change", function () {
+    var file = $("importFile").files[0];
+    $("importFile").value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        var incoming = data.version === 3 && data.days ? data : migrateLegacy(data);
+        Object.keys(incoming.days || {}).forEach(function (k) { state.days[k] = incoming.days[k]; });
+        if (incoming.metric != null && !state.days[state.activeDate]) state.metric = incoming.metric;
+        if (incoming.marginMin != null) state.marginMin = incoming.marginMin;
+        var keys = Object.keys(incoming.days || {}).sort();
+        if (keys.length === 1) state.activeDate = keys[0];
+        save();
+        render();
+        TEA.toast("Imported " + keys.length + " day" + (keys.length === 1 ? "" : "s"));
+      } catch (err) {
+        TEA.toast("That file is not a haul export");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  load();
+  render();
+  setInterval(tick, 1000);
+})();
 </script>
 </body>
 </html>

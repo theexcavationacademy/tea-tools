@@ -261,6 +261,33 @@
       return { direct: direct, total: running, lines: lines };
     },
 
+    haulCycles: function (timestamps) {
+      var ts = (timestamps || []).filter(function (t) { return typeof t === "number" && isFinite(t); }).sort(function (a, b) { return a - b; });
+      var gaps = [];
+      for (var i = 1; i < ts.length; i++) gaps.push((ts[i] - ts[i - 1]) / 60000);
+      var average = gaps.length ? gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length : null;
+      var longest = gaps.length ? Math.max.apply(null, gaps) : null;
+      return { gaps: gaps, average: average, longest: longest, first: ts.length ? ts[0] : null, last: ts.length ? ts[ts.length - 1] : null, count: ts.length };
+    },
+    /* Live wait versus the expected cycle, or the average gap when no expected cycle is set.
+       due: past the cycle. late: past the cycle by the margin. */
+    haulLateness: function (o) {
+      if (o.done) return "home";
+      if (!(o.lastTs > 0)) return "idle";
+      var elapsed = (o.now - o.lastTs) / 60000;
+      var expected = o.expectedMin > 0 ? o.expectedMin : o.averageMin;
+      if (!(expected > 0)) return "waiting";
+      var margin = o.marginMin > 0 ? o.marginMin : 0;
+      if (elapsed > expected + margin) return "late";
+      if (elapsed > expected) return "due";
+      return "ok";
+    },
+    haulLateGaps: function (gaps, expected, margin) {
+      if (!(expected > 0)) return 0;
+      var line = expected + (margin > 0 ? margin : 0);
+      return (gaps || []).filter(function (g) { return g > line; }).length;
+    },
+
     shoringPlan: function (o) {
       var depth = o.depthFt;
       var egress = depth >= 4;
