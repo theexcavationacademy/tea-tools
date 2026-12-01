@@ -2,146 +2,212 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cut & Fill Estimator — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;--green:#2ecc71;--blue:#3498db;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;--green:#2ecc71;--blue:#3498db;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:900px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.field { margin-bottom:16px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:16px; padding:12px 14px; outline:none; transition:border-color 0.2s; }
-input:focus { border-color:var(--orange); }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; }
-.btn:hover { background:#d45a08; }
-.results { display:none; }
-.results.show { display:block; }
-.result-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
-.result-item { text-align:center; padding:16px 8px; background:var(--card-inner); border:1px solid var(--border); }
-.result-value { font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--orange); line-height:1; }
-.result-unit { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-top:4px; }
-.breakdown { background:var(--card-inner); border:1px solid var(--border); padding:16px; margin-top:12px; }
-.breakdown-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #1e1e1e; font-family:'Barlow Condensed',sans-serif; font-size:15px; }
-.breakdown-row:last-child { border-bottom:none; font-weight:700; color:#fff; }
-.breakdown-label { color:var(--muted); }
-.breakdown-value { color:var(--orange); }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); margin-top:12px; }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:640px){ .grid3,.grid2{grid-template-columns:1fr;} .result-grid{grid-template-columns:1fr 1fr;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut and Fill — T.E.A. Field Tools</title>
+<meta name="description" content="Bank, loose, and compacted volumes with swell, shrink, haul, and markup.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Earthwork and volumes</p><h1>Cut and fill</h1><p class="lede">A rectangular cut with swell, shrink, and a choice to reuse the digging for backfill or haul it all. Imperial feet and cubic yards first.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">Excavation</h2>
+      <div style="margin-bottom:10px">
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
 </div>
-<div class="container">
-  <div class="tool-title">CUT & FILL ESTIMATOR</div>
-  <div class="tool-sub">Estimate excavation volumes, swell factors, and material quantities</div>
-
-  <div class="card">
-    <div class="card-title">EXCAVATION DIMENSIONS</div>
-    <div class="grid3">
-      <div class="field"><label>Length (m or ft)</label><input type="number" id="length" placeholder="e.g. 50" step="0.1"></div>
-      <div class="field"><label>Width (m or ft)</label><input type="number" id="width" placeholder="e.g. 3" step="0.1"></div>
-      <div class="field"><label>Average Depth (m or ft)</label><input type="number" id="depth" placeholder="e.g. 2.5" step="0.1"></div>
-    </div>
-    <div class="grid2">
-      <div class="field"><label>Soil Type</label>
-        <select id="soilType">
-          <option value="1.25">Sandy/Granular (Swell 25%)</option>
-          <option value="1.30" selected>Common Earth (Swell 30%)</option>
-          <option value="1.40">Clay (Swell 40%)</option>
-          <option value="1.50">Hardpan/Till (Swell 50%)</option>
-          <option value="1.67">Rock (Swell 67%)</option>
-        </select>
-      </div>
-      <div class="field"><label>Backfill Compaction %</label>
-        <select id="compPct">
-          <option value="0.85">85% (Trench, non-structural)</option>
-          <option value="0.90">90% (General fill)</option>
-          <option value="0.95" selected>95% (Structural fill)</option>
-          <option value="0.98">98% (Subgrade)</option>
-        </select>
-      </div>
-    </div>
-    <button class="btn" onclick="calcCutFill()">CALCULATE VOLUMES</button>
-  </div>
-
-  <div class="results" id="cfResults">
-    <div class="result-grid">
-      <div class="result-item"><div class="result-value" id="cf_bank">—</div><div class="result-unit">Bank m³ (In-ground)</div></div>
-      <div class="result-item"><div class="result-value" id="cf_loose">—</div><div class="result-unit">Loose m³ (Hauled)</div></div>
-      <div class="result-item"><div class="result-value" id="cf_compact">—</div><div class="result-unit">Compact m³ (Backfill)</div></div>
-      <div class="result-item"><div class="result-value" id="cf_surplus">—</div><div class="result-unit">Surplus/Import m³</div></div>
-    </div>
-    <div class="breakdown">
-      <div class="breakdown-row"><span class="breakdown-label">Bank Volume (excavated)</span><span class="breakdown-value" id="b_bank">—</span></div>
-      <div class="breakdown-row"><span class="breakdown-label">Loose Volume (after swell)</span><span class="breakdown-value" id="b_loose">—</span></div>
-      <div class="breakdown-row"><span class="breakdown-label">Compacted Backfill Needed</span><span class="breakdown-value" id="b_back">—</span></div>
-      <div class="breakdown-row"><span class="breakdown-label">Estimated Truck Loads (10m³ trucks)</span><span class="breakdown-value" id="b_trucks">—</span></div>
-      <div class="breakdown-row"><span class="breakdown-label">Surplus to Haul / Import Required</span><span class="breakdown-value" id="b_surplus">—</span></div>
-    </div>
-    <div class="note">Bank volume = material in ground. Loose volume = material after excavation with swell applied (use for trucking). Compacted volume = what you need to backfill. Always verify swell factors against your geotechnical report. Consult IFC drawings for specified compaction requirements.</div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">Free tool from <span>The Excavation Academy</span> — 138 modules of civil excavation training. Free to start.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
 </div>
+      
+<div class="grid g2">
+  <label class="field">Project<input id="project" data-save type="text" placeholder="Project name"></label>
+  <label class="field">Client<input id="client" data-save type="text" placeholder="Client"></label>
+  <label class="field">Prepared by<input id="by" data-save type="text" placeholder="Your name"></label>
+  <label class="field">Date<input id="date" data-save type="date"></label>
+  <label class="field span2">Reference<input id="ref" data-save type="text" placeholder="Estimate or CO number"></label>
+</div>
+
+      <div class="grid g3">
+        <label class="field">Length <span data-unit-text="length"></span><input id="length" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
+        <label class="field">Width <span data-unit-text="length"></span><input id="width" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
+        <label class="field">Depth <span data-unit-text="length"></span><input id="depth" data-save data-unit-kind="length" type="number" min="0" step="0.01"></label>
+      </div>
+      
+<div class="grid g3">
+  <label class="field">Swell, loose ÷ bank<input id="swell" data-save type="number" min="0.1" step="0.01" value="1.25"></label>
+  <label class="field">Shrink, compacted ÷ bank<input id="shrink" data-save type="number" min="0.1" step="0.01" value="0.90"></label>
+  <label class="field">Truck capacity <span data-unit-text="volume"></span><input id="truck" data-save data-unit-kind="volume" type="number" min="0.1" step="0.1" value="12"></label>
+</div>
+
+      <label class="field">Refill, percent of the hole<input id="refill" data-save type="number" min="0" max="100" step="1" value="100"></label>
+      <label class="chk"><input id="reuse" data-save type="checkbox" checked> Reuse native soil to fill what you can</label>
+      <label class="field">Import swell, loose ÷ bank<input id="importSwell" data-save type="number" min="0.1" step="0.01" value="1.25"></label>
+    </section>
+    <section class="panel"><h2 class="panel-title">Optional cost</h2>
+<div class="grid g3">
+  <label class="field">Excavate, $ per bank <span data-unit-text="volume"></span><input id="rateExc" data-save type="number" min="0" step="0.01" placeholder="optional"></label>
+  <label class="field">Haul, $ per load<input id="rateHaul" data-save type="number" min="0" step="0.01" placeholder="optional"></label>
+  <label class="field">Import, $ per loose <span data-unit-text="volume"></span><input id="rateImp" data-save type="number" min="0" step="0.01" placeholder="optional"></label>
+</div>
+<div class="grid g3">
+  <label class="field">Overhead %<input id="oh" data-save type="number" min="0" step="0.1" value="0"></label>
+  <label class="field">Profit %<input id="profit" data-save type="number" min="0" step="0.1" value="0"></label>
+  <label class="field">Contingency %<input id="cont" data-save type="number" min="0" step="0.1" value="0"></label>
+</div>
+
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Calculate volumes</button>
+    </section>
+  </div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Quantities</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
+  </div>
+</section>
+
+</div>
+<details class="how"><summary>How this is calculated</summary>
+<p>Bank volume = length × width × depth, divided by 27 when you are in feet so the answer is cubic yards. Loose = bank × swell. Shrink is compacted volume ÷ bank volume. It is not a Proctor percent.</p>
+<p>The previous sheet multiplied bank volume by 0.95 when you picked “95% structural” and called the rest surplus. A 95% compaction spec is not a 5% export. This sheet asks what share of the hole you put back, then uses shrink. If you reuse the cut, compacted native soil = bank × shrink. Anything the hole still needs is import. Import loads use the import swell, which you can see and edit. The old import haul hid a 1.25 factor.</p>
+<p>Leave rates blank and the sheet stays a quantity takeoff. Overhead, profit, and contingency compound only when you enter a cost.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function calcCutFill(){
-  const l=parseFloat(document.getElementById('length').value);
-  const w=parseFloat(document.getElementById('width').value);
-  const d=parseFloat(document.getElementById('depth').value);
-  const swell=parseFloat(document.getElementById('soilType').value);
-  const comp=parseFloat(document.getElementById('compPct').value);
-  if(isNaN(l)||isNaN(w)||isNaN(d)){alert('Please enter all dimensions.');return;}
-  const bank=l*w*d;
-  const loose=bank*swell;
-  const backfill=bank*comp;
-  const surplus=bank-backfill;
-  const trucks=Math.ceil(loose/10);
-  document.getElementById('cfResults').classList.add('show');
-  document.getElementById('cf_bank').textContent=bank.toFixed(1);
-  document.getElementById('cf_loose').textContent=loose.toFixed(1);
-  document.getElementById('cf_compact').textContent=backfill.toFixed(1);
-  document.getElementById('cf_surplus').textContent=Math.abs(surplus).toFixed(1)+(surplus>0?' surplus':' import');
-  document.getElementById('b_bank').textContent=bank.toFixed(2)+' m³';
-  document.getElementById('b_loose').textContent=loose.toFixed(2)+' m³';
-  document.getElementById('b_back').textContent=backfill.toFixed(2)+' m³';
-  document.getElementById('b_trucks').textContent=trucks+' loads';
-  document.getElementById('b_surplus').textContent=Math.abs(surplus).toFixed(2)+' m³ '+(surplus>0?'surplus to export':'import required');
+function uword() { return TEA.label("volume"); }
+function lword() { return TEA.label("length"); }
+function div() { return TEA.formulas.volDivisor(TEA.unit()); }
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
+  ];
+}
+function moneySteps(direct) {
+  return TEA.formulas.markup(direct, [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ]);
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else if (b) b.hidden = true;
 }
 
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var db = TEA.store("cutfill");
+db.bind(); db.restore();
+if (!document.getElementById("reuse").getAttribute("data-touched")) {
+  /* checkbox default stays unless a saved value restored it */
+}
+function calc(force) {
+  var L = TEA.nval("length"), W = TEA.nval("width"), D = TEA.nval("depth");
+  var swell = TEA.nval("swell"), shrink = TEA.nval("shrink");
+  if (!(L > 0) || !(W > 0) || !(D > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter length, width, and depth."); return; }
+  if (!(swell > 0) || !(shrink > 0)) { if (force) TEA.showError(document.getElementById("err"), "Swell and shrink have to be greater than zero."); return; }
+  var bank = L * W * D / div();
+  var hole = bank * ((TEA.nval("refill") || 0) / 100);
+  var bal = TEA.formulas.earthBalance({ bank: bank, swell: swell, shrink: shrink, hole: hole, reuse: TEA.checked("reuse"), importSwell: TEA.nval("importSwell") || swell });
+  var cap = TEA.nval("truck");
+  var exportLoads = TEA.formulas.loadsFor(bal.exportLoose, cap);
+  var importLoads = TEA.formulas.loadsFor(bal.importLoose, cap);
+  var loose = bank * swell;
+  var rows = [
+    ["Bank cut", TEA.fmt(bank, 2) + " " + uword()],
+    ["Loose, if the whole cut is hauled", TEA.fmt(loose, 2) + " " + uword()],
+    ["Hole to refill, compacted", TEA.fmt(hole, 2) + " " + uword()],
+    ["Native used, bank", TEA.fmt(bal.nativeUsedBank, 2) + " " + uword()],
+    ["Export, loose", TEA.fmt(bal.exportLoose, 2) + " " + uword()],
+    ["Import, bank", TEA.fmt(bal.importBank, 2) + " " + uword()],
+    ["Import, loose", TEA.fmt(bal.importLoose, 2) + " " + uword()],
+    ["Export loads", exportLoads == null ? "—" : String(exportLoads)],
+    ["Import loads", importLoads == null ? "—" : String(importLoads)]
+  ];
+  var direct = bank * (TEA.nval("rateExc") || 0) + ((exportLoads || 0) + (importLoads || 0)) * (TEA.nval("rateHaul") || 0) + bal.importLoose * (TEA.nval("rateImp") || 0);
+  var chain = moneySteps(direct);
+  if (direct > 0) {
+    chain.lines.forEach(function (line) { rows.push([line.pct == null ? line.label : line.label + " (" + line.pct + "%)", TEA.money(line.amount)]); });
+  }
+  var balance = bal.surplusBank >= 0 ? "Export " + TEA.fmt(bal.exportLoose, 1) + " loose" : "Import " + TEA.fmt(bal.importLoose, 1) + " loose";
+  publish({
+    stats: [
+      { label: "Bank", value: TEA.fmt(bank, 1), sub: uword() },
+      { label: "Loose cut", value: TEA.fmt(loose, 1), sub: uword() },
+      { label: "Balance", value: balance },
+      { label: "Loads", value: String((exportLoads || 0) + (importLoads || 0)) }
+    ],
+    sheet: { columns: ["Item", "Quantity"], rows: rows, totals: direct > 0 ? [["Total with markup", TEA.money(chain.total)]] : [] },
+    assume: [
+      "Rectangular prism. No side slope on this sheet. Use basement excavation for a sloped pit.",
+      "Swell is loose ÷ bank. Shrink is compacted ÷ bank. A Proctor percent is a different number.",
+      "Reuse compares compacted native soil with the hole you asked to refill.",
+      "Truck loads round up. A blank truck capacity skips the load count.",
+      "Cost is bank × excavate rate, plus loads × haul rate, plus loose import × import rate, then markup."
+    ],
+    print: { title: "Cut and fill", meta: meta(), tables: [{ title: "Quantities", columns: ["Item", "Quantity"], rows: rows }], totals: direct > 0 ? [["Total", TEA.money(chain.total)]] : [], notes: ["Shrink is compacted ÷ bank, not a compaction spec."] },
+    csv: rows.concat(direct > 0 ? [["Total", TEA.round(chain.total, 2)]] : []),
+    file: "TEA-cut-fill.csv"
+  });
+}
+
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

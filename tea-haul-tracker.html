@@ -2,218 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>T.E.A. Haul Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --gold:#F97316;--gold2:#c2510c;--dark:#0f1117;--dark2:#1a1d27;--dark3:#242836;
-  --border:rgba(255,255,255,0.09);--text:#f0f0f0;--muted:#8a8fa8;--muted2:#444a60;
-  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;
-  --bg:var(--dark);--surface:var(--dark2);--card:var(--dark3);
-}
-.light{
-  --dark:#eef0f4;--dark2:#fff;--dark3:#e4e6ec;
-  --border:rgba(0,0,0,0.1);--text:#111827;--muted:#6b7280;--muted2:#c0c4d0;
-  --bg:#eef0f4;--surface:#fff;--card:#e4e6ec;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;padding-bottom:80px;transition:background .25s,color .25s;}
-
-/* HEADER */
-.hdr{background:var(--surface);border-bottom:3px solid var(--gold);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 14px rgba(0,0,0,.25);}
-.hdr-brand{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;}
-.hdr-sub{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:1px;}
-.hdr-right{display:flex;gap:7px;}
-.ibtn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:7px;font-size:11px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;transition:all .2s;}
-.ibtn:active{border-color:var(--gold);color:var(--gold);}
-
-/* WARN */
-.warn{background:linear-gradient(135deg,#7c2d12,#92400e);border:1px solid var(--gold);border-radius:10px;padding:11px 13px;margin:11px 13px;display:flex;gap:9px;align-items:flex-start;}
-.warn-txt{font-size:11px;line-height:1.5;color:#fde68a;}
-.warn-txt strong{color:#fbbf24;display:block;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
-
-.wrap{max-width:640px;margin:0 auto;padding:0 13px;}
-.sec{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin:14px 0 7px;}
-
-/* INPUTS */
-.inp{background:var(--card);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Barlow',sans-serif;font-size:13px;padding:8px 10px;outline:none;transition:border-color .2s;}
-.inp:focus{border-color:var(--gold);}
-.inp::placeholder{color:var(--muted);}
-.inp-date{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;}
-.inp-date::-webkit-calendar-picker-indicator{filter:invert(.5);}
-.sel{background:var(--card);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;padding:8px 9px;outline:none;cursor:pointer;}
-.sel:focus{border-color:var(--gold);}
-.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center;}
-
-/* JOB BAR */
-.job-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin:10px 0;}
-
-/* ADD TRUCK PANEL */
-.add-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;}
-.add-panel-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:11px;}
-.add-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
-.add-fields .inp,.add-fields .sel,.add-fields datalist{width:100%;}
-.add-btn{width:100%;background:var(--gold);border:none;border-radius:9px;color:#000;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:16px;padding:13px;cursor:pointer;text-transform:uppercase;letter-spacing:.08em;transition:all .15s;}
-.add-btn:active{background:var(--gold2);transform:scale(.98);}
-.field-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;font-weight:600;}
-
-/* TRUCK CARDS */
-#truckList{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
-.tc{background:var(--surface);border:2px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .3s;}
-.tc.flash{border-color:var(--gold);}
-
-/* TRUCK HEADER */
-.tc-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 13px 8px;gap:8px;}
-.tc-info{}
-.tc-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;color:var(--text);line-height:1;}
-.tc-company{font-size:11px;color:var(--gold);font-weight:600;margin-top:1px;}
-.tc-type{font-size:10px;color:var(--muted);margin-top:1px;}
-.tc-remove{background:none;border:none;color:var(--muted2);font-size:15px;cursor:pointer;padding:3px 6px;}
-.tc-remove:hover{color:var(--red);}
-
-/* THE BIG CLICKER */
-.tc-clicker{display:grid;grid-template-columns:1fr 100px;}
-.tc-load-btn{background:var(--gold);border:none;color:#000;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 10px;min-height:88px;transition:all .12s;}
-.tc-load-btn:active{background:var(--gold2);transform:scale(.97);}
-.tc-load-sub{font-size:10px;font-weight:600;opacity:.6;letter-spacing:.04em;}
-.tc-counter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 8px;background:var(--card);border-left:1px solid var(--border);}
-.tc-count{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:48px;color:var(--gold);line-height:1;transition:transform .12s;}
-.tc-count.bump{transform:scale(1.3);}
-.tc-count-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
-.tc-undo{background:none;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:10px;padding:3px 6px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;width:100%;}
-.tc-undo:hover{border-color:var(--red);color:var(--red);}
-
-/* TRUCK STATS */
-.tc-stats{display:flex;gap:10px;padding:7px 13px;background:var(--card);border-top:1px solid var(--border);font-size:11px;color:var(--muted);flex-wrap:wrap;}
-.tc-stats b{color:var(--text);font-weight:600;}
-.cyc{color:var(--green)!important;font-weight:700!important;}
-
-/* TOTALS BAR */
-.totals{background:var(--surface);border:2px solid var(--gold);border-radius:12px;padding:13px;margin-bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;}
-.tot-v{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;color:var(--gold);line-height:1;}
-.tot-l{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px;}
-
-/* COMPANY SUMMARY */
-.co-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;}
-.co-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:10px;}
-.co-row{display:grid;grid-template-columns:1fr 44px 66px 66px 70px;gap:5px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;align-items:center;}
-.co-row:last-child{border-bottom:none;}
-.co-hdr-row{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-bottom:5px;margin-bottom:3px;}
-.co-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;}
-.co-val{text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;}
-
-/* LOG */
-.log-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;}
-.log-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
-.log-ttl{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
-.log-clr{background:none;border:none;color:var(--red);font-size:11px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;}
-.log-list{max-height:200px;overflow-y:auto;}
-.log-row{display:grid;grid-template-columns:26px 48px 1fr 1fr 52px 60px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;}
-.log-row:last-child{border-bottom:none;}
-.ln{font-family:'Barlow Condensed',sans-serif;font-weight:900;color:var(--gold);font-size:13px;}
-.ltm{color:var(--muted);font-size:10px;}
-.lco{font-size:10px;color:var(--gold);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ltr{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.lcyc{font-size:10px;color:var(--green);font-weight:700;text-align:center;}
-.winp{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:10px;padding:3px 4px;width:100%;outline:none;text-align:center;}
-.winp:focus{border-color:var(--gold);}
-.log-empty{color:var(--muted);font-size:12px;text-align:center;padding:16px 0;}
-
-/* SUMMARY BOX */
-.sum-box{background:var(--surface);border:2px solid var(--gold);border-radius:12px;padding:13px;margin-bottom:10px;}
-.sum-ttl{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:10px;}
-.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px;}
-.sbtn{padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;text-align:center;transition:opacity .2s;}
-.sbtn:active{opacity:.7;}
-.se{border-color:var(--blue);color:var(--blue);}
-.ss{border-color:var(--green);color:var(--green);}
-.sc{border-color:var(--gold);color:var(--gold);}
-.sk{border-color:var(--muted);color:var(--muted);}
-
-/* TOAST */
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark3);border:1px solid var(--gold);color:var(--text);padding:9px 20px;border-radius:28px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;transition:transform .28s;z-index:999;white-space:nowrap;}
-.toast.show{transform:translateX(-50%) translateY(0);}
-
-.footer{text-align:center;padding:16px 14px 6px;font-size:10px;color:var(--muted);}
-.footer a{color:var(--gold);text-decoration:none;}
-::-webkit-scrollbar{width:4px;}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
-@media(max-width:380px){
-  .tc-count{font-size:40px;}
-  .tc-load-btn{font-size:17px;}
-  .totals{grid-template-columns:1fr 1fr;}
-  .co-row{grid-template-columns:1fr 40px 58px 58px 62px;}
-  .log-row{grid-template-columns:24px 44px 1fr 44px 54px;}
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haul Tracker — T.E.A. Field Tools</title>
+<meta name="description" content="Count loads by truck, cycle time, and a daily haul report.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-
-<div class="hdr">
-  <div>
-    <div class="hdr-brand">T.E.A. Haul Tracker</div>
-    <div class="hdr-sub">Site Load Counter — Per Truck</div>
+<a class="skip" href="#main">Skip to the tracker</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
   </div>
-  <div class="hdr-right">
-    <button class="ibtn" onclick="toggleTheme()" id="themeBtn">☀ Light</button>
-    <button class="ibtn" onclick="resetDay()">↺ New Day</button>
-  </div>
-</div>
+</header>
+<main id="main" class="haul-wrap">
+  <p class="kicker">Field admin</p>
+  <h1>Haul tracker</h1>
+  <p class="lede">Tap a truck when it leaves. The day stays in this browser until you export it.</p>
+  <div class="warn"><div><strong>Save the day before you close.</strong> Clearing the browser removes the log. Export or print before you leave the site.</div></div>
 
-<div class="warn">
-  <div style="font-size:16px;flex-shrink:0;">⚠️</div>
-  <div class="warn-txt">
-    <strong>Data Warning — Read Before Closing</strong>
-    Data saves in this browser only. Clearing cache or cookies will permanently delete all records. Always export or email your report before closing the browser at end of day.
-  </div>
-</div>
-
-<div class="wrap">
-
-  <!-- JOB SETUP -->
-  <div class="job-bar">
-    <div class="row">
-      <input type="date" class="inp inp-date" id="jobDate" />
-      <input type="text" class="inp" style="flex:1;min-width:150px;" id="jobName" placeholder="Job name / location" oninput="save()" />
+  <section class="panel">
+    <h2 class="panel-title">Job</h2>
+    <div class="grid g2">
+      <label class="field">Date<input type="date" id="jobDate"></label>
+      <label class="field">Job<input type="text" id="jobName" placeholder="Job name or location"></label>
+      <label class="field">Material
+        <select id="matType">
+          <option value="">Material</option>
+          <option>Common fill</option>
+          <option>Select fill</option>
+          <option>Gravel</option>
+          <option>Sand</option>
+          <option>Rock</option>
+          <option>Topsoil</option>
+          <option>Asphalt</option>
+          <option>Custom</option>
+        </select>
+      </label>
+      <label class="field" id="matCustomWrap" hidden>Describe it<input type="text" id="matCustom" placeholder="Material"></label>
+      <label class="field">Units
+        <select id="unitSel">
+          <option value="imperial" selected>Imperial (yd³)</option>
+          <option value="metric">Metric (m³)</option>
+        </select>
+      </label>
+      <label class="field">$ per load<input type="number" id="haulRate" min="0" step="0.01" placeholder="optional"></label>
+      <label class="field">Overhead %<input type="number" id="haulOh" min="0" step="0.1" value="0"></label>
     </div>
-    <div class="row">
-      <select class="sel" id="matType" style="flex:1;" onchange="onMat()">
-        <option value="">-- Material --</option>
-        <option>Common Fill</option>
-        <option>Select Fill</option>
-        <option>Gravel</option>
-        <option>Sand</option>
-        <option>Rock</option>
-        <option>Topsoil</option>
-        <option>Asphalt</option>
-        <option>Custom</option>
-      </select>
-      <input type="text" class="inp" id="matCustom" placeholder="Describe material..." style="display:none;flex:1;" oninput="save()" />
-      <select class="sel" id="unitSel" onchange="onUnit()" style="width:110px;">
-        <option value="metric">Metric (m³)</option>
-        <option value="imperial">Imperial (yd³)</option>
-      </select>
-    </div>
-  </div>
+    <p class="panel-note">Switching units does not convert loads already logged. Start a new day if you change units. Overhead sits on loads × rate.</p>
+  </section>
 
-  <!-- ADD TRUCK -->
-  <div class="sec">Add Trucks to Site</div>
-  <div class="add-panel">
-    <div class="add-fields">
-      <div>
-        <div class="field-lbl">Company Name</div>
-        <input list="companyList" class="inp" id="newCompany" placeholder="e.g. Smith Hauling" style="width:100%;" />
-        <datalist id="companyList"></datalist>
-      </div>
-      <div>
-        <div class="field-lbl">Truck # / ID</div>
-        <input list="truckNumList" class="inp" id="newTruckNum" placeholder="e.g. T-14, ABC-123" style="width:100%;" />
-        <datalist id="truckNumList"></datalist>
-      </div>
-      <div>
-        <div class="field-lbl">Truck Type</div>
-        <select class="sel" id="newType" onchange="onNewType()" style="width:100%;">
+  <section class="panel">
+    <h2 class="panel-title">Add a truck</h2>
+    <div class="grid g2">
+      <label class="field">Company<input list="companyList" id="newCompany" placeholder="Hauling company"></label>
+      <datalist id="companyList"></datalist>
+      <label class="field">Truck number<input list="truckNumList" id="newTruckNum" placeholder="T-14"></label>
+      <datalist id="truckNumList"></datalist>
+      <label class="field">Type
+        <select id="newType">
           <option>Tandem</option>
           <option>Tridem</option>
           <option>Wagon (B-Train)</option>
@@ -222,235 +80,256 @@ body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-
           <option>Rock Truck</option>
           <option>Custom</option>
         </select>
-      </div>
-      <div>
-        <div class="field-lbl" id="volLbl">Vol / Load (m³)</div>
-        <input type="number" class="inp" id="newVol" placeholder="e.g. 10" style="width:100%;" />
-      </div>
+      </label>
+      <label class="field" id="volLbl">Volume per load<input type="number" id="newVol" min="0" step="0.1"></label>
     </div>
-    <button class="add-btn" onclick="addTruck()">+ Add This Truck to Site</button>
+    <button type="button" class="btn btn-accent btn-wide" id="addTruck">Add this truck</button>
+  </section>
+
+  <h2 class="panel-title" style="margin-top:16px">On site</h2>
+  <div id="truckList"></div>
+
+  <div class="stat-grid" style="margin:12px 0">
+    <div class="stat"><b id="tLoads">0</b><span>Loads</span></div>
+    <div class="stat"><b id="tVol">0</b><span id="tVolLbl">Volume</span></div>
+    <div class="stat"><b id="tWt">—</b><span>Scale weight</span></div>
+    <div class="stat"><b id="tAvgCyc">—</b><span>Average cycle</span></div>
+    <div class="stat"><b id="tCost">—</b><span>Haul cost</span></div>
   </div>
 
-  <!-- TRUCK CARDS -->
-  <div class="sec">Trucks on Site — Tap When Loaded</div>
-  <div id="truckList"><div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">No trucks on site yet — add one above</div></div>
-
-  <!-- TOTALS -->
-  <div class="totals">
-    <div><div class="tot-v" id="tLoads">0</div><div class="tot-l">Total Loads</div></div>
-    <div><div class="tot-v" id="tVol">0</div><div class="tot-l" id="tVolLbl">Est. m³</div></div>
-    <div><div class="tot-v" id="tWt">—</div><div class="tot-l">Scale (t)</div></div>
-    <div><div class="tot-v" id="tAvgCyc">—</div><div class="tot-l">Avg Cycle</div></div>
-  </div>
-
-  <!-- COMPANY SUMMARY -->
-  <div class="sec">By Company</div>
-  <div class="co-box">
-    <div class="co-row co-hdr-row">
-      <div>Company</div>
-      <div style="text-align:center;">Loads</div>
-      <div style="text-align:center;">Volume</div>
-      <div style="text-align:center;">Scale</div>
-      <div style="text-align:center;">Avg Cycle</div>
+  <section class="panel">
+    <h2 class="panel-title">By company</h2>
+    <div id="coSummary" class="sheet"></div>
+  </section>
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 class="panel-title" style="margin:0">Load log</h2>
+      <button type="button" class="btn btn-ghost" id="clearLoads">Clear loads</button>
     </div>
-    <div id="coSummary"><div style="color:var(--muted);font-size:12px;text-align:center;padding:12px 0;">No data yet</div></div>
-  </div>
-
-  <!-- LOG -->
-  <div class="sec">Load Log</div>
-  <div class="log-box">
-    <div class="log-hdr">
-      <div class="log-ttl">All Loads Today</div>
-      <button class="log-clr" onclick="clearLoads()">Clear Loads</button>
+    <div id="logList"></div>
+  </section>
+  <section class="panel">
+    <h2 class="panel-title">End of day</h2>
+    <div id="sumDetail"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-accent" id="doPrint">Print / PDF</button>
+      <button type="button" class="btn btn-ghost" id="doCSV">CSV</button>
+      <button type="button" class="btn btn-ghost" id="doCopy">Copy</button>
+      <button type="button" class="btn btn-ghost" id="doEmail">Email</button>
+      <button type="button" class="btn btn-ghost" id="resetDay">New day</button>
     </div>
-    <div class="log-list" id="logList"><div class="log-empty">No loads yet — tap a truck button above</div></div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures before you price the haul. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
   </div>
-
-  <!-- EXPORT -->
-  <div class="sec">End of Day</div>
-  <div class="sum-box">
-    <div class="sum-ttl">Daily Report</div>
-    <div id="sumDetail" style="font-size:12px;color:var(--muted);margin-bottom:4px;">Log some loads to see your summary here.</div>
-    <div class="share-grid">
-      <button class="sbtn se" onclick="doEmail()">📧 Email</button>
-      <button class="sbtn ss" onclick="doSMS()">💬 Text</button>
-      <button class="sbtn sc" onclick="doCSV()">📊 CSV</button>
-      <button class="sbtn sk" onclick="doCopy()">📋 Copy</button>
-    </div>
-  </div>
-
-</div>
-
-<div class="footer">
-  <a href="https://theexcavationacademy.github.io/tea-tools/tea-tools-hub.html">← Back to T.E.A. Field Tools</a><br><br>
-  theexcavationacademy.github.io
-</div>
-<div class="toast" id="toast"></div>
-
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-const PRESETS={
-  'Tandem':{vol:10,payload:15},
-  'Tridem':{vol:14,payload:20},
-  'Wagon (B-Train)':{vol:20,payload:28},
-  'Super B':{vol:26,payload:34},
-  'Belly Dump':{vol:22,payload:30},
-  'Rock Truck':{vol:30,payload:40},
-  'Custom':{vol:0,payload:0}
+var PRESETS = {
+  "Tandem": { vol: 10, payload: 15 },
+  "Tridem": { vol: 14, payload: 20 },
+  "Wagon (B-Train)": { vol: 20, payload: 28 },
+  "Super B": { vol: 26, payload: 34 },
+  "Belly Dump": { vol: 22, payload: 30 },
+  "Rock Truck": { vol: 30, payload: 40 },
+  "Custom": { vol: 0, payload: 0 }
 };
+var trucks = [];
+var loads = [];
+var known = { companies: [], truckNums: [] };
+var lc = 0;
+var metric = false;
 
-// STATE
-let trucks=[];   // {id, num, company, type, vol, loads:[{ts,weight}]}
-let loads=[];    // flat log {id,tid,tnum,company,type,time,ts,vol,weight}
-let known={companies:[],truckNums:[]};  // dropdown history
-let lc=0, dark=true, metric=true;
-
-// BOOT
-window.addEventListener('load',()=>{
-  document.getElementById('jobDate').value=new Date().toISOString().split('T')[0];
-  document.getElementById('jobDate').addEventListener('change',save);
-  loadState();
-  setDefaultVol();
-});
-
-function setDefaultVol(){
-  const t=document.getElementById('newType').value;
-  const v=document.getElementById('newVol');
-  if(t!=='Custom') v.value=metric?PRESETS[t].vol:(PRESETS[t].vol*1.308).toFixed(1);
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
 }
-
-function onNewType(){
-  const t=document.getElementById('newType').value;
-  setDefaultVol();
+function toast(msg) { TEA.toast(msg); }
+function $(id) { return document.getElementById(id); }
+function getUnit() { return metric ? "m³" : "yd³"; }
+function materialName() {
+  var mat = $("matType").value;
+  if (mat === "Custom") return $("matCustom").value || "Custom";
+  return mat || "Not specified";
 }
-
-function onUnit(){
-  metric=document.getElementById('unitSel').value==='metric';
-  document.getElementById('volLbl').textContent='Vol / Load ('+(metric?'m³':'yd³')+')';
-  setDefaultVol();
-  renderAll(); save();
+function setDefaultVol() {
+  var t = $("newType").value;
+  var preset = PRESETS[t] || PRESETS.Custom;
+  if (t === "Custom") return;
+  $("newVol").value = metric ? preset.vol : (preset.vol * 1.307950619).toFixed(1);
 }
-
-function onMat(){
-  document.getElementById('matCustom').style.display=
-    document.getElementById('matType').value==='Custom'?'block':'none';
+function onUnit() {
+  metric = $("unitSel").value === "metric";
+  $("volLbl").firstChild.textContent = "Volume per load (" + getUnit() + ") ";
+  setDefaultVol();
+  renderAll();
   save();
 }
-
-// ADD TRUCK
-function addTruck(){
-  const co=document.getElementById('newCompany').value.trim();
-  const num=document.getElementById('newTruckNum').value.trim();
-  const type=document.getElementById('newType').value;
-  const vol=parseFloat(document.getElementById('newVol').value)||0;
-
-  if(!co){toast('Enter company name');return;}
-  if(!num){toast('Enter truck number');return;}
-  if(vol<=0){toast('Enter volume per load');return;}
-
-  // check dupe
-  if(trucks.find(t=>t.num===num&&t.company===co)){
-    toast('Truck already on site');return;
-  }
-
-  const id=Date.now()+Math.random();
-  trucks.push({id,num,company:co,type,vol,loads:[]});
-
-  // save to known lists
-  if(!known.companies.includes(co)) known.companies.push(co);
-  if(!known.truckNums.includes(num)) known.truckNums.push(num);
-
-  // clear fields
-  document.getElementById('newTruckNum').value='';
-  document.getElementById('newCompany').value='';
+function fmtCyc(mins) {
+  if (mins == null || mins === "") return "—";
+  if (mins < 60) return mins + "m";
+  return Math.floor(mins / 60) + "h " + (mins % 60) + "m";
+}
+function getCycles(tid) {
+  return loads.filter(function (l) { return l.tid === tid; }).map(function (l) { return l.cycMins; }).filter(function (m) { return m != null; });
+}
+function avgCyc(cycles) {
+  if (!cycles || !cycles.length) return null;
+  return Math.round(cycles.reduce(function (a, b) { return a + b; }, 0) / cycles.length);
+}
+function haulCost() {
+  var rate = parseFloat($("haulRate").value) || 0;
+  var oh = parseFloat($("haulOh").value) || 0;
+  var direct = loads.length * rate;
+  return { direct: direct, total: direct * (1 + oh / 100), rate: rate, oh: oh };
+}
+function addTruck() {
+  var co = $("newCompany").value.trim();
+  var num = $("newTruckNum").value.trim();
+  var type = $("newType").value;
+  var vol = parseFloat($("newVol").value) || 0;
+  if (!co) { toast("Enter the company"); return; }
+  if (!num) { toast("Enter the truck number"); return; }
+  if (!(vol > 0)) { toast("Enter the volume per load"); return; }
+  if (trucks.some(function (t) { return t.num === num && t.company === co; })) { toast("That truck is already on site"); return; }
+  var next = trucks.reduce(function (m, t) { return Math.max(m, Number(t.id) || 0); }, 0) + 1;
+  trucks.push({ id: next, num: num, company: co, type: type, vol: vol, loads: [] });
+  if (known.companies.indexOf(co) === -1) known.companies.push(co);
+  if (known.truckNums.indexOf(num) === -1) known.truckNums.push(num);
+  $("newTruckNum").value = "";
+  $("newCompany").value = "";
   setDefaultVol();
-
-  updateDataLists();
-  renderAll(); save();
-  toast(num+' ('+co+') added to site');
+  renderAll();
+  save();
+  toast(num + " added");
 }
-
-function removeTruck(id){
-  if(!confirm('Remove this truck from site? Load history will be kept in the log.')) return;
-  trucks=trucks.filter(t=>t.id!==id);
-  renderAll(); save();
+function removeTruck(id) {
+  if (!confirm("Remove this truck? Loads stay in the log.")) return;
+  trucks = trucks.filter(function (t) { return !sameId(t.id, id); });
+  renderAll();
+  save();
 }
-
-// LOG LOAD
-function logLoad(id){
-  const t=trucks.find(t=>t.id===id);
-  if(!t) return;
-  lc++;
-  const now=Date.now();
-  const time=new Date(now).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-
-  // cycle time
-  const prevLoads=loads.filter(l=>l.tid===id);
-  let cycMins=null;
-  if(prevLoads.length>0){
-    const prev=prevLoads[prevLoads.length-1];
-    cycMins=Math.round((now-prev.ts)/60000);
-  }
-
-  t.loads.push({ts:now,time,weight:''});
-  loads.push({id:lc,tid:id,tnum:t.num,company:t.company,type:t.type,time,ts:now,vol:t.vol,weight:'',cycMins});
-
-  renderAll(); save();
-
-  const cycStr=cycMins!==null?' · Cycle: '+fmtCyc(cycMins):'';
-  toast(t.num+' — Load #'+t.loads.length+' ✓'+cycStr);
-
-  // bump
-  const el=document.getElementById('cnt-'+id);
-  if(el){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),150);}
-  const card=document.getElementById('card-'+id);
-  if(card){card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),600);}
+function sameId(a, b) { return String(a) === String(b); }
+function logLoad(id) {
+  var t = trucks.filter(function (tr) { return sameId(tr.id, id); })[0];
+  if (!t) return;
+  lc += 1;
+  var now = Date.now();
+  var time = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  var prev = loads.filter(function (l) { return l.tid === id; });
+  var cycMins = null;
+  if (prev.length) cycMins = Math.round((now - prev[prev.length - 1].ts) / 60000);
+  t.loads.push({ ts: now, time: time, weight: "" });
+  loads.push({ id: lc, tid: id, tnum: t.num, company: t.company, type: t.type, time: time, ts: now, vol: t.vol, weight: "", cycMins: cycMins });
+  renderAll();
+  save();
+  toast(t.num + " load " + t.loads.length + (cycMins != null ? " · " + fmtCyc(cycMins) : ""));
+  var el = $("cnt-" + id);
+  if (el) { el.classList.add("bump"); setTimeout(function () { el.classList.remove("bump"); }, 160); }
 }
-
-function undoLoad(id){
-  const t=trucks.find(t=>t.id===id);
-  if(!t||t.loads.length===0){toast('Nothing to undo');return;}
+function undoLoad(id) {
+  var t = trucks.filter(function (tr) { return sameId(tr.id, id); })[0];
+  if (!t || !t.loads.length) { toast("Nothing to undo"); return; }
   t.loads.pop();
-  for(let i=loads.length-1;i>=0;i--){if(loads[i].tid===id){loads.splice(i,1);break;}}
-  renderAll(); save();
-  toast('Undo — '+t.num);
+  for (var i = loads.length - 1; i >= 0; i--) { if (loads[i].tid === id) { loads.splice(i, 1); break; } }
+  renderAll();
+  save();
 }
-
-function setWt(idx,v){
-  loads[idx].weight=v;
-  updateTotals(); save();
+function setWt(idx, v) {
+  if (!loads[idx]) return;
+  loads[idx].weight = v;
+  updateTotals();
+  save();
 }
-
-function clearLoads(){
-  if(loads.length===0)return;
-  if(!confirm('Clear all load records? Trucks stay on site.'))return;
-  loads=[];lc=0;trucks.forEach(t=>t.loads=[]);
-  renderAll();save();
+function clearLoads() {
+  if (!loads.length) return;
+  if (!confirm("Clear every load? Trucks stay on site.")) return;
+  loads = [];
+  lc = 0;
+  trucks.forEach(function (t) { t.loads = []; });
+  renderAll();
+  save();
 }
-
-// HELPERS
-function fmtCyc(mins){
-  if(!mins&&mins!==0)return'—';
-  if(mins<60)return mins+'m';
-  return Math.floor(mins/60)+'h '+(mins%60)+'m';
+function renderTrucks() {
+  var fl = $("truckList");
+  if (!trucks.length) {
+    fl.innerHTML = '<p class="panel-note">No trucks on site yet.</p>';
+    return;
+  }
+  var u = getUnit();
+  fl.innerHTML = trucks.map(function (tr) {
+    var tl = loads.filter(function (l) { return l.tid === tr.id; });
+    var tv = tl.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
+    var avg = avgCyc(getCycles(tr.id));
+    var last = tr.loads.length ? tr.loads[tr.loads.length - 1].time : "—";
+    return '<article class="truck" id="card-' + tr.id + '"><div class="truck-h"><div><b>' + esc(tr.num) + '</b><span>' + esc(tr.company) + '</span><span style="color:var(--muted)">' + esc(tr.type) + " · " + esc(tr.vol) + " " + u + '/load</span></div><button type="button" class="icon-x" data-remove="' + tr.id + '">Remove</button></div><div class="clicker"><button type="button" class="load-btn" data-load="' + tr.id + '">Loaded<small>Tap when it leaves</small></button><div class="count-box"><b id="cnt-' + tr.id + '">' + tr.loads.length + '</b><button type="button" class="btn btn-ghost" data-undo="' + tr.id + '">Undo</button></div></div><div class="truck-stats"><span>Volume <b>' + tv.toFixed(1) + " " + u + '</b></span><span>Last out <b>' + esc(last) + '</b></span>' + (avg != null ? "<span>Cycle <b>" + fmtCyc(avg) + "</b></span>" : "") + "</div></article>";
+  }).join("");
 }
-
-function getCycles(tid){
-  return loads
-    .filter(l=>l.tid===tid)
-    .sort((a,b)=>a.ts-b.ts)
-    .map(l=>l.cycMins)
-    .filter(m=>m!==null&&m!==undefined);
+function renderLog() {
+  var ll = $("logList");
+  if (!loads.length) { ll.innerHTML = '<p class="panel-note">No loads yet.</p>'; return; }
+  var u = getUnit();
+  ll.innerHTML = loads.slice().reverse().map(function (l, ri) {
+    var idx = loads.length - 1 - ri;
+    return '<div class="log-row"><div>' + l.id + '</div><div>' + esc(l.time) + '</div><div>' + esc(l.company) + '</div><div>' + esc(l.tnum) + " · " + esc(l.vol) + " " + u + '</div><div>' + (l.cycMins != null ? fmtCyc(l.cycMins) : "—") + '</div><input class="winp" type="number" step="0.1" placeholder="weight" value="' + esc(l.weight || "") + '" data-wt="' + idx + '"></div>';
+  }).join("");
 }
-
-function avgCyc(cycles){
-  if(!cycles||cycles.length===0)return null;
-  return Math.round(cycles.reduce((a,b)=>a+b,0)/cycles.length);
+function renderCompanySummary() {
+  var u = getUnit();
+  var companies = [];
+  loads.forEach(function (l) { if (companies.indexOf(l.company) === -1) companies.push(l.company); });
+  var el = $("coSummary");
+  if (!companies.length) { el.innerHTML = '<p class="panel-note">No loads yet.</p>'; return; }
+  var rows = companies.map(function (co) {
+    var cl = loads.filter(function (l) { return l.company === co; });
+    var cv = cl.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
+    var wts = cl.map(function (l) { return parseFloat(l.weight); }).filter(function (w) { return w > 0; });
+    var wt = wts.length ? wts.reduce(function (a, b) { return a + b; }, 0).toFixed(1) : "—";
+    var ids = [];
+    cl.forEach(function (l) { if (ids.indexOf(l.tid) === -1) ids.push(l.tid); });
+    var avg = avgCyc(ids.reduce(function (all, tid) { return all.concat(getCycles(tid)); }, []));
+    return "<tr><td>" + esc(co) + "</td><td class='num'>" + cl.length + "</td><td class='num'>" + cv.toFixed(1) + " " + u + "</td><td class='num'>" + wt + "</td><td class='num'>" + (avg != null ? fmtCyc(avg) : "—") + "</td></tr>";
+  }).join("");
+  el.innerHTML = "<table><thead><tr><th>Company</th><th class='num'>Loads</th><th class='num'>Volume</th><th class='num'>Scale</th><th class='num'>Cycle</th></tr></thead><tbody>" + rows + "</tbody></table>";
 }
-
-function getUnit(){return metric?'m³':'yd³';}
-
-// RENDER ALL
-function renderAll(){
+function updateTotals() {
+  var u = getUnit();
+  var vol = loads.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
+  var wts = loads.map(function (l) { return parseFloat(l.weight); }).filter(function (w) { return w > 0; });
+  var avg = avgCyc(loads.map(function (l) { return l.cycMins; }).filter(function (m) { return m != null; }));
+  var cost = haulCost();
+  $("tLoads").textContent = String(loads.length);
+  $("tVol").textContent = vol.toFixed(1);
+  $("tVolLbl").textContent = "Est. " + u;
+  $("tWt").textContent = wts.length ? wts.reduce(function (a, b) { return a + b; }, 0).toFixed(1) : "—";
+  $("tAvgCyc").textContent = avg != null ? fmtCyc(avg) : "—";
+  $("tCost").textContent = cost.rate > 0 ? TEA.money(cost.total) : "—";
+}
+function renderSumDetail() {
+  var u = getUnit();
+  var el = $("sumDetail");
+  if (!loads.length) { el.textContent = "Log a load to build the summary."; return; }
+  var companies = [];
+  loads.forEach(function (l) { if (companies.indexOf(l.company) === -1) companies.push(l.company); });
+  var cost = haulCost();
+  el.innerHTML = companies.map(function (co) {
+    var cl = loads.filter(function (l) { return l.company === co; });
+    var cv = cl.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
+    return "<p><strong>" + esc(co) + "</strong> — " + cl.length + " loads · " + cv.toFixed(1) + " " + u + "</p>";
+  }).join("") + "<p>Grand total: " + loads.length + " loads" + (cost.rate > 0 ? " · " + TEA.money(cost.total) : "") + "</p>";
+}
+function updateDataLists() {
+  $("companyList").innerHTML = known.companies.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("");
+  $("truckNumList").innerHTML = known.truckNums.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
+}
+function renderAll() {
   renderTrucks();
   renderLog();
   updateTotals();
@@ -458,249 +337,127 @@ function renderAll(){
   renderSumDetail();
   updateDataLists();
 }
-
-// RENDER TRUCKS
-function renderTrucks(){
-  const fl=document.getElementById('truckList');
-  if(trucks.length===0){
-    fl.innerHTML='<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">No trucks on site yet — add one above</div>';
-    return;
-  }
-  const u=getUnit();
-  fl.innerHTML=trucks.map(tr=>{
-    const tl=loads.filter(l=>l.tid===tr.id);
-    const tv=tl.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-    const tw=tl.map(l=>parseFloat(l.weight)).filter(w=>!isNaN(w)&&w>0);
-    const twt=tw.length>0?tw.reduce((a,b)=>a+b,0).toFixed(1)+'t':'—';
-    const cycles=getCycles(tr.id);
-    const avg=avgCyc(cycles);
-    const cycStr=avg!==null?fmtCyc(avg):'—';
-    const lastTime=tr.loads.length>0?tr.loads[tr.loads.length-1].time:'—';
-    const preset=PRESETS[tr.type]||PRESETS['Custom'];
-
-    return `
-    <div class="tc" id="card-${tr.id}">
-      <div class="tc-hdr">
-        <div class="tc-info">
-          <div class="tc-num">${tr.num}</div>
-          <div class="tc-company">${tr.company}</div>
-          <div class="tc-type">${tr.type} · ${tr.vol} ${u}/load${tr.type!=='Custom'?' · ~'+preset.payload+'t avg':''}</div>
-        </div>
-        <button class="tc-remove" onclick="removeTruck(${tr.id})" title="Remove from site">✕</button>
-      </div>
-
-      <div class="tc-clicker">
-        <button class="tc-load-btn" onclick="logLoad(${tr.id})">
-          ✓ LOADED
-          <span class="tc-load-sub">Tap when truck leaves site</span>
-        </button>
-        <div class="tc-counter">
-          <div class="tc-count" id="cnt-${tr.id}">${tr.loads.length}</div>
-          <div class="tc-count-lbl">loads</div>
-          <button class="tc-undo" onclick="undoLoad(${tr.id})">↩ Undo</button>
-        </div>
-      </div>
-
-      <div class="tc-stats">
-        <span>Vol: <b>${tv} ${u}</b></span>
-        <span>Scale: <b>${twt}</b></span>
-        <span>Last out: <b>${lastTime}</b></span>
-        ${avg!==null?`<span>Avg cycle: <b class="cyc">${cycStr}</b></span>`:''}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// RENDER LOG
-function renderLog(){
-  const ll=document.getElementById('logList');
-  if(loads.length===0){ll.innerHTML='<div class="log-empty">No loads yet — tap a truck button above</div>';return;}
-  const u=getUnit();
-  ll.innerHTML=[...loads].reverse().map((l,ri)=>{
-    const idx=loads.length-1-ri;
-    const cycHtml=l.cycMins!==null&&l.cycMins!==undefined
-      ?`<span class="lcyc">${fmtCyc(l.cycMins)}</span>`
-      :`<span style="color:var(--muted2);font-size:10px;">—</span>`;
-    return `
-    <div class="log-row">
-      <div class="ln">#${l.id}</div>
-      <div class="ltm">${l.time}</div>
-      <div class="lco">${l.company}</div>
-      <div class="ltr">${l.tnum} · ${l.type}</div>
-      ${cycHtml}
-      <input class="winp" type="number" placeholder="wt(t)" value="${l.weight||''}" step="0.1" oninput="setWt(${idx},this.value)" />
-    </div>`;
-  }).join('');
-}
-
-// COMPANY SUMMARY
-function renderCompanySummary(){
-  const u=getUnit();
-  const companies=[...new Set(loads.map(l=>l.company))];
-  const el=document.getElementById('coSummary');
-  if(companies.length===0){el.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px 0;">No data yet</div>';return;}
-
-  el.innerHTML=companies.map(co=>{
-    const cl=loads.filter(l=>l.company===co);
-    const cv=cl.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-    const cw=cl.map(l=>parseFloat(l.weight)).filter(w=>!isNaN(w)&&w>0);
-    const cwt=cw.length>0?cw.reduce((a,b)=>a+b,0).toFixed(1)+'t':'—';
-    // avg cycle across all trucks for this company
-    const truckIds=[...new Set(cl.map(l=>l.tid))];
-    const allCycles=truckIds.flatMap(tid=>getCycles(tid));
-    const avg=avgCyc(allCycles);
-    return `
-    <div class="co-row">
-      <div class="co-name">${co}</div>
-      <div class="co-val">${cl.length}</div>
-      <div class="co-val">${cv} ${u}</div>
-      <div class="co-val">${cwt}</div>
-      <div class="co-val" style="color:var(--green);">${avg!==null?fmtCyc(avg):'—'}</div>
-    </div>`;
-  }).join('');
-}
-
-// TOTALS
-function updateTotals(){
-  const u=getUnit();
-  const n=loads.length;
-  const vol=loads.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-  const wts=loads.map(l=>parseFloat(l.weight)).filter(w=>!isNaN(w)&&w>0);
-  const twt=wts.length>0?wts.reduce((a,b)=>a+b,0).toFixed(1)+'t':'—';
-  const allCycles=loads.map(l=>l.cycMins).filter(m=>m!==null&&m!==undefined);
-  const avg=avgCyc(allCycles);
-
-  document.getElementById('tLoads').textContent=n;
-  document.getElementById('tVol').textContent=vol;
-  document.getElementById('tVolLbl').textContent='Est. '+u;
-  document.getElementById('tWt').textContent=twt;
-  document.getElementById('tAvgCyc').textContent=avg!==null?fmtCyc(avg):'—';
-}
-
-// SUM DETAIL
-function renderSumDetail(){
-  const u=getUnit();
-  const el=document.getElementById('sumDetail');
-  if(loads.length===0){el.textContent='Log some loads to see your summary here.';return;}
-  const companies=[...new Set(loads.map(l=>l.company))];
-  el.innerHTML=companies.map(co=>{
-    const cl=loads.filter(l=>l.company===co);
-    const cv=cl.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-    const truckIds=[...new Set(cl.map(l=>l.tnum))];
-    return `<div style="padding:4px 0;border-bottom:1px solid var(--border);"><b style="color:var(--gold);">${co}</b> — ${cl.length} loads · ${cv} ${u} · ${truckIds.length} truck(s)</div>`;
-  }).join('')+'<div style="padding:4px 0;color:var(--muted);font-size:11px;">Grand total: ${loads.length} loads</div>';
-}
-
-// DATALISTS
-function updateDataLists(){
-  document.getElementById('companyList').innerHTML=known.companies.map(c=>`<option value="${c}">`).join('');
-  document.getElementById('truckNumList').innerHTML=known.truckNums.map(n=>`<option value="${n}">`).join('');
-}
-
-// REPORT
-function buildReport(){
-  const date=document.getElementById('jobDate').value;
-  const job=document.getElementById('jobName').value||'Job Site';
-  const mat=document.getElementById('matType').value||'Not specified';
-  const u=getUnit();
-  const n=loads.length;
-  const vol=loads.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-  const wts=loads.map(l=>parseFloat(l.weight)).filter(w=>!isNaN(w)&&w>0);
-  const twt=wts.length>0?wts.reduce((a,b)=>a+b,0).toFixed(1)+'t':'Not scaled';
-  const allCycles=loads.map(l=>l.cycMins).filter(m=>m!==null&&m!==undefined);
-  const avg=avgCyc(allCycles);
-
-  let r=`T.E.A. HAUL TRACKER REPORT\n==========================\nDate: ${date}\nJob: ${job}\nMaterial: ${mat}\n==========================\nGRAND TOTAL:\nLoads: ${n} | Volume: ${vol} ${u} | Weight: ${twt} | Avg Cycle: ${avg!==null?fmtCyc(avg):'—'}\n==========================\nBY COMPANY:\n`;
-
-  const companies=[...new Set(loads.map(l=>l.company))];
-  companies.forEach(co=>{
-    const cl=loads.filter(l=>l.company===co);
-    const cv=cl.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-    const truckIds=[...new Set(cl.map(l=>l.tid))];
-    const coAllCycles=truckIds.flatMap(tid=>getCycles(tid));
-    const coAvg=avgCyc(coAllCycles);
-    r+=`\n${co}: ${cl.length} loads · ${cv} ${u} · Avg cycle: ${coAvg!==null?fmtCyc(coAvg):'—'}\n`;
-    // per truck
-    const coTrucks=[...new Set(cl.map(l=>l.tnum))];
-    coTrucks.forEach(tn=>{
-      const tl=cl.filter(l=>l.tnum===tn);
-      const tv=tl.reduce((s,l)=>s+(parseFloat(l.vol)||0),0).toFixed(1);
-      const tCycles=tl.map(l=>l.cycMins).filter(m=>m!==null&&m!==undefined);
-      const tAvg=avgCyc(tCycles);
-      r+=`  ${tn}: ${tl.length} loads · ${tv} ${u} · Avg cycle: ${tAvg!==null?fmtCyc(tAvg):'—'}\n`;
-    });
+function reportRows() {
+  var u = getUnit();
+  return loads.map(function (l) {
+    return [l.id, l.time, l.company, l.tnum, l.type, l.vol + " " + u, l.weight || "", l.cycMins != null ? l.cycMins : ""];
   });
-
-  r+=`\n==========================\nLOAD LOG:\n`;
-  loads.forEach(l=>{
-    r+=`#${l.id} ${l.time} — ${l.company} / ${l.tnum} (${l.type}) — ${l.vol} ${u}${l.weight?' — '+l.weight+'t':''}${l.cycMins!==null&&l.cycMins!==undefined?' — Cycle: '+fmtCyc(l.cycMins):''}\n`;
+}
+function plainReport() {
+  var u = getUnit();
+  var cost = haulCost();
+  var vol = loads.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0).toFixed(1);
+  var lines = ["T.E.A. HAUL TRACKER", $("jobDate").value, $("jobName").value || "Job", materialName(), "Loads: " + loads.length + "  Volume: " + vol + " " + u];
+  if (cost.rate > 0) lines.push("Haul cost: " + TEA.money(cost.total) + " (" + loads.length + " x " + TEA.money(cost.rate) + ", overhead " + cost.oh + "%)");
+  lines.push("");
+  loads.forEach(function (l) {
+    lines.push("#" + l.id + " " + l.time + " " + l.company + " / " + l.tnum + " " + l.vol + " " + u + (l.weight ? " " + l.weight : "") + (l.cycMins != null ? " cycle " + l.cycMins + " min" : ""));
   });
-  r+=`==========================\nThe Excavation Academy\ntheexcavationacademy.github.io`;
-  return r;
+  lines.push("", "The Excavation Academy");
+  return lines.join("\n");
 }
-
-function doEmail(){window.location.href=`mailto:?subject=${encodeURIComponent('Haul Report — '+document.getElementById('jobDate').value)}&body=${encodeURIComponent(buildReport())}`;}
-function doSMS(){window.location.href=`sms:?body=${encodeURIComponent(buildReport())}`;}
-function doCopy(){const r=buildReport();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(r).then(()=>toast('Copied to clipboard'));}else{const ta=document.createElement('textarea');ta.value=r;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Copied');}}
-function doCSV(){
-  const date=document.getElementById('jobDate').value;
-  const job=document.getElementById('jobName').value||'Job';
-  const u=metric?'m3':'yd3';
-  let csv=`Load #,Time,Company,Truck #,Type,Volume (${u}),Scale Weight (t),Cycle Time (min)\n`;
-  loads.forEach(l=>{csv+=`${l.id},${l.time},"${l.company}","${l.tnum}","${l.type}",${l.vol},${l.weight||''},${l.cycMins!==null&&l.cycMins!==undefined?l.cycMins:''}\n`;});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download=`TEA_Haul_${date}_${job.replace(/\s+/g,'_')}.csv`;
-  a.click();toast('CSV exported');
+function save() {
+  try {
+    localStorage.setItem("tea_haul2", JSON.stringify({
+      trucks: trucks, loads: loads, lc: lc, known: known,
+      metric: metric,
+      dark: !document.body.classList.contains("light"),
+      job: $("jobName").value,
+      date: $("jobDate").value,
+      mat: $("matType").value,
+      matc: $("matCustom").value,
+      unit: $("unitSel").value,
+      rate: $("haulRate").value,
+      oh: $("haulOh").value
+    }));
+  } catch (e) {}
 }
-
-// THEME
-function toggleTheme(){dark=!dark;document.body.classList.toggle('light',!dark);document.getElementById('themeBtn').textContent=dark?'☀ Light':'☾ Dark';save();}
-
-// RESET DAY
-function resetDay(){
-  if(!confirm('Start a new day? Trucks will be cleared. Load history is cleared too.'))return;
-  trucks=[];loads=[];lc=0;
-  document.getElementById('jobName').value='';
-  document.getElementById('jobDate').value=new Date().toISOString().split('T')[0];
-  document.getElementById('matType').value='';
-  document.getElementById('matCustom').style.display='none';
-  renderAll();save();toast('New day — ready');
+function loadState() {
+  try {
+    var raw = localStorage.getItem("tea_haul2");
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    trucks = s.trucks || [];
+    loads = s.loads || [];
+    lc = s.lc || loads.length;
+    known = s.known || { companies: [], truckNums: [] };
+    if (s.job) $("jobName").value = s.job;
+    if (s.date) $("jobDate").value = s.date;
+    if (s.mat) $("matType").value = s.mat;
+    if (s.matc) $("matCustom").value = s.matc;
+    if (s.unit) $("unitSel").value = s.unit;
+    if (s.rate != null) $("haulRate").value = s.rate;
+    if (s.oh != null) $("haulOh").value = s.oh;
+    metric = $("unitSel").value === "metric";
+    $("matCustomWrap").hidden = $("matType").value !== "Custom";
+    if (typeof s.dark === "boolean") {
+      document.body.classList.toggle("light", !s.dark);
+      try { localStorage.setItem("tea-theme", s.dark ? "dark" : "light"); } catch (e) {}
+      var btn = document.querySelector("[data-theme]");
+      if (btn) btn.textContent = s.dark ? "Light" : "Dark";
+    }
+  } catch (e) {}
 }
-
-// SAVE / LOAD
-function save(){
-  try{localStorage.setItem('tea_haul2',JSON.stringify({
-    trucks,loads,lc,known,dark,metric,
-    job:document.getElementById('jobName').value,
-    date:document.getElementById('jobDate').value,
-    mat:document.getElementById('matType').value,
-    matc:document.getElementById('matCustom').value,
-    unit:document.getElementById('unitSel').value
-  }));}catch(e){}
-}
-function loadState(){
-  try{
-    const raw=localStorage.getItem('tea_haul2');if(!raw)return;
-    const s=JSON.parse(raw);
-    trucks=s.trucks||[];loads=s.loads||[];lc=s.lc||loads.length;
-    known=s.known||{companies:[],truckNums:[]};
-    dark=s.dark!==undefined?s.dark:true;
-    metric=s.metric!==undefined?s.metric:true;
-    if(s.job)document.getElementById('jobName').value=s.job;
-    if(s.date)document.getElementById('jobDate').value=s.date;
-    if(s.mat){document.getElementById('matType').value=s.mat;if(s.mat==='Custom')document.getElementById('matCustom').style.display='block';}
-    if(s.matc)document.getElementById('matCustom').value=s.matc;
-    if(s.unit){document.getElementById('unitSel').value=s.unit;metric=s.unit==='metric';}
-    document.body.classList.toggle('light',!dark);
-    document.getElementById('themeBtn').textContent=dark?'☀ Light':'☾ Dark';
-    document.getElementById('volLbl').textContent='Vol / Load ('+(metric?'m³':'yd³')+')';
-    renderAll();
-  }catch(e){}
-}
-
-// TOAST
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+document.getElementById("main").addEventListener("click", function (e) {
+  var t = e.target.closest("[data-load],[data-undo],[data-remove]");
+  if (!t) return;
+  if (t.hasAttribute("data-load")) logLoad(Number(t.getAttribute("data-load")));
+  if (t.hasAttribute("data-undo")) undoLoad(Number(t.getAttribute("data-undo")));
+  if (t.hasAttribute("data-remove")) removeTruck(Number(t.getAttribute("data-remove")));
+});
+document.getElementById("main").addEventListener("input", function (e) {
+  if (e.target.hasAttribute("data-wt")) setWt(Number(e.target.getAttribute("data-wt")), e.target.value);
+});
+$("addTruck").addEventListener("click", addTruck);
+$("newType").addEventListener("change", function () { setDefaultVol(); save(); });
+$("unitSel").addEventListener("change", onUnit);
+$("matType").addEventListener("change", function () {
+  $("matCustomWrap").hidden = $("matType").value !== "Custom";
+  save();
+});
+["jobName", "jobDate", "matCustom", "haulRate", "haulOh"].forEach(function (id) {
+  $(id).addEventListener("input", save);
+});
+$("clearLoads").addEventListener("click", clearLoads);
+$("resetDay").addEventListener("click", function () {
+  if (!confirm("Start a new day? Trucks and loads on this sheet will clear.")) return;
+  trucks = []; loads = []; lc = 0;
+  $("jobName").value = "";
+  $("jobDate").value = new Date().toISOString().slice(0, 10);
+  $("matType").value = "";
+  $("matCustom").value = "";
+  $("matCustomWrap").hidden = true;
+  renderAll();
+  save();
+});
+$("doCSV").addEventListener("click", function () {
+  var u = metric ? "m3" : "yd3";
+  TEA.csv("TEA-haul-" + ($("jobDate").value || "day") + ".csv", [["Load", "Time", "Company", "Truck", "Type", "Volume (" + u + ")", "Scale weight", "Cycle min"]].concat(reportRows()));
+});
+$("doCopy").addEventListener("click", function () {
+  var text = plainReport();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Copied"); });
+  else toast("Copy is not available in this browser");
+});
+$("doEmail").addEventListener("click", function () {
+  window.location.href = "mailto:?subject=" + encodeURIComponent("Haul report " + $("jobDate").value) + "&body=" + encodeURIComponent(plainReport());
+});
+$("doPrint").addEventListener("click", function () {
+  var u = getUnit();
+  var cost = haulCost();
+  var vol = loads.reduce(function (s, l) { return s + (parseFloat(l.vol) || 0); }, 0);
+  TEA.printReport({
+    title: "Haul report",
+    subtitle: materialName(),
+    meta: [["Date", $("jobDate").value], ["Job", $("jobName").value || "—"], ["Material", materialName()], ["Units", u]],
+    tables: [{ title: "Loads", columns: ["#", "Time", "Company", "Truck", "Type", "Volume", "Weight", "Cycle min"], rows: reportRows().map(function (r) { return r.map(String); }) }],
+    totals: [["Loads", String(loads.length)], ["Volume", vol.toFixed(1) + " " + u], ["Haul cost", cost.rate > 0 ? TEA.money(cost.total) : "—"]],
+    notes: ["Cycle time is the gap since that truck’s previous load.", "Volume is the capacity you entered, not a scale ticket, unless you typed a weight.", "Overhead is applied on loads times the rate per load."]
+  });
+});
+$("jobDate").value = new Date().toISOString().slice(0, 10);
+loadState();
+onUnit();
 </script>
 </body>
 </html>

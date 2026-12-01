@@ -2,169 +2,226 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pipe Slope & Grade Calculator — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;--green:#2ecc71;--red:#e74c3c;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;--green:#2ecc71;--red:#e74c3c;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:900px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.field { margin-bottom:18px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:16px; padding:12px 14px; outline:none; transition:border-color 0.2s; }
-input:focus, select:focus { border-color:var(--orange); }
-select option { background:#1a1a1a; }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; transition:background 0.2s; margin-top:8px; }
-.btn:hover { background:#d45a08; }
-.results { background:var(--card); border:1px solid var(--border); border-left:4px solid var(--orange); padding:24px; margin-top:20px; display:none; }
-.results.show { display:block; }
-.result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px; }
-.result-item { text-align:center; padding:16px; background:var(--card-inner); border:1px solid var(--border); }
-.result-value { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--orange); line-height:1; }
-.result-unit { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-top:4px; }
-.status-bar { padding:14px 18px; font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; letter-spacing:1px; margin-bottom:16px; }
-.status-bar.pass { background:rgba(46,204,113,0.1); border:1px solid var(--green); color:var(--green); }
-.status-bar.warn { background:rgba(231,76,60,0.1); border:1px solid var(--red); color:var(--red); }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:640px){ .grid{grid-template-columns:1fr;} .result-grid{grid-template-columns:1fr 1fr;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Slope and Grade — T.E.A. Field Tools</title>
+<meta name="description" content="Slope, fall, and a run sheet with minimum grades you can edit.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Pipe and utilities</p><h1>Pipe slope</h1><p class="lede">Percent grade is the same in feet or metres: fall ÷ run × 100. One percent is 1 foot in 100 feet, 0.12 inches per foot, and 10 millimetres per metre.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">One run</h2>
+      <div style="margin-bottom:10px">
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
 </div>
-<div class="container">
-  <div class="tool-title">PIPE SLOPE & GRADE CALCULATOR</div>
-  <div class="tool-sub">Calculate slope, fall, and verify minimum grade requirements</div>
-
-  <div class="grid">
-    <div class="card">
-      <div class="card-title">CALCULATE SLOPE FROM ELEVATIONS</div>
-      <div class="field"><label>Upstream Invert Elevation (m or ft)</label><input type="number" id="upElev" placeholder="e.g. 344.80" step="0.001"></div>
-      <div class="field"><label>Downstream Invert Elevation (m or ft)</label><input type="number" id="downElev" placeholder="e.g. 344.32" step="0.001"></div>
-      <div class="field"><label>Horizontal Run Distance (m or ft)</label><input type="number" id="runDist" placeholder="e.g. 60" step="0.1"></div>
-      <div class="field"><label>Pipe Type</label>
-        <select id="pipeType">
-          <option value="sanitary">Sanitary Sewer</option>
-          <option value="storm">Storm Sewer</option>
-          <option value="water">Water Main</option>
-          <option value="forcemain">Force Main</option>
-          <option value="drainage">Drainage Tile</option>
-        </select>
+</div>
+      <div class="grid g2">
+        <label class="field">Upstream invert <span data-unit-text="length"></span><input id="up" data-save data-unit-kind="length" type="number" step="0.001"></label>
+        <label class="field">Downstream invert <span data-unit-text="length"></span><input id="down" data-save data-unit-kind="length" type="number" step="0.001"></label>
+        <label class="field">Horizontal run <span data-unit-text="length"></span><input id="run" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
+        <label class="field">Known slope, %<input id="known" data-save type="number" step="0.001" placeholder="optional"></label>
       </div>
-      <button class="btn" onclick="calcFromElevations()">CALCULATE SLOPE</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">CALCULATE FALL FROM SLOPE</div>
-      <div class="field"><label>Known Slope (%)</label><input type="number" id="knownSlope" placeholder="e.g. 1.5" step="0.01"></div>
-      <div class="field"><label>Pipe Run Distance (m or ft)</label><input type="number" id="pipeRun" placeholder="e.g. 30" step="0.1"></div>
-      <div class="field"><label>Start Invert Elevation (optional)</label><input type="number" id="startElev" placeholder="e.g. 344.80" step="0.001"></div>
-      <button class="btn" onclick="calcFromSlope()" style="margin-top:66px;">CALCULATE FALL</button>
-    </div>
+      <p class="panel-note">Leave known slope blank to use the two inverts. Fill known slope and the run to get the fall, and the downstream invert if the upstream invert is filled.</p>
+    </section>
+    <section class="panel"><h2 class="panel-title">Minimums you are checking, %</h2>
+      <div class="grid g3">
+        <label class="field">Sanitary<input id="minSan" data-save type="number" step="0.01" value="1"></label>
+        <label class="field">Storm<input id="minStorm" data-save type="number" step="0.01" value="1"></label>
+        <label class="field">Drainage tile<input id="minDrain" data-save type="number" step="0.01" value="0.5"></label>
+        <label class="field">Water<input id="minWater" data-save type="number" step="0.01" value="0"></label>
+        <label class="field">Force main<input id="minForce" data-save type="number" step="0.01" value="0"></label>
+      </div>
+      <p class="panel-note">These are the previous sheet’s typical field minimums. They are not a code citation. Edit them to match the drawings.</p>
+    </section>
+    <section class="panel"><h2 class="panel-title">Run sheet</h2><div id="runs"></div>
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Check the grades</button>
+    </section>
   </div>
-
-  <div class="results" id="results1">
-    <div class="status-bar" id="statusBar1"></div>
-    <div class="result-grid">
-      <div class="result-item"><div class="result-value" id="r1_pct">—</div><div class="result-unit">Slope %</div></div>
-      <div class="result-item"><div class="result-value" id="r1_mmm">—</div><div class="result-unit">mm/m</div></div>
-      <div class="result-item"><div class="result-value" id="r1_fall">—</div><div class="result-unit">Total Fall</div></div>
-    </div>
-    <div class="note" id="r1_note"></div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Grade</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
   </div>
+</section>
 
-  <div class="results" id="results2">
-    <div class="result-grid">
-      <div class="result-item"><div class="result-value" id="r2_fall">—</div><div class="result-unit">Total Fall</div></div>
-      <div class="result-item"><div class="result-value" id="r2_mmm">—</div><div class="result-unit">mm/m</div></div>
-      <div class="result-item"><div class="result-value" id="r2_end">—</div><div class="result-unit">End Invert</div></div>
-    </div>
-    <div class="note" id="r2_note"></div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">This tool is brought to you free by <span>The Excavation Academy</span> — the first structured training system for civil excavation crews.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
 </div>
-
+<details class="how"><summary>How this is calculated</summary>
+<p>Slope % = (upstream − downstream) ÷ horizontal run × 100. Fall the other way is slope ÷ 100 × run. Feet per 100 feet equals the percent. Inches per foot = percent × 0.12. Millimetres per metre = percent × 10. A negative slope is a reverse grade.</p>
+<p>The previous note always talked about metres even when the inputs were not labelled. This sheet uses the unit you picked for the fall, and the percent itself does not change. A run fails when its slope is below the minimum you left in the box for that pipe. Zero minimum means the sheet does not flag a flat grade, which is how the old sheet treated water pipe and force mains.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-const minimums = { sanitary:1.0, storm:1.0, water:0, forcemain:0, drainage:0.5 };
-const pipeNames = { sanitary:'Sanitary Sewer', storm:'Storm Sewer', water:'Water Main', forcemain:'Force Main', drainage:'Drainage Tile' };
+function uword() { return TEA.label("volume"); }
+function lword() { return TEA.label("length"); }
+function div() { return TEA.formulas.volDivisor(TEA.unit()); }
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
+  ];
+}
+function moneySteps(direct) {
+  return TEA.formulas.markup(direct, [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ]);
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else if (b) b.hidden = true;
+}
 
-function calcFromElevations(){
-  const up=parseFloat(document.getElementById('upElev').value);
-  const dn=parseFloat(document.getElementById('downElev').value);
-  const run=parseFloat(document.getElementById('runDist').value);
-  const type=document.getElementById('pipeType').value;
-  if(isNaN(up)||isNaN(dn)||isNaN(run)||run<=0){alert('Please fill in all three fields.');return;}
-  const fall=up-dn;
-  const slope=(fall/run)*100;
-  const mmm=slope*10;
-  const min=minimums[type];
-  const r=document.getElementById('results1');
-  r.classList.add('show');
-  document.getElementById('r1_pct').textContent=slope.toFixed(3)+'%';
-  document.getElementById('r1_mmm').textContent=mmm.toFixed(1)+' mm/m';
-  document.getElementById('r1_fall').textContent=Math.abs(fall).toFixed(3);
-  const sb=document.getElementById('statusBar1');
-  if(min===0){
-    sb.className='status-bar pass';
-    sb.textContent=pipeNames[type]+' — No minimum slope requirement. Pressure system.';
-  } else if(slope>=min){
-    sb.className='status-bar pass';
-    sb.textContent='✓ PASS — '+pipeNames[type]+' minimum is '+min+'%. Your slope of '+slope.toFixed(3)+'% meets the requirement.';
-  } else {
-    sb.className='status-bar warn';
-    sb.textContent='✗ FAIL — '+pipeNames[type]+' minimum is '+min+'%. Your slope of '+slope.toFixed(3)+'% is too flat. Review IFC drawings.';
+var db = TEA.store("slope");
+var mins = { sanitary: "minSan", storm: "minStorm", drainage: "minDrain", water: "minWater", forcemain: "minForce" };
+var runs = TEA.table(document.getElementById("runs"), {
+  id: "runs",
+  addLabel: "Add run",
+  money: false,
+  amountLabel: "Length",
+  digits: 1,
+  amount: function (r) { return TEA.num(r.length) || 0; },
+  seed: [{ name: "", type: "storm", length: "", up: "", down: "" }],
+  columns: [
+    { key: "name", label: "Run", type: "text", placeholder: "MH1 to MH2" },
+    { key: "type", label: "Pipe", type: "select", options: [
+      { value: "sanitary", label: "Sanitary" },
+      { value: "storm", label: "Storm" },
+      { value: "drainage", label: "Drainage tile" },
+      { value: "water", label: "Water" },
+      { value: "forcemain", label: "Force main" }
+    ]},
+    { key: "length", label: "Run", type: "number", step: "0.1", min: "0", unitKind: "length" },
+    { key: "up", label: "Up invert", type: "number", step: "0.001", unitKind: "length" },
+    { key: "down", label: "Down invert", type: "number", step: "0.001", unitKind: "length" }
+  ]
+});
+db.attach(runs);
+runs.onChange(function () { db.write(); if (shown) calc(false); });
+db.bind(); db.restore();
+function describe(parts) {
+  if (TEA.unit() === "imperial") return TEA.fmt(parts.percent, 3) + "% · " + TEA.fmt(parts.inPerFt, 3) + " in/ft · fall " + TEA.fmt(parts.fall, 3) + " ft";
+  return TEA.fmt(parts.percent, 3) + "% · " + TEA.fmt(parts.mmPerM, 1) + " mm/m · fall " + TEA.fmt(parts.fall, 3) + " m";
+}
+function judge(type, pct) {
+  var min = TEA.nval(mins[type] || "minStorm") || 0;
+  if (!(min > 0)) return { pass: true, min: min, text: "No minimum on this pipe" };
+  return { pass: pct + 1e-9 >= min, min: min, text: (pct + 1e-9 >= min ? "Meets " : "Flat vs ") + min + "%" };
+}
+function calc(force) {
+  var rows = [];
+  var fails = 0;
+  var checked = 0;
+  var single = null;
+  var known = TEA.nval("known");
+  var runLen = TEA.nval("run");
+  var up = TEA.nval("up"), down = TEA.nval("down");
+  if (Number.isFinite(known) && runLen > 0) {
+    var fall = TEA.formulas.fallFromSlope(known, runLen);
+    var end = Number.isFinite(up) ? up - fall : null;
+    single = TEA.formulas.slopeParts(known);
+    single.fall = fall;
+    rows.push(["Known slope", describe(single) + (end == null ? "" : " · down invert " + TEA.fmt(end, 3))]);
+  } else if (Number.isFinite(up) && Number.isFinite(down) && runLen > 0) {
+    single = TEA.formulas.slopeFromElev(up, down, runLen);
+    rows.push(["This run", describe(single)]);
   }
-  document.getElementById('r1_note').textContent='Always verify against your project IFC drawings and local authority requirements. These calculations are based on universal field standards.';
+  runs.rows().forEach(function (r, i) {
+    var length = TEA.num(r.length), a = TEA.num(r.up), b = TEA.num(r.down);
+    if (!(length > 0) || !Number.isFinite(a) || !Number.isFinite(b)) return;
+    var parts = TEA.formulas.slopeFromElev(a, b, length);
+    var flag = judge(r.type, parts.percent);
+    checked += 1;
+    if (!flag.pass || parts.percent < 0) fails += 1;
+    rows.push([(r.name || ("Run " + (i + 1))) + " · " + r.type, describe(parts) + " · " + flag.text]);
+  });
+  if (!rows.length) { if (force) TEA.showError(document.getElementById("err"), "Enter a run length and either both inverts or a known slope."); return; }
+  var banner = null;
+  if (checked) banner = fails ? ["fail", fails + " run" + (fails === 1 ? "" : "s") + " to look at", "A reverse grade or a slope under the minimum you set."] : ["pass", "Runs meet the minimums you set", "Still check the drawings."];
+  else if (single && single.percent < 0) banner = ["warn", "Reverse grade", "The downstream invert is higher than the upstream invert."];
+  publish({
+    banner: banner,
+    stats: [
+      { label: "Slope", value: single ? TEA.fmt(single.percent, 3) + "%" : "—", sub: single ? (TEA.unit() === "imperial" ? TEA.fmt(single.inPerFt, 3) + " in/ft" : TEA.fmt(single.mmPerM, 1) + " mm/m") : "see the run sheet" },
+      { label: "Fall", value: single ? TEA.fmt(Math.abs(single.fall), 3) : "—", sub: lword() },
+      { label: "Runs checked", value: String(checked) },
+      { label: "Flags", value: String(fails) }
+    ],
+    sheet: { columns: ["Run", "Grade"], rows: rows },
+    assume: [
+      "Percent = fall ÷ horizontal run × 100. One percent is 1 ft per 100 ft.",
+      "Inches per foot = percent × 0.12. Millimetres per metre = percent × 10.",
+      "Minimums start at the old sheet: sanitary 1, storm 1, drainage tile 0.5, water 0, force main 0.",
+      "Edit the minimums to the profile. This is not a code check."
+    ],
+    print: { title: "Pipe grade sheet", meta: meta(), tables: [{ title: "Runs", columns: ["Run", "Grade"], rows: rows }], notes: ["Check every invert against the drawings."] },
+    csv: rows,
+    file: "TEA-pipe-slope.csv"
+  });
 }
 
-function calcFromSlope(){
-  const slope=parseFloat(document.getElementById('knownSlope').value);
-  const run=parseFloat(document.getElementById('pipeRun').value);
-  const start=parseFloat(document.getElementById('startElev').value);
-  if(isNaN(slope)||isNaN(run)){alert('Enter slope % and run distance.');return;}
-  const fall=(slope/100)*run;
-  const mmm=slope*10;
-  const endElev=isNaN(start)?null:(start-fall);
-  const r=document.getElementById('results2');
-  r.classList.add('show');
-  document.getElementById('r2_fall').textContent=fall.toFixed(3);
-  document.getElementById('r2_mmm').textContent=mmm.toFixed(1)+' mm/m';
-  document.getElementById('r2_end').textContent=endElev!==null?endElev.toFixed(3):'—';
-  document.getElementById('r2_note').textContent='At '+slope+'% slope over '+run+' metres: total fall = '+fall.toFixed(3)+'m ('+( fall*1000).toFixed(0)+'mm). Always refer to IFC drawings for design elevations.';
-}
-
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

@@ -2,191 +2,203 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Compaction Test Checker — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;--green:#27ae60;--red:#e74c3c;--yellow:#f39c12;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;--green:#27ae60;--red:#e74c3c;--yellow:#f39c12;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:860px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.field { margin-bottom:16px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:16px; padding:12px 14px; outline:none; transition:border-color 0.2s; }
-input:focus { border-color:var(--orange); }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; }
-.btn:hover { background:#d45a08; }
-.verdict { padding:32px; text-align:center; margin-bottom:16px; display:none; }
-.verdict.show { display:block; }
-.verdict.pass { background:rgba(39,174,96,0.1); border:2px solid var(--green); }
-.verdict.fail { background:rgba(231,76,60,0.1); border:2px solid var(--red); }
-.verdict.close { background:rgba(243,156,18,0.1); border:2px solid var(--yellow); }
-.verdict-icon { font-size:64px; line-height:1; margin-bottom:12px; }
-.verdict-text { font-family:'Bebas Neue',sans-serif; font-size:52px; letter-spacing:3px; }
-.verdict-text.pass { color:var(--green); }
-.verdict-text.fail { color:var(--red); }
-.verdict-text.close { color:var(--yellow); }
-.verdict-sub { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:var(--muted); margin-top:8px; }
-.details { background:#111; border:1px solid var(--border); padding:20px; margin-bottom:16px; }
-.detail-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #1e1e1e; font-family:'Barlow Condensed',sans-serif; font-size:16px; }
-.detail-row:last-child { border-bottom:none; }
-.d-label { color:var(--muted); }
-.d-val { color:#fff; font-weight:700; font-size:18px; }
-.d-val.pass { color:var(--green); }
-.d-val.fail { color:var(--red); }
-.progress-bar-wrap { background:#1a1a1a; height:20px; border:1px solid var(--border); margin:12px 0; position:relative; }
-.progress-bar { height:100%; transition:width 0.5s; position:relative; }
-.progress-label { position:absolute; right:8px; top:50%; transform:translateY(-50%); font-family:'Bebas Neue',sans-serif; font-size:13px; color:#fff; }
-.ref-table { width:100%; border-collapse:collapse; margin-top:4px; }
-.ref-table th { background:#1a1a1a; font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; color:var(--orange); text-transform:uppercase; padding:10px 12px; text-align:left; }
-.ref-table td { padding:10px 12px; border-bottom:1px solid #1e1e1e; font-family:'Barlow Condensed',sans-serif; font-size:14px; color:var(--text); }
-.ref-table tr:last-child td { border-bottom:none; }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); margin-top:12px; }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:640px){ .grid2{grid-template-columns:1fr;} .verdict-text{font-size:36px;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compaction Check — T.E.A. Field Tools</title>
+<meta name="description" content="Compare field dry density with the Proctor maximum and log the lifts.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Site and safety</p><h1>Compaction</h1><p class="lede">Percent compaction is field dry density divided by the maximum dry density, times 100. Log more than one lift.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">Tests</h2>
+      <div style="margin-bottom:10px">
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
 </div>
-<div class="container">
-  <div class="tool-title">COMPACTION TEST CHECKER</div>
-  <div class="tool-sub">Instant pass/fail based on field density vs. proctor standard</div>
-
-  <div class="card">
-    <div class="card-title">TEST RESULTS INPUT</div>
-    <div class="grid2">
-      <div class="field"><label>Maximum Dry Density — Proctor (kg/m³)</label><input type="number" id="mdd" placeholder="e.g. 1850" step="1"></div>
-      <div class="field"><label>Field Dry Density (kg/m³)</label><input type="number" id="fdd" placeholder="e.g. 1780" step="1"></div>
-    </div>
-    <div class="grid2">
-      <div class="field"><label>Required Compaction (%)</label>
-        <select id="required">
-          <option value="85">85% — Trench backfill, non-structural</option>
-          <option value="90">90% — General fill</option>
-          <option value="95" selected>95% — Structural fill / subgrade</option>
-          <option value="98">98% — High-load subgrade</option>
-          <option value="100">100% — Modified Proctor max</option>
-        </select>
-      </div>
-      <div class="field"><label>Location / Lift Description</label><input type="text" id="location" placeholder="e.g. Trench lift 3, Station 0+060"></div>
-    </div>
-    <button class="btn" onclick="checkCompaction()">CHECK RESULT</button>
-  </div>
-
-  <div class="verdict" id="verdictBox">
-    <div class="verdict-icon" id="v_icon">—</div>
-    <div class="verdict-text" id="v_text">—</div>
-    <div class="verdict-sub" id="v_sub">—</div>
-  </div>
-
-  <div class="details" id="detailBox" style="display:none;">
-    <div class="detail-row"><span class="d-label">Maximum Dry Density (Proctor)</span><span class="d-val" id="d_mdd">—</span></div>
-    <div class="detail-row"><span class="d-label">Field Dry Density</span><span class="d-val" id="d_fdd">—</span></div>
-    <div class="detail-row"><span class="d-label">Achieved Compaction</span><span class="d-val" id="d_achieved">—</span></div>
-    <div class="detail-row"><span class="d-label">Required Compaction</span><span class="d-val" id="d_req">—</span></div>
-    <div class="detail-row"><span class="d-label">Variance</span><span class="d-val" id="d_var">—</span></div>
-    <div style="margin-top:12px;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Compaction Level</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"><span class="progress-label" id="progressLabel"></span></div></div>
-    </div>
-    <div class="note" id="d_action">—</div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">QUICK REFERENCE — COMPACTION STANDARDS</div>
-    <table class="ref-table">
-      <tr><th>Location</th><th>Required %</th><th>Standard</th></tr>
-      <tr><td>Trench backfill — under road</td><td>95–98%</td><td>Modified Proctor (ASTM D1557)</td></tr>
-      <tr><td>Trench backfill — non-structural</td><td>85–90%</td><td>Standard Proctor (ASTM D698)</td></tr>
-      <tr><td>Structural fill / subgrade</td><td>95%</td><td>Modified Proctor</td></tr>
-      <tr><td>Granular base course (road)</td><td>98–100%</td><td>Modified Proctor</td></tr>
-      <tr><td>Pipe bedding zone</td><td>Per specs</td><td>Usually 95% Modified</td></tr>
-      <tr><td>General site fill</td><td>90%</td><td>Standard or Modified</td></tr>
-    </table>
-    <div class="note" style="margin-top:12px;">Always refer to your project IFC drawings and geotechnical report for specified compaction requirements. Local authority requirements may differ.</div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">Free tool from <span>The Excavation Academy</span> — soil, compaction, and field testing covered in 138 modules.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
 </div>
+      
+<div class="grid g2">
+  <label class="field">Project<input id="project" data-save type="text" placeholder="Project name"></label>
+  <label class="field">Client<input id="client" data-save type="text" placeholder="Client"></label>
+  <label class="field">Prepared by<input id="by" data-save type="text" placeholder="Your name"></label>
+  <label class="field">Date<input id="date" data-save type="date"></label>
+  <label class="field span2">Reference<input id="ref" data-save type="text" placeholder="Estimate or CO number"></label>
+</div>
+
+      <div id="tests"></div>
+      <p class="panel-note">Both densities have to be in the same unit. Switching units converts the numbers you already typed. A pass is field ÷ maximum × 100, at or above the percent you require. Within 1 point of the line is a close pass.</p>
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Check the lifts</button>
+    </section>
+    <section class="panel"><h2 class="panel-title">Field targets people often see</h2>
+      <div class="sheet"><table>
+        <thead><tr><th>Place</th><th class="num">Often specified</th></tr></thead>
+        <tbody>
+          <tr><td>Trench backfill under a road</td><td class="num">95 to 98% of modified Proctor</td></tr>
+          <tr><td>Trench backfill, not structural</td><td class="num">85 to 90% of standard Proctor</td></tr>
+          <tr><td>Structural fill</td><td class="num">95% of modified Proctor</td></tr>
+          <tr><td>Road base</td><td class="num">98 to 100% of modified Proctor</td></tr>
+          <tr><td>General site fill</td><td class="num">90%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="panel-note">These are common targets, not this job’s spec. Use the percent on the drawings.</p>
+    </section>
+  </div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Lift log</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
+  </div>
+</section>
+
+</div>
+<details class="how"><summary>How this is calculated</summary>
+<p>Achieved percent = field dry density ÷ maximum dry density × 100. The ratio does not care if you type pounds per cubic foot or kilograms per cubic metre, as long as both densities use the same unit. Variance = achieved − required. Pass is variance at or above zero. A pass within 1 point is marked close. Anything under the required percent fails.</p>
+<p>The sheet does not turn a wet density into a dry density. Enter dry densities. It also does not apply a correction for rock. The previous sheet did one test and capped the bar at 100 even when the result was higher. This log keeps the real percent.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function checkCompaction(){
-  const mdd=parseFloat(document.getElementById('mdd').value);
-  const fdd=parseFloat(document.getElementById('fdd').value);
-  const req=parseFloat(document.getElementById('required').value);
-  const loc=document.getElementById('location').value;
-  if(isNaN(mdd)||isNaN(fdd)){alert('Enter both density values.');return;}
-  const achieved=(fdd/mdd)*100;
-  const variance=achieved-req;
-  const vBox=document.getElementById('verdictBox');
-  const dBox=document.getElementById('detailBox');
-  vBox.className='verdict show';
-  dBox.style.display='block';
-  let icon,text,sub,cls,action,barColor;
-  if(achieved>=req){
-    if(variance<=1){
-      icon='⚠️'; text='BORDERLINE PASS'; sub='Achieved '+achieved.toFixed(1)+'% — meets requirement but very close to minimum. Monitor next lift carefully.';
-      cls='close'; barColor='#f39c12';
-      action='Result meets the '+req+'% requirement by '+variance.toFixed(1)+'%. This is close — ensure consistent compaction on next lift. Document and continue.';
-    } else {
-      icon='✓'; text='PASS'; sub='Achieved '+achieved.toFixed(1)+'% — meets the '+req+'% requirement.';
-      cls='pass'; barColor='#27ae60';
-      action='Compaction meets specification. Document the result, note the lift location, and proceed with next lift. Keep records for QA/QC package.';
-    }
-  } else {
-    icon='✗'; text='FAIL'; sub='Achieved '+achieved.toFixed(1)+'% — '+Math.abs(variance).toFixed(1)+'% below the '+req+'% requirement.';
-    cls='fail'; barColor='#e74c3c';
-    action='STOP — do not place next lift. Add additional compaction passes, check moisture content, and retest. If result repeats, notify superintendent and review soil conditions and equipment.';
-  }
-  vBox.classList.add(cls);
-  document.getElementById('v_icon').textContent=icon;
-  document.getElementById('v_text').className='verdict-text '+cls;
-  document.getElementById('v_text').textContent=text;
-  document.getElementById('v_sub').textContent=sub;
-  document.getElementById('d_mdd').textContent=mdd+' kg/m³';
-  document.getElementById('d_fdd').textContent=fdd+' kg/m³';
-  document.getElementById('d_achieved').textContent=achieved.toFixed(1)+'%';
-  document.getElementById('d_achieved').className='d-val '+(achieved>=req?'pass':'fail');
-  document.getElementById('d_req').textContent=req+'%';
-  document.getElementById('d_var').textContent=(variance>=0?'+':'')+variance.toFixed(1)+'%';
-  document.getElementById('d_var').className='d-val '+(variance>=0?'pass':'fail');
-  const bar=document.getElementById('progressBar');
-  const pct=Math.min(achieved,100);
-  bar.style.width=pct+'%';
-  bar.style.background=barColor;
-  document.getElementById('progressLabel').textContent=achieved.toFixed(1)+'%';
-  document.getElementById('d_action').textContent=action;
+function uword() { return TEA.label("volume"); }
+function lword() { return TEA.label("length"); }
+function div() { return TEA.formulas.volDivisor(TEA.unit()); }
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
+  ];
+}
+function moneySteps(direct) {
+  return TEA.formulas.markup(direct, [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ]);
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else if (b) b.hidden = true;
 }
 
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var db = TEA.store("compaction");
+var tests = TEA.table(document.getElementById("tests"), {
+  id: "tests",
+  addLabel: "Add lift",
+  money: false,
+  amountLabel: "Required",
+  digits: 1,
+  amount: function (r) { return TEA.num(r.req) || 0; },
+  seed: [{ loc: "", max: "", field: "", req: "95" }],
+  columns: [
+    { key: "loc", label: "Lift / location", type: "text", placeholder: "Sta 1+20, second lift" },
+    { key: "max", label: "Max dry", type: "number", step: "0.1", min: "0", unitKind: "density" },
+    { key: "field", label: "Field dry", type: "number", step: "0.1", min: "0", unitKind: "density" },
+    { key: "req", label: "Required %", type: "number", step: "0.1", min: "0", value: "95" }
+  ]
+});
+db.attach(tests);
+tests.onChange(function () { db.write(); if (shown) calc(false); });
+db.bind(); db.restore();
+function calc(force) {
+  var rows = [];
+  var counts = { pass: 0, close: 0, fail: 0 };
+  tests.rows().forEach(function (r, i) {
+    var max = TEA.num(r.max), field = TEA.num(r.field), req = TEA.num(r.req);
+    if (!(max > 0) || !Number.isFinite(field) || !Number.isFinite(req)) return;
+    var achieved = TEA.formulas.compaction(field, max);
+    var variance = achieved - req;
+    var kind = "fail";
+    if (variance >= 0 && variance <= 1) kind = "close";
+    else if (variance > 1) kind = "pass";
+    else if (variance >= 0) kind = "close";
+    counts[kind] += 1;
+    var word = kind === "fail" ? "Fail" : kind === "close" ? "Close pass" : "Pass";
+    rows.push([r.loc || ("Test " + (i + 1)), word + " · " + TEA.fmt(achieved, 1) + "% · " + (variance >= 0 ? "+" : "") + TEA.fmt(variance, 1)]);
+  });
+  if (!rows.length) { if (force) TEA.showError(document.getElementById("err"), "Enter a maximum, a field density, and the required percent."); return; }
+  var worst = counts.fail ? ["fail", counts.fail + " fail", "Do not cover a failed lift. Add passes or fix the moisture, then test it again."]
+    : counts.close ? ["warn", "Close pass", "It meets the number and it is within 1 point. Watch the next lift."]
+    : ["pass", "Passes", "Record the lift and where it was."];
+  publish({
+    banner: worst,
+    stats: [
+      { label: "Pass", value: String(counts.pass) },
+      { label: "Close", value: String(counts.close) },
+      { label: "Fail", value: String(counts.fail) },
+      { label: "Tests", value: String(rows.length) }
+    ],
+    sheet: { columns: ["Lift", "Result"], rows: rows },
+    assume: [
+      "Percent = field dry density ÷ maximum dry density × 100.",
+      "A close pass is a pass within 1 point of the required percent.",
+      "Enter dry density, not wet density.",
+      "The target table is common practice, not this job’s spec."
+    ],
+    print: { title: "Compaction log", meta: meta(), tables: [{ title: "Lifts", columns: ["Lift", "Result"], rows: rows }], notes: ["Keep this with the quality records."] },
+    csv: rows,
+    file: "TEA-compaction.csv"
+  });
+}
+
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

@@ -2,163 +2,190 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pipe Bedding Estimator — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:860px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.field { margin-bottom:16px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:16px; padding:12px 14px; outline:none; transition:border-color 0.2s; }
-input:focus { border-color:var(--orange); }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; }
-.btn:hover { background:#d45a08; }
-.results { display:none; }
-.results.show { display:block; }
-.result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
-.result-item { text-align:center; padding:20px 8px; background:var(--card-inner); border:1px solid var(--border); }
-.result-value { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--orange); line-height:1; }
-.result-unit { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-top:4px; }
-.breakdown { background:var(--card-inner); border:1px solid var(--border); padding:16px; margin-bottom:16px; }
-.b-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #1e1e1e; font-family:'Barlow Condensed',sans-serif; font-size:15px; }
-.b-row:last-child { border-bottom:none; }
-.b-label { color:var(--muted); }
-.b-val { color:#fff; font-weight:700; }
-.diagram { background:#111; border:1px solid var(--border); padding:20px; margin-bottom:16px; text-align:center; }
-.diagram svg { max-width:100%; }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); margin-top:12px; }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:640px){ .grid2{grid-template-columns:1fr;} .result-grid{grid-template-columns:1fr 1fr;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Bedding — T.E.A. Field Tools</title>
+<meta name="description" content="Bedding and haunch quantities with a circular pipe and a waste factor.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Pipe and utilities</p><h1>Pipe bedding</h1><p class="lede">Bedding under the pipe, plus the haunch beside it, with the pipe’s real cross-section taken out. Waste is a field you can change.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">Trench and pipe</h2>
+      <div style="margin-bottom:10px">
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
 </div>
-<div class="container">
-  <div class="tool-title">PIPE BEDDING ESTIMATOR</div>
-  <div class="tool-sub">Calculate bedding, haunching, and initial backfill material quantities</div>
-
-  <div class="card">
-    <div class="card-title">PIPE & TRENCH DIMENSIONS</div>
-    <div class="grid2">
-      <div class="field"><label>Pipe Outside Diameter (mm)</label>
-        <select id="pipeDia">
-          <option value="0.114">100mm (4")</option>
-          <option value="0.160">150mm (6")</option>
-          <option value="0.200" selected>200mm (8")</option>
-          <option value="0.250">250mm (10")</option>
-          <option value="0.300">300mm (12")</option>
-          <option value="0.375">375mm (15")</option>
-          <option value="0.450">450mm (18")</option>
-          <option value="0.525">525mm (21")</option>
-          <option value="0.600">600mm (24")</option>
-          <option value="0.750">750mm (30")</option>
-          <option value="0.900">900mm (36")</option>
-        </select>
-      </div>
-      <div class="field"><label>Trench Width (m)</label><input type="number" id="tWidth" placeholder="e.g. 0.8" step="0.05" value="0.8"></div>
-    </div>
-    <div class="grid2">
-      <div class="field"><label>Pipe Run Length (m)</label><input type="number" id="runLength" placeholder="e.g. 60" step="1"></div>
-      <div class="field"><label>Bedding Type</label>
-        <select id="beddingType">
-          <option value="0.10">Class B — 100mm below pipe (granular)</option>
-          <option value="0.15" selected>Class B — 150mm below pipe (standard)</option>
-          <option value="0.20">Class A — 200mm below pipe (structural)</option>
-        </select>
-      </div>
-    </div>
-    <div class="field"><label>Haunching to (above pipe centreline)</label>
-      <select id="haunchTo">
-        <option value="0.5">To springline (50% of dia)</option>
-        <option value="0.75" selected>To 3/4 height (75% of dia)</option>
-        <option value="1.0">Full surround</option>
-      </select>
-    </div>
-    <button class="btn" onclick="calcBedding()">CALCULATE MATERIAL</button>
-  </div>
-
-  <div class="results" id="beddingResults">
-    <div class="result-grid">
-      <div class="result-item"><div class="result-value" id="b_bed">—</div><div class="result-unit">Bedding m³</div></div>
-      <div class="result-item"><div class="result-value" id="b_haunch">—</div><div class="result-unit">Haunching m³</div></div>
-      <div class="result-item"><div class="result-value" id="b_total">—</div><div class="result-unit">Total Granular m³</div></div>
-    </div>
-    <div class="breakdown">
-      <div class="b-row"><span class="b-label">Pipe outside diameter</span><span class="b-val" id="bd_dia">—</span></div>
-      <div class="b-row"><span class="b-label">Trench width</span><span class="b-val" id="bd_width">—</span></div>
-      <div class="b-row"><span class="b-label">Run length</span><span class="b-val" id="bd_len">—</span></div>
-      <div class="b-row"><span class="b-label">Bedding volume</span><span class="b-val" id="bd_bedvol">—</span></div>
-      <div class="b-row"><span class="b-label">Haunching volume</span><span class="b-val" id="bd_haunchvol">—</span></div>
-      <div class="b-row"><span class="b-label">Total granular required</span><span class="b-val" id="bd_totalvol">—</span></div>
-      <div class="b-row"><span class="b-label">Add 15% waste factor</span><span class="b-val" id="bd_order">—</span></div>
-    </div>
-    <div class="note">Quantities are theoretical calculations. Add 10–15% for waste, over-excavation, and field conditions. Bedding material specification (granular, crushed stone, pea gravel) must match your project IFC drawings and pipe manufacturer requirements.</div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">Free tool from <span>The Excavation Academy</span> — pipe installation covered in 43 free Tier 1 modules.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
 </div>
+      
+<div class="grid g2">
+  <label class="field">Project<input id="project" data-save type="text" placeholder="Project name"></label>
+  <label class="field">Client<input id="client" data-save type="text" placeholder="Client"></label>
+  <label class="field">Prepared by<input id="by" data-save type="text" placeholder="Your name"></label>
+  <label class="field">Date<input id="date" data-save type="date"></label>
+  <label class="field span2">Reference<input id="ref" data-save type="text" placeholder="Estimate or CO number"></label>
+</div>
+
+      <div class="grid g2">
+        <label class="field">Trench width <span data-unit-text="length"></span><input id="width" data-save data-unit-kind="length" type="number" min="0" step="0.01"></label>
+        <label class="field">Run length <span data-unit-text="length"></span><input id="length" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
+        <label class="field">Pipe outside diameter <span data-unit-text="small"></span><input id="pipe" data-save data-unit-kind="small" type="number" min="0" step="0.1" value="12"></label>
+        <label class="field">Bedding under the pipe <span data-unit-text="small"></span><input id="bed" data-save data-unit-kind="small" type="number" min="0" step="0.1" value="6"></label>
+        <label class="field">Haunch height
+          <select id="haunch" data-save>
+            <option value="0.5">Springline, half the outside diameter</option>
+            <option value="0.75" selected>Three quarters of the outside diameter</option>
+            <option value="1">Full surround</option>
+          </select>
+        </label>
+        <label class="field">Waste %<input id="waste" data-save type="number" min="0" step="1" value="15"></label>
+        <label class="field">Density <span data-unit-text="tonnage"></span><input id="density" data-save data-unit-kind="tonnage" type="number" min="0" step="0.01" value="1.45"></label>
+        <label class="field">Material, $ per <span data-unit-text="weight"></span><input id="rate" data-save type="number" min="0" step="0.01" placeholder="optional"></label>
+      </div>
+      <p class="panel-note">Use outside diameter, not the nominal size, when you have the pipe chart. Bells are extra. 15% waste matches the old order quantity and you can change it.</p>
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Calculate bedding</button>
+    </section>
+  </div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Granular</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
+  </div>
+</section>
+
+</div>
+<details class="how"><summary>How this is calculated</summary>
+<p>Bedding volume = trench width × bedding thickness × length. Haunch volume = trench width × haunch height × length, minus the area of the pipe that sits inside that height. The pipe area is the circular segment up to the haunch, not a flat percent of the whole circle. The old sheet subtracted pipe area × the haunch fraction, which is only right at the springline and at a full surround.</p>
+<p>Order quantity = neat volume × (1 + waste ÷ 100). Weight = order volume × density. Cost = weight × your price, with no markup on this sheet.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function calcBedding(){
-  const dia=parseFloat(document.getElementById('pipeDia').value);
-  const tw=parseFloat(document.getElementById('tWidth').value);
-  const len=parseFloat(document.getElementById('runLength').value);
-  const bedDepth=parseFloat(document.getElementById('beddingType').value);
-  const haunchFactor=parseFloat(document.getElementById('haunchTo').value);
-  if(isNaN(tw)||isNaN(len)){alert('Enter trench width and run length.');return;}
-  const bedVol=tw*bedDepth*len;
-  const pipeArea=Math.PI*(dia/2)*(dia/2);
-  const haunchHeight=dia*haunchFactor;
-  const haunchBoxVol=tw*haunchHeight*len;
-  const pipeVol=pipeArea*len*haunchFactor;
-  const haunchVol=haunchBoxVol-pipeVol;
-  const total=bedVol+haunchVol;
-  const order=total*1.15;
-  document.getElementById('beddingResults').classList.add('show');
-  document.getElementById('b_bed').textContent=bedVol.toFixed(2);
-  document.getElementById('b_haunch').textContent=haunchVol.toFixed(2);
-  document.getElementById('b_total').textContent=total.toFixed(2);
-  document.getElementById('bd_dia').textContent=(dia*1000)+'mm';
-  document.getElementById('bd_width').textContent=tw+'m';
-  document.getElementById('bd_len').textContent=len+'m';
-  document.getElementById('bd_bedvol').textContent=bedVol.toFixed(3)+' m³';
-  document.getElementById('bd_haunchvol').textContent=haunchVol.toFixed(3)+' m³';
-  document.getElementById('bd_totalvol').textContent=total.toFixed(3)+' m³';
-  document.getElementById('bd_order').textContent=order.toFixed(2)+' m³ (order this amount)';
+function uword() { return TEA.label("volume"); }
+function lword() { return TEA.label("length"); }
+function div() { return TEA.formulas.volDivisor(TEA.unit()); }
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
+  ];
+}
+function moneySteps(direct) {
+  return TEA.formulas.markup(direct, [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ]);
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else if (b) b.hidden = true;
 }
 
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var db = TEA.store("bedding");
+db.bind(); db.restore();
+function toLen(small) {
+  if (!Number.isFinite(small)) return 0;
+  return TEA.unit() === "imperial" ? small / 12 : small / 1000;
+}
+function calc(force) {
+  var width = TEA.nval("width"), length = TEA.nval("length");
+  if (!(width > 0) || !(length > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter the trench width and the run length."); return; }
+  var pipe = toLen(TEA.nval("pipe"));
+  var bed = toLen(TEA.nval("bed"));
+  var frac = TEA.nval("haunch") || 0;
+  var q = TEA.formulas.bedding({ width: width, length: length, pipeOd: pipe, beddingDepth: bed, haunchHeight: pipe * frac, wastePct: TEA.nval("waste") || 0 });
+  var d = div();
+  var order = q.order / d;
+  var weight = order * (TEA.nval("density") || 0);
+  var cost = weight * (TEA.nval("rate") || 0);
+  var rows = [
+    ["Bedding", TEA.fmt(q.bed / d, 2) + " " + uword()],
+    ["Haunch, pipe removed", TEA.fmt(q.haunch / d, 2) + " " + uword()],
+    ["Neat", TEA.fmt(q.neat / d, 2) + " " + uword()],
+    ["Order, with waste", TEA.fmt(order, 2) + " " + uword()],
+    ["Weight", TEA.fmt(weight, 2) + " " + TEA.label("weight")]
+  ];
+  if (cost > 0) rows.push(["Material", TEA.money(cost)]);
+  publish({
+    stats: [
+      { label: "Bedding", value: TEA.fmt(q.bed / d, 2), sub: uword() },
+      { label: "Haunch", value: TEA.fmt(q.haunch / d, 2), sub: uword() },
+      { label: "Order", value: TEA.fmt(order, 2), sub: uword() },
+      { label: "Weight", value: TEA.fmt(weight, 1), sub: TEA.label("weight") }
+    ],
+    sheet: { columns: ["Item", "Quantity"], rows: rows, totals: cost > 0 ? [["Material", TEA.money(cost)]] : [] },
+    assume: [
+      "Outside diameter is what you typed. Nominal size and the bell are not added.",
+      "Haunch uses the circular segment, not a percent of the full pipe area.",
+      "Waste defaults to 15 to match the old order factor.",
+      "Density is on the order volume, so waste is in the weight too."
+    ],
+    print: { title: "Pipe bedding", meta: meta(), tables: [{ title: "Granular", columns: ["Item", "Quantity"], rows: rows }], notes: ["Confirm the outside diameter on the pipe chart."] },
+    csv: rows,
+    file: "TEA-bedding.csv"
+  });
+}
+
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

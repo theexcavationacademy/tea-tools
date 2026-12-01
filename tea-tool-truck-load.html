@@ -2,159 +2,218 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Truck Load Calculator — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;--green:#2ecc71;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;--green:#2ecc71;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:900px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
-.field { margin-bottom:16px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:16px; padding:12px 14px; outline:none; transition:border-color 0.2s; }
-input:focus { border-color:var(--orange); }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; }
-.btn:hover { background:#d45a08; }
-.results { display:none; }
-.results.show { display:block; }
-.big-result { background:#111; border:2px solid var(--orange); padding:32px; text-align:center; margin-bottom:16px; }
-.big-number { font-family:'Bebas Neue',sans-serif; font-size:96px; color:var(--orange); line-height:1; }
-.big-label { font-family:'Barlow Condensed',sans-serif; font-size:18px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; }
-.result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
-.result-item { text-align:center; padding:16px 8px; background:var(--card-inner); border:1px solid var(--border); }
-.result-value { font-family:'Bebas Neue',sans-serif; font-size:30px; color:#fff; line-height:1; }
-.result-unit { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-top:4px; }
-.schedule { background:#111; border:1px solid var(--border); padding:16px; }
-.schedule-title { font-family:'Bebas Neue',sans-serif; font-size:16px; color:var(--orange); letter-spacing:2px; margin-bottom:12px; }
-.schedule-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #1e1e1e; font-family:'Barlow Condensed',sans-serif; font-size:14px; }
-.schedule-row:last-child { border-bottom:none; }
-.s-label { color:var(--muted); }
-.s-val { color:#fff; font-weight:700; }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); margin-top:12px; }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:640px){ .grid2,.grid3{grid-template-columns:1fr;} .result-grid{grid-template-columns:1fr 1fr;} .big-number{font-size:64px;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truck Load Calculator — T.E.A. Field Tools</title>
+<meta name="description" content="Cycle time, loads per day, fleet days, and haul cost.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Earthwork and volumes</p><h1>Truck loads</h1><p class="lede">One haul cycle for the fleet, then each truck class by capacity. A shift is not 60 productive minutes unless you say it is.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">Haul</h2>
+      <div style="margin-bottom:10px">
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
 </div>
-<div class="container">
-  <div class="tool-title">TRUCK LOAD CALCULATOR</div>
-  <div class="tool-sub">Calculate loads, cycle times, and how many trucks you need on site</div>
+</div>
+      
+<div class="grid g2">
+  <label class="field">Project<input id="project" data-save type="text" placeholder="Project name"></label>
+  <label class="field">Client<input id="client" data-save type="text" placeholder="Client"></label>
+  <label class="field">Prepared by<input id="by" data-save type="text" placeholder="Your name"></label>
+  <label class="field">Date<input id="date" data-save type="date"></label>
+  <label class="field span2">Reference<input id="ref" data-save type="text" placeholder="Estimate or CO number"></label>
+</div>
 
-  <div class="card">
-    <div class="card-title">MATERIAL & TRUCK INFO</div>
-    <div class="grid2">
-      <div class="field"><label>Total Volume to Haul (m³)</label><input type="number" id="totalVol" placeholder="e.g. 450" step="1"></div>
-      <div class="field"><label>Truck Box Size (m³ per load)</label>
-        <select id="truckSize">
-          <option value="8">8 m³ — Small tandem</option>
-          <option value="10" selected>10 m³ — Standard tandem</option>
-          <option value="12">12 m³ — Large tandem</option>
-          <option value="14">14 m³ — Super B / tridem</option>
-          <option value="16">16 m³ — Super B large</option>
-        </select>
+      <div class="grid g2">
+        <label class="field">Volume to move <span data-unit-text="volume"></span><input id="volume" data-save data-unit-kind="volume" type="number" min="0" step="1"></label>
+        <label class="field">One-way distance <span data-unit-text="distance"></span><input id="distance" data-save data-unit-kind="distance" type="number" min="0" step="0.1"></label>
+        <label class="field">Average speed <span data-unit-text="speed"></span><input id="speed" data-save data-unit-kind="speed" type="number" min="0" step="1" value="30"></label>
+        <label class="field">Load and dump, minutes<input id="fixed" data-save type="number" min="0" step="1" value="15"></label>
+        <label class="field">Hours on the clock<input id="hours" data-save type="number" min="0" step="0.5" value="8"></label>
+        <label class="field">Efficiency, % of the clock<input id="eff" data-save type="number" min="1" max="100" step="1" value="83"></label>
       </div>
-    </div>
-    <div class="grid3">
-      <div class="field"><label>Haul Distance (km one way)</label><input type="number" id="haulDist" placeholder="e.g. 5" step="0.5"></div>
-      <div class="field"><label>Average Travel Speed (km/h)</label><input type="number" id="speed" value="50" step="5"></div>
-      <div class="field"><label>Load + Dump Time (min)</label><input type="number" id="loadDump" value="15" step="1"></div>
-    </div>
-    <div class="grid2">
-      <div class="field"><label>Working Hours Per Day</label><input type="number" id="hoursDay" value="8" step="0.5"></div>
-      <div class="field"><label>Number of Trucks Available</label><input type="number" id="numTrucks" value="3" step="1"></div>
-    </div>
-    <button class="btn" onclick="calcTrucks()">CALCULATE TRUCKING</button>
+      <p class="panel-note">83% is a 50-minute hour. The previous sheet used every minute of the shift, which is 100%. Set 100 if you want that older number.</p>
+    </section>
+    <section class="panel"><h2 class="panel-title">Fleet</h2><div id="fleet"></div>
+      <div class="grid g3" style="margin-top:10px">
+        <label class="field">Overhead %<input id="oh" data-save type="number" min="0" step="0.1" value="0"></label>
+        <label class="field">Profit %<input id="profit" data-save type="number" min="0" step="0.1" value="0"></label>
+        <label class="field">Contingency %<input id="cont" data-save type="number" min="0" step="0.1" value="0"></label>
+      </div>
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Run the haul</button>
+    </section>
   </div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Haul plan</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
+  </div>
+</section>
 
-  <div class="results" id="truckResults">
-    <div class="big-result">
-      <div class="big-number" id="t_totalLoads">—</div>
-      <div class="big-label">Total Loads Required</div>
-    </div>
-    <div class="result-grid">
-      <div class="result-item"><div class="result-value" id="t_cycleTime">—</div><div class="result-unit">Min Cycle Time</div></div>
-      <div class="result-item"><div class="result-value" id="t_loadsPerTruck">—</div><div class="result-unit">Loads/Truck/Day</div></div>
-      <div class="result-item"><div class="result-value" id="t_days">—</div><div class="result-unit">Days to Complete</div></div>
-    </div>
-    <div class="schedule">
-      <div class="schedule-title">TRUCKING SCHEDULE SUMMARY</div>
-      <div class="schedule-row"><span class="s-label">Total volume</span><span class="s-val" id="s_vol">—</span></div>
-      <div class="schedule-row"><span class="s-label">Loads required</span><span class="s-val" id="s_loads">—</span></div>
-      <div class="schedule-row"><span class="s-label">Cycle time per truck</span><span class="s-val" id="s_cycle">—</span></div>
-      <div class="schedule-row"><span class="s-label">Loads per truck per day</span><span class="s-val" id="s_lpd">—</span></div>
-      <div class="schedule-row"><span class="s-label">Total loads per day (all trucks)</span><span class="s-val" id="s_tpd">—</span></div>
-      <div class="schedule-row"><span class="s-label">Days to complete</span><span class="s-val" id="s_days">—</span></div>
-      <div class="schedule-row"><span class="s-label">Trucks needed to finish in 1 day</span><span class="s-val" id="s_t1d">—</span></div>
-    </div>
-    <div class="note">Cycle time = (haul distance ÷ speed × 2 × 60 minutes) + load/dump time. These are planning estimates — actual production depends on traffic, site conditions, queuing, and material characteristics. Always build buffer into your schedule.</div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">Free tool from <span>The Excavation Academy</span> — the first structured training system for civil excavation crews.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
 </div>
+<details class="how"><summary>How this is calculated</summary>
+<p>Cycle minutes = (one-way distance ÷ speed × 2 × 60) + load and dump minutes. Productive minutes = hours × 60 × efficiency ÷ 100. Loads per truck per day = productive minutes ÷ cycle, rounded down. If the cycle is longer than the productive day, that truck hauls nothing and the sheet says so instead of dividing by zero.</p>
+<p>Daily volume is the sum of each class: count × loads per truck × capacity. Production days = volume ÷ daily volume. Scheduled days round up. Cost uses the production duration × hours × the hourly rate × the count, then overhead, profit, and contingency. The hourly rate is the truck, not the driver, unless you put a combined rate in the box.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function calcTrucks(){
-  const vol=parseFloat(document.getElementById('totalVol').value);
-  const tSize=parseFloat(document.getElementById('truckSize').value);
-  const dist=parseFloat(document.getElementById('haulDist').value);
-  const spd=parseFloat(document.getElementById('speed').value);
-  const ld=parseFloat(document.getElementById('loadDump').value);
-  const hrs=parseFloat(document.getElementById('hoursDay').value);
-  const trucks=parseInt(document.getElementById('numTrucks').value);
-  if(isNaN(vol)||isNaN(dist)||isNaN(spd)){alert('Please fill in all fields.');return;}
-  const loads=Math.ceil(vol/tSize);
-  const travelTime=(dist/spd)*2*60;
-  const cycleMin=travelTime+ld;
-  const loadsPerTruckDay=Math.floor((hrs*60)/cycleMin);
-  const totalLoadsDay=loadsPerTruckDay*trucks;
-  const days=Math.ceil(loads/totalLoadsDay);
-  const trucksFor1Day=Math.ceil(loads/loadsPerTruckDay);
-  document.getElementById('truckResults').classList.add('show');
-  document.getElementById('t_totalLoads').textContent=loads;
-  document.getElementById('t_cycleTime').textContent=cycleMin.toFixed(0)+' min';
-  document.getElementById('t_loadsPerTruck').textContent=loadsPerTruckDay;
-  document.getElementById('t_days').textContent=days;
-  document.getElementById('s_vol').textContent=vol+' m³';
-  document.getElementById('s_loads').textContent=loads+' loads';
-  document.getElementById('s_cycle').textContent=cycleMin.toFixed(0)+' minutes';
-  document.getElementById('s_lpd').textContent=loadsPerTruckDay+' loads';
-  document.getElementById('s_tpd').textContent=totalLoadsDay+' loads ('+trucks+' trucks)';
-  document.getElementById('s_days').textContent=days+' working days';
-  document.getElementById('s_t1d').textContent=trucksFor1Day+' trucks';
+function uword() { return TEA.label("volume"); }
+function lword() { return TEA.label("length"); }
+function div() { return TEA.formulas.volDivisor(TEA.unit()); }
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
+  ];
+}
+function moneySteps(direct) {
+  return TEA.formulas.markup(direct, [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ]);
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else if (b) b.hidden = true;
 }
 
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var db = TEA.store("trucks");
+var fleet = TEA.table(document.getElementById("fleet"), {
+  id: "fleet",
+  addLabel: "Add truck class",
+  money: false,
+  digits: 0,
+  amountLabel: "Count",
+  amount: function (r) { return TEA.num(r.count) || 0; },
+  seed: [{ desc: "Tandem", count: "3", capacity: "12", rate: "" }],
+  columns: [
+    { key: "desc", label: "Class", type: "text", placeholder: "Tandem" },
+    { key: "count", label: "Count", type: "number", step: "1", min: "0", value: "1" },
+    { key: "capacity", label: "Capacity", type: "number", step: "0.1", min: "0", unitKind: "volume", value: "12" },
+    { key: "rate", label: "$/hr", type: "number", step: "0.01", min: "0" }
+  ]
+});
+db.attach(fleet);
+fleet.onChange(function () { db.write(); if (shown) calc(false); });
+db.bind(); db.restore();
+function calc(force) {
+  var volume = TEA.nval("volume");
+  var cycle = TEA.formulas.truckCycle({
+    distance: TEA.nval("distance"),
+    speed: TEA.nval("speed"),
+    fixedMin: TEA.nval("fixed") || 0,
+    hours: TEA.nval("hours"),
+    efficiencyPct: TEA.nval("eff")
+  });
+  if (!(volume > 0) || !cycle) { if (force) TEA.showError(document.getElementById("err"), "Enter the volume, the distance, and a speed above zero."); return; }
+  var classes = fleet.rows().filter(function (r) { return (TEA.num(r.count) || 0) > 0 && (TEA.num(r.capacity) || 0) > 0; });
+  if (!classes.length) { if (force) TEA.showError(document.getElementById("err"), "Add a truck class with a count and a capacity."); return; }
+  if (cycle.stalled || cycle.loadsPerTruck < 1) {
+    if (force) TEA.showError(document.getElementById("err"), "The cycle is " + TEA.fmt(cycle.cycleMin, 0) + " minutes and the productive day is " + TEA.fmt(cycle.productiveMin, 0) + " minutes. Raise the hours, the efficiency, or the speed, or shorten the load time.");
+    return;
+  }
+  var dailyVol = 0;
+  var rows = [[ "Cycle", TEA.fmt(cycle.cycleMin, 1) + " min" ], [ "Travel, both ways", TEA.fmt(cycle.travelMin, 1) + " min" ], [ "Loads per truck per day", String(cycle.loadsPerTruck) ]];
+  classes.forEach(function (r) {
+    var loads = (TEA.num(r.count) || 0) * cycle.loadsPerTruck;
+    var vol = loads * (TEA.num(r.capacity) || 0);
+    dailyVol += vol;
+    rows.push([r.desc || "Trucks", loads + " loads/day · " + TEA.fmt(vol, 1) + " " + uword()]);
+  });
+  var days = volume / dailyVol;
+  var scheduled = Math.ceil(days - 1e-9);
+  var hours = TEA.nval("hours") || 0;
+  var direct = 0;
+  classes.forEach(function (r) { direct += (TEA.num(r.count) || 0) * (TEA.num(r.rate) || 0) * hours * days; });
+  var chain = moneySteps(direct);
+  rows.push(["Volume per day", TEA.fmt(dailyVol, 1) + " " + uword()]);
+  rows.push(["Production days", TEA.fmt(days, 2)]);
+  rows.push(["Scheduled days", String(scheduled)]);
+  if (direct > 0) chain.lines.forEach(function (line) { rows.push([line.pct == null ? line.label : line.label + " (" + line.pct + "%)", TEA.money(line.amount)]); });
+  publish({
+    stats: [
+      { label: "Cycle", value: TEA.fmt(cycle.cycleMin, 0), sub: "minutes" },
+      { label: "Per truck", value: String(cycle.loadsPerTruck), sub: "loads / day" },
+      { label: "Production days", value: TEA.fmt(days, 2) },
+      { label: "Scheduled", value: String(scheduled), sub: "days" }
+    ],
+    sheet: { columns: ["Item", "Result"], rows: rows, totals: direct > 0 ? [["Haul cost", TEA.money(chain.total)]] : [] },
+    assume: [
+      "Same cycle for every class. Capacity is the only difference.",
+      "Efficiency defaults to 83, a 50-minute hour. The old sheet assumed 100.",
+      "Loads per day round down so a partial cycle is not counted as a load.",
+      "Cost uses production days, so the last day is partial. Scheduled days round up for the calendar.",
+      "Queuing, traffic, and the dump are not in the cycle except through the minutes and the efficiency you enter."
+    ],
+    print: { title: "Truck haul", meta: meta(), tables: [{ title: "Fleet", columns: ["Item", "Result"], rows: rows }], totals: direct > 0 ? [["Haul cost", TEA.money(chain.total)]] : [], notes: ["Planning cycle. Build slack for the dump and the street."] },
+    csv: rows,
+    file: "TEA-truck-load.csv"
+  });
+}
+
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

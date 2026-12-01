@@ -1,0 +1,702 @@
+/* T.E.A. Field Tools — shared behaviour and earthwork math.
+   Loaded as a classic script. Also readable from Node for formula checks. */
+(function (root) {
+  "use strict";
+
+  var FT_PER_M = 3.28083989501312;
+  var CY_PER_M3 = 1.30795061931439;
+  var M3_PER_CY = 0.764554857984;
+  var TONNE_PER_TON = 0.90718474;
+  var KG_PER_PCF = 16.01846337396;
+  var HA_PER_ACRE = 0.40468564224;
+  var M2_PER_SF = 0.09290304;
+  var KM_PER_MI = 1.609344;
+  /* short tons per CY  ->  tonnes per m³ */
+  var TONNE_M3_PER_TON_CY = TONNE_PER_TON / M3_PER_CY;
+
+  var LABELS = {
+    length: ["ft", "m"],
+    volume: ["CY", "m³"],
+    small: ["in", "mm"],
+    distance: ["mi", "km"],
+    speed: ["mph", "km/h"],
+    tonnage: ["tons/CY", "t/m³"],
+    density: ["pcf", "kg/m³"],
+    acre: ["acres", "ha"],
+    perAcre: ["per acre", "per ha"],
+    area: ["sf", "m²"],
+    weight: ["tons", "tonnes"]
+  };
+
+  var DIGITS = {
+    length: 2, volume: 2, small: 2, distance: 2, speed: 1,
+    tonnage: 3, density: 1, acre: 3, perAcre: 2, area: 1, weight: 2
+  };
+
+  function num(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : NaN;
+    if (v == null) return NaN;
+    var n = parseFloat(String(v).replace(/,/g, ""));
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function round(n, d) {
+    var p = Math.pow(10, d == null ? 2 : d);
+    return Math.round((n + Number.EPSILON) * p) / p;
+  }
+
+  function fmt(n, d) {
+    if (!Number.isFinite(n)) return "—";
+    return n.toLocaleString("en-US", {
+      minimumFractionDigits: d == null ? 2 : d,
+      maximumFractionDigits: d == null ? 2 : d
+    });
+  }
+
+  function money(n) {
+    if (!Number.isFinite(n)) return "—";
+    var sign = n < 0 ? "-" : "";
+    return sign + "$" + Math.abs(n).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function loadsFor(volume, capacity) {
+    if (!(capacity > 0)) return null;
+    if (!(volume > 0)) return 0;
+    return Math.ceil(volume / capacity - 1e-9);
+  }
+
+  function convert(value, kind, from, to) {
+    if (from === to || !Number.isFinite(value)) return value;
+    var toMetric = from === "imperial" && to === "metric";
+    switch (kind) {
+      case "length": return toMetric ? value / FT_PER_M : value * FT_PER_M;
+      case "small": return toMetric ? value * 25.4 : value / 25.4;
+      case "volume": return toMetric ? value * M3_PER_CY : value * CY_PER_M3;
+      case "distance":
+      case "speed": return toMetric ? value * KM_PER_MI : value / KM_PER_MI;
+      case "tonnage": return toMetric ? value * TONNE_M3_PER_TON_CY : value / TONNE_M3_PER_TON_CY;
+      case "density": return toMetric ? value * KG_PER_PCF : value / KG_PER_PCF;
+      case "acre": return toMetric ? value * HA_PER_ACRE : value / HA_PER_ACRE;
+      case "perAcre": return toMetric ? value / HA_PER_ACRE : value * HA_PER_ACRE;
+      case "area": return toMetric ? value * M2_PER_SF : value / M2_PER_SF;
+      case "weight": return toMetric ? value * TONNE_PER_TON : value / TONNE_PER_TON;
+      default: return value;
+    }
+  }
+
+  function volDivisor(unit) { return unit === "imperial" ? 27 : 1; }
+
+  function circleAreaBelow(diameter, heightFromBottom) {
+    var r = diameter / 2;
+    var H = heightFromBottom;
+    if (!(r > 0) || !(H > 0)) return 0;
+    if (H >= diameter) return Math.PI * r * r;
+    function segment(h) {
+      return r * r * Math.acos((r - h) / r) - (r - h) * Math.sqrt(Math.max(0, 2 * r * h - h * h));
+    }
+    if (H <= r) return segment(H);
+    return Math.PI * r * r - segment(diameter - H);
+  }
+
+  var formulas = {
+    constants: { FT_PER_M: FT_PER_M, CY_PER_M3: CY_PER_M3, M3_PER_CY: M3_PER_CY },
+    volDivisor: volDivisor,
+    loadsFor: loadsFor,
+    circleAreaBelow: circleAreaBelow,
+
+    slopeParts: function (pct) {
+      return {
+        percent: pct,
+        ftPer100: pct,
+        inPerFt: pct * 0.12,
+        mmPerM: pct * 10
+      };
+    },
+    slopeFromElev: function (up, down, run) {
+      if (!(run > 0) || !Number.isFinite(up) || !Number.isFinite(down)) return null;
+      var fall = up - down;
+      var pct = (fall / run) * 100;
+      var parts = formulas.slopeParts(pct);
+      parts.fall = fall;
+      return parts;
+    },
+    fallFromSlope: function (pct, run) {
+      if (!(run > 0) || !Number.isFinite(pct)) return null;
+      return (pct / 100) * run;
+    },
+
+    pitVolume: function (bottomL, bottomW, depth, horizPerVert) {
+      var s = Math.max(0, horizPerVert || 0);
+      var topL = bottomL + 2 * depth * s;
+      var topW = bottomW + 2 * depth * s;
+      var Ab = bottomL * bottomW;
+      var At = topL * topW;
+      var volume = depth > 0 ? (depth / 6) * (Ab + At + (bottomL + topL) * (bottomW + topW)) : 0;
+      return { topL: topL, topW: topW, bottomL: bottomL, bottomW: bottomW, Ab: Ab, At: At, volume: volume, sloped: s > 0 };
+    },
+
+    earthBalance: function (o) {
+      var bank = o.bank;
+      var swell = o.swell;
+      var shrink = o.shrink;
+      var hole = Math.max(0, o.hole || 0);
+      var swI = o.importSwell > 0 ? o.importSwell : swell;
+      if (!(shrink > 0) || !(swell > 0) || !Number.isFinite(bank)) return null;
+      var loose = bank * swell;
+      if (!o.reuse) {
+        var importBank = hole / shrink;
+        return {
+          exportLoose: Math.max(0, loose),
+          importBank: importBank,
+          importLoose: importBank * swI,
+          surplusBank: bank - importBank,
+          nativeUsedBank: 0
+        };
+      }
+      var nativeCCY = bank * shrink;
+      if (nativeCCY >= hole - 1e-9) {
+        var used = hole / shrink;
+        var surplus = bank - used;
+        return {
+          exportLoose: Math.max(0, surplus) * swell,
+          importBank: 0,
+          importLoose: 0,
+          surplusBank: surplus,
+          nativeUsedBank: used
+        };
+      }
+      var need = (hole - nativeCCY) / shrink;
+      return {
+        exportLoose: 0,
+        importBank: need,
+        importLoose: need * swI,
+        surplusBank: -need,
+        nativeUsedBank: bank
+      };
+    },
+
+    trenchSection: function (o) {
+      var slope = Math.max(0, o.slopeH || 0);
+      var topW = o.bottomW + 2 * o.depth * slope;
+      var avgW = (o.bottomW + topW) / 2;
+      var gross = avgW * o.depth * o.length;
+      var r = o.pipeOd / 2;
+      var pipe = o.pipeOd > 0 ? Math.PI * r * r * o.length : 0;
+      var bed = o.bottomW * Math.max(0, o.beddingDepth || 0) * o.length;
+      return {
+        topW: topW,
+        avgW: avgW,
+        gross: gross,
+        pipe: pipe,
+        bed: bed,
+        backfillSpace: Math.max(0, gross - pipe - bed)
+      };
+    },
+
+    bedding: function (o) {
+      var bed = o.width * o.beddingDepth * o.length;
+      var occupied = circleAreaBelow(o.pipeOd, o.haunchHeight) * o.length;
+      var box = o.width * o.haunchHeight * o.length;
+      var haunch = Math.max(0, box - occupied);
+      var neat = bed + haunch;
+      var order = neat * (1 + (o.wastePct || 0) / 100);
+      return { bed: bed, haunch: haunch, neat: neat, order: order, occupied: occupied };
+    },
+
+    stockpile: function (shape, d) {
+      if (shape === "cone" || shape === "half") {
+        var radius = d.diameter / 2;
+        var full = Math.PI * radius * radius * d.height / 3;
+        return shape === "half" ? full / 2 : full;
+      }
+      var W = d.width, H = d.height, L = d.length;
+      if (L >= W) return (W * H / 2) * (L - W / 3);
+      return (L * W * H) / 3;
+    },
+
+    compaction: function (field, max) {
+      if (!(max > 0) || !Number.isFinite(field)) return null;
+      return (field / max) * 100;
+    },
+
+    truckCycle: function (o) {
+      if (!(o.speed > 0)) return null;
+      var travelMin = (o.distance / o.speed) * 2 * 60;
+      var cycleMin = travelMin + (Number(o.fixedMin) || 0);
+      var productiveMin = (Number(o.hours) || 0) * 60 * ((Number(o.efficiencyPct) || 0) / 100);
+      var loadsPerTruck = cycleMin > 0 ? Math.floor(productiveMin / cycleMin + 1e-9) : 0;
+      return {
+        travelMin: travelMin,
+        cycleMin: cycleMin,
+        productiveMin: productiveMin,
+        loadsPerTruck: loadsPerTruck,
+        stalled: productiveMin > 0 && loadsPerTruck < 1
+      };
+    },
+
+    markup: function (direct, steps) {
+      var running = direct;
+      var lines = [{ key: "direct", label: "Direct cost", pct: null, amount: direct, subtotal: direct }];
+      (steps || []).forEach(function (step) {
+        var pct = Number(step.pct) || 0;
+        var amount = running * pct / 100;
+        running += amount;
+        lines.push({
+          key: step.key,
+          label: step.label || step.key,
+          pct: pct,
+          amount: amount,
+          subtotal: running
+        });
+      });
+      return { direct: direct, total: running, lines: lines };
+    },
+
+    shoringPlan: function (o) {
+      var depth = o.depthFt;
+      var egress = depth >= 4;
+      var serious = depth >= 5 || o.soil === "C" || !!o.surcharge || !!o.water;
+      var level = "monitor";
+      if (serious) level = "protect";
+      else if (egress || o.soil === "B") level = "caution";
+      return { level: level, egress: egress, serious: serious };
+    },
+
+    states: function (volume, from, swell, shrink) {
+      if (!(swell > 0) || !(shrink > 0) || !(volume > 0)) return null;
+      var bank = from === "loose" ? volume / swell : from === "compacted" ? volume / shrink : volume;
+      return { bank: bank, loose: bank * swell, compacted: bank * shrink, swell: swell, shrink: shrink };
+    }
+  };
+
+  var unitMode = "imperial";
+  var unitListeners = [];
+  var tableRegistry = [];
+
+  function labelFor(kind) {
+    var pair = LABELS[kind];
+    if (!pair) return "";
+    return unitMode === "imperial" ? pair[0] : pair[1];
+  }
+
+  function paintUnitLabels() {
+    document.querySelectorAll("[data-unit-text]").forEach(function (el) {
+      el.textContent = labelFor(el.getAttribute("data-unit-text"));
+    });
+    var imperialBtn = document.querySelector('[data-set-unit="imperial"]');
+    var metricBtn = document.querySelector('[data-set-unit="metric"]');
+    if (imperialBtn) imperialBtn.setAttribute("aria-pressed", unitMode === "imperial" ? "true" : "false");
+    if (metricBtn) metricBtn.setAttribute("aria-pressed", unitMode === "metric" ? "true" : "false");
+  }
+
+  function setUnit(next, opts) {
+    opts = opts || {};
+    var prev = unitMode;
+    if (next !== "imperial" && next !== "metric") next = "imperial";
+    if (prev !== next && opts.convert !== false) {
+      document.querySelectorAll("[data-unit-kind]").forEach(function (el) {
+        var n = num(el.value);
+        if (!Number.isFinite(n)) return;
+        var kind = el.getAttribute("data-unit-kind");
+        el.value = String(round(convert(n, kind, prev, next), DIGITS[kind] == null ? 2 : DIGITS[kind]));
+      });
+      tableRegistry.forEach(function (t) { t.convert(prev, next); });
+    }
+    unitMode = next;
+    paintUnitLabels();
+    if (!opts.silent) unitListeners.forEach(function (fn) { fn(next, prev); });
+  }
+
+  function table(el, opts) {
+    var seed = (opts.seed && opts.seed.length) ? opts.seed : [blank()];
+    var data = seed.map(copyRow);
+
+    function normalize(r) {
+      var n = {};
+      opts.columns.forEach(function (c) {
+        var present = r && r[c.key] != null;
+        var raw = present ? r[c.key] : (c.value != null ? c.value : "");
+        if (c.type === "select" && (raw === "" || raw == null)) {
+          var o = (c.options && c.options[0]) || "";
+          raw = typeof o === "string" ? o : (o.value || "");
+        }
+        n[c.key] = raw == null ? "" : raw;
+      });
+      return n;
+    }
+    function blank() { return normalize({}); }
+    function copyRow(r) { return normalize(r); }
+    function seedRows() { return seed.map(copyRow); }
+
+    function render() {
+      el.classList.add("ltable");
+      el.setAttribute("data-table", opts.id);
+      el.innerHTML = data.map(function (row, i) {
+        var cells = opts.columns.map(function (c) {
+          var val = row[c.key] == null ? "" : row[c.key];
+          if (c.type === "select") {
+            var options = c.options.map(function (o) {
+              var value = typeof o === "string" ? o : o.value;
+              var label = typeof o === "string" ? o : o.label;
+              return '<option value="' + esc(value) + '"' + (String(value) === String(val) ? " selected" : "") + ">" + esc(label) + "</option>";
+            }).join("");
+            return '<label class="mini">' + esc(c.label) + '<select data-k="' + esc(c.key) + '" data-i="' + i + '">' + options + "</select></label>";
+          }
+          var step = c.step ? ' step="' + c.step + '"' : "";
+          var min = c.min != null ? ' min="' + c.min + '"' : "";
+          var mode = c.type === "number" ? ' inputmode="decimal"' : "";
+          return '<label class="mini">' + esc(c.label) + '<input data-k="' + esc(c.key) + '" data-i="' + i + '" type="' + (c.type || "text") + '"' + step + min + mode + ' value="' + esc(val) + '" placeholder="' + esc(c.placeholder || "") + '"></label>';
+        }).join("");
+        var amt = "";
+        if (opts.amount) {
+          var value = opts.amount(row);
+          var shown = opts.money === false ? fmt(value, opts.digits == null ? 2 : opts.digits) : money(value);
+          amt = '<div class="mini amt"><span>' + esc(opts.amountLabel || "Amount") + '</span><strong data-amt>' + esc(shown) + "</strong></div>";
+        }
+        return '<div class="lrow">' + cells + amt + '<button type="button" class="icon-x" data-del="' + i + '">Remove</button></div>';
+      }).join("") + '<button type="button" class="btn btn-ghost btn-add" data-add>' + esc(opts.addLabel || "Add row") + "</button>";
+
+      el.querySelectorAll("input, select").forEach(function (inp) {
+        inp.addEventListener("input", sync);
+        inp.addEventListener("change", sync);
+      });
+      el.querySelector("[data-add]").addEventListener("click", function () {
+        data.push(blank());
+        render();
+        emit();
+      });
+      el.querySelectorAll("[data-del]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          data.splice(Number(btn.getAttribute("data-del")), 1);
+          if (!data.length) data.push(blank());
+          render();
+          emit();
+        });
+      });
+    }
+
+    function sync(e) {
+      var i = Number(e.target.getAttribute("data-i"));
+      var k = e.target.getAttribute("data-k");
+      if (!data[i]) return;
+      data[i][k] = e.target.value;
+      if (opts.amount) {
+        var strong = e.target.closest(".lrow").querySelector("[data-amt]");
+        var value = opts.amount(data[i]);
+        strong.textContent = opts.money === false ? fmt(value, opts.digits == null ? 2 : opts.digits) : money(value);
+      }
+      emit();
+    }
+
+    var listeners = [];
+    function emit() { listeners.forEach(function (fn) { fn(); }); }
+
+    function rows() {
+      return data.map(function (r) {
+        var n = copyRow(r);
+        if (opts.amount) n.amount = opts.amount(r);
+        return n;
+      });
+    }
+    function setRows(next) {
+      data = (next && next.length ? next : seedRows()).map(copyRow);
+      render();
+    }
+    function convertUnits(from, to) {
+      data.forEach(function (r) {
+        opts.columns.forEach(function (c) {
+          if (!c.unitKind) return;
+          var n = num(r[c.key]);
+          if (!Number.isFinite(n)) return;
+          r[c.key] = String(round(convert(n, c.unitKind, from, to), DIGITS[c.unitKind] == null ? 2 : DIGITS[c.unitKind]));
+        });
+      });
+      render();
+    }
+
+    render();
+    var api = {
+      id: opts.id,
+      rows: rows,
+      setRows: setRows,
+      seedRows: seedRows,
+      convert: convertUnits,
+      onChange: function (fn) { listeners.push(fn); }
+    };
+    tableRegistry.push(api);
+    return api;
+  }
+
+  function store(key) {
+    var full = "tea3:" + key;
+    var tables = [];
+    function read() {
+      try { return JSON.parse(localStorage.getItem(full) || "{}"); }
+      catch (e) { return {}; }
+    }
+    function write() {
+      var data = {
+        unit: unitMode,
+        fields: {},
+        tables: {}
+      };
+      document.querySelectorAll("[data-save]").forEach(function (el) {
+        if (!el.id) return;
+        data.fields[el.id] = el.type === "checkbox" ? el.checked : el.value;
+      });
+      tables.forEach(function (t) { data.tables[t.id] = t.rows().map(function (r) {
+        var c = {};
+        Object.keys(r).forEach(function (k) { if (k !== "amount") c[k] = r[k]; });
+        return c;
+      }); });
+      try { localStorage.setItem(full, JSON.stringify(data)); } catch (e) {}
+    }
+    function restore() {
+      var data = read();
+      if (data.unit) setUnit(data.unit, { convert: false, silent: true });
+      if (data.fields) {
+        Object.keys(data.fields).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === "checkbox") el.checked = !!data.fields[id];
+          else el.value = data.fields[id];
+        });
+      }
+      if (data.tables) {
+        tables.forEach(function (t) {
+          if (data.tables[t.id] && data.tables[t.id].length) t.setRows(data.tables[t.id]);
+        });
+      }
+    }
+    function bind() {
+      document.addEventListener("input", function (e) {
+        if (e.target.matches("[data-save], .ltable input, .ltable select")) write();
+      });
+      document.addEventListener("change", function (e) {
+        if (e.target.matches("[data-save], .ltable input, .ltable select")) write();
+      });
+    }
+    function clear() {
+      try { localStorage.removeItem(full); } catch (e) {}
+    }
+    return {
+      bind: bind,
+      restore: restore,
+      write: write,
+      clear: clear,
+      attach: function (t) { tables.push(t); }
+    };
+  }
+
+  function fillStats(el, stats) {
+    el.innerHTML = stats.map(function (s) {
+      return "<div class=\"stat\"><b>" + esc(s.value) + "</b><span>" + esc(s.label) + "</span>" +
+        (s.sub ? "<em>" + esc(s.sub) + "</em>" : "") + "</div>";
+    }).join("");
+  }
+
+  function fillSheet(el, sheet) {
+    if (!sheet) { el.innerHTML = ""; return; }
+    var last = sheet.columns.length - 1;
+    var head = "<tr>" + sheet.columns.map(function (c, i) {
+      return "<th" + (i === last ? ' class="num"' : "") + ">" + esc(c) + "</th>";
+    }).join("") + "</tr>";
+    var body = sheet.rows.map(function (r) {
+      return "<tr>" + r.map(function (c, i) {
+        return "<td" + (i === last ? ' class="num"' : "") + ">" + esc(c) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var totals = (sheet.totals || []).map(function (t) {
+      return "<tr class=\"total\"><td>" + esc(t[0]) + "</td><td class=\"num\" colspan=\"" + (sheet.columns.length - 1) + "\">" + esc(t[1]) + "</td></tr>";
+    }).join("");
+    el.innerHTML = '<div class="sheet"><table><thead>' + head + "</thead><tbody>" + body + totals + "</tbody></table></div>";
+  }
+
+  function fillList(el, items) {
+    el.innerHTML = items.map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("");
+  }
+
+  function banner(el, level, title, text) {
+    el.className = "banner " + level;
+    el.hidden = false;
+    el.innerHTML = "<strong>" + esc(title) + "</strong>" + (text ? "<p>" + esc(text) + "</p>" : "");
+  }
+
+  function showError(el, message) {
+    if (!el) return;
+    if (!message) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = message;
+  }
+
+  function csv(filename, rows) {
+    var text = rows.map(function (r) {
+      return r.map(function (cell) {
+        var s = String(cell == null ? "" : cell);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(",");
+    }).join("\n");
+    var blob = new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  function printReport(opts) {
+    var rootEl = document.getElementById("tea-print");
+    if (!rootEl) return;
+    var meta = (opts.meta || []).map(function (pair) {
+      return "<div><strong>" + esc(pair[0]) + ":</strong> " + esc(pair[1] || "—") + "</div>";
+    }).join("");
+    var tables = (opts.tables || []).map(function (t) {
+      var last = t.columns.length - 1;
+      var head = "<tr>" + t.columns.map(function (c, i) {
+        return "<th" + (i === last ? ' class="num"' : "") + ">" + esc(c) + "</th>";
+      }).join("") + "</tr>";
+      var body = t.rows.map(function (r) {
+        return "<tr>" + r.map(function (c, i) {
+          return "<td" + (i === last ? ' class="num"' : "") + ">" + esc(c) + "</td>";
+        }).join("") + "</tr>";
+      }).join("");
+      return "<h3>" + esc(t.title || "") + "</h3><table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+    }).join("");
+    var totals = (opts.totals || []).map(function (t) {
+      return "<tr><td>" + esc(t[0]) + "</td><td class=\"num\">" + esc(t[1]) + "</td></tr>";
+    }).join("");
+    var notes = (opts.notes || []).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
+    rootEl.innerHTML =
+      '<div class="bar"></div>' +
+      '<div class="brandline">The Excavation Academy · Field Tools</div>' +
+      "<h2>" + esc(opts.title) + "</h2>" +
+      (opts.subtitle ? "<p>" + esc(opts.subtitle) + "</p>" : "") +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:8px 0 12px;">' + meta + "</div>" +
+      tables +
+      (totals ? '<table style="margin-top:8px;"><tbody>' + totals + "</tbody></table>" : "") +
+      (notes ? "<ul>" + notes + "</ul>" : "") +
+      '<p style="margin-top:14px;font-size:11px;">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or dig. Call 811 or your local one-call before you dig.</p>';
+    window.print();
+  }
+
+  function toast(msg) {
+    var t = document.getElementById("tea-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "tea-toast";
+      t.className = "toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+  function nval(id) { return num(val(id)); }
+  function checked(id) { var el = document.getElementById(id); return !!(el && el.checked); }
+
+  function applyTheme(mode) {
+    document.body.classList.toggle("light", mode === "light");
+    try { localStorage.setItem("tea-theme", mode); } catch (e) {}
+    var btn = document.querySelector("[data-theme]");
+    if (btn) btn.textContent = mode === "light" ? "Dark" : "Light";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", mode === "light" ? "#e8edf2" : "#12161c");
+  }
+
+  function mount() {
+    if (!document.body) return;
+    var saved = "dark";
+    try { saved = localStorage.getItem("tea-theme") || "dark"; } catch (e) {}
+    applyTheme(saved === "light" ? "light" : "dark");
+    var themeBtn = document.querySelector("[data-theme]");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", function () {
+        applyTheme(document.body.classList.contains("light") ? "dark" : "light");
+      });
+    }
+    document.querySelectorAll("[data-set-unit]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setUnit(btn.getAttribute("data-set-unit"), { convert: true });
+        try { document.dispatchEvent(new CustomEvent("tea-unit")); } catch (e) {}
+      });
+    });
+    paintUnitLabels();
+    var search = document.getElementById("tool-search");
+    if (search) {
+      var cards = Array.prototype.slice.call(document.querySelectorAll("[data-tool-card]"));
+      var groups = Array.prototype.slice.call(document.querySelectorAll("[data-tool-group]"));
+      var count = document.getElementById("tool-count");
+      var empty = document.getElementById("tool-empty");
+      function isFieldTool(card) {
+        return (card.getAttribute("href") || "").indexOf("http") !== 0;
+      }
+      function applySearch() {
+        var q = search.value.trim().toLowerCase();
+        cards.forEach(function (card) {
+          var hay = (card.getAttribute("data-search") || "").toLowerCase();
+          card.hidden = !!(q && hay.indexOf(q) === -1);
+        });
+        groups.forEach(function (g) {
+          var visible = Array.prototype.some.call(g.querySelectorAll("[data-tool-card]"), function (c) { return !c.hidden; });
+          g.hidden = !visible;
+        });
+        var n = cards.filter(function (c) { return isFieldTool(c) && !c.hidden; }).length;
+        if (count) count.textContent = String(n);
+        if (empty) empty.hidden = cards.some(function (c) { return !c.hidden; });
+      }
+      search.addEventListener("input", applySearch);
+      applySearch();
+    }
+  }
+
+  function unitWord() { return labelFor("volume"); }
+  function lengthWord() { return labelFor("length"); }
+
+  root.TEA = {
+    num: num,
+    round: round,
+    fmt: fmt,
+    money: money,
+    esc: esc,
+    formulas: formulas,
+    convert: convert,
+    table: table,
+    store: store,
+    fillStats: fillStats,
+    fillSheet: fillSheet,
+    fillList: fillList,
+    banner: banner,
+    showError: showError,
+    csv: csv,
+    printReport: printReport,
+    toast: toast,
+    val: val,
+    nval: nval,
+    checked: checked,
+    setUnit: setUnit,
+    unit: function () { return unitMode; },
+    label: labelFor,
+    onUnit: function (fn) { unitListeners.push(fn); },
+    mount: mount,
+    loadsFor: loadsFor
+  };
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+    else mount();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
