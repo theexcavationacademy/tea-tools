@@ -2,330 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Excavation Tools — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root {
-  --orange:#E8650A; --bg:#f5f3ee; --header-bg:#ffffff; --card:#ffffff;
-  --border:#ddd9d0; --text:#1a1a1a; --muted:#6b6560;
-  --tab-inactive:#eceae4; --tag-new-bg:rgba(46,204,113,0.15); --tag-new:#1e8449;
-  --tag-pm-bg:rgba(52,152,219,0.12); --tag-pm:#2471a3;
-  --footer-bg:#f0ede6;
-}
-body.dark {
-  --bg:#0a0a0a; --header-bg:#111111; --card:#141414; --border:#2a2a2a;
-  --text:#e0e0e0; --muted:#666666; --tab-inactive:#1a1a1a;
-  --tag-new-bg:rgba(46,204,113,0.12); --tag-new:#2ecc71;
-  --tag-pm-bg:rgba(52,152,219,0.1); --tag-pm:#3498db;
-  --footer-bg:#080808;
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;transition:background .2s,color .2s;}
-.header{background:var(--header-bg);border-bottom:3px solid var(--orange);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
-.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--orange);letter-spacing:3px;}
-.header-right{display:flex;align-items:center;gap:12px;}
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.join-btn{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;text-decoration:none;border:1px solid var(--orange);padding:8px 16px;transition:background .2s;}
-.join-btn:hover{background:var(--orange);color:#fff;}
-.hero{padding:56px 32px 40px;max-width:960px;margin:0 auto;}
-.hero-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;color:var(--orange);text-transform:uppercase;margin-bottom:14px;}
-.hero-title{font-family:'Bebas Neue',sans-serif;font-size:68px;line-height:.95;letter-spacing:2px;margin-bottom:18px;}
-.hero-title span{color:var(--orange);}
-.hero-sub{font-family:'Barlow',sans-serif;font-size:17px;color:var(--muted);line-height:1.6;max-width:600px;}
-.hero-sub strong{color:var(--text);}
-.tabs-wrap{max-width:960px;margin:0 auto;padding:0 32px;}
-.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:32px;}
-.tab{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;padding:14px 28px;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .2s,border-color .2s;}
-.tab.active{color:var(--orange);border-bottom-color:var(--orange);}
-.tab-badge{font-family:'Barlow Condensed',sans-serif;font-size:12px;background:var(--tab-inactive);color:var(--muted);padding:2px 8px;margin-left:8px;border-radius:2px;vertical-align:middle;transition:background .2s,color .2s;}
-.tab.active .tab-badge{background:rgba(232,101,10,.15);color:var(--orange);}
-.tab-section{display:none;}
-.tab-section.active{display:block;}
-.sec-div{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:20px;grid-column:1/-1;margin-top:4px;}
-.tools-grid{max-width:960px;margin:0 auto;padding:0 32px 64px;display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-.tool-card{background:var(--card);border:1px solid var(--border);padding:26px;text-decoration:none;color:var(--text);display:block;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
-.tool-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--orange);transform:scaleY(0);transform-origin:top;transition:transform .2s;}
-.tool-card:hover{border-color:rgba(232,101,10,.4);transform:translateY(-2px);}
-.tool-card:hover::before{transform:scaleY(1);}
-.tool-card.soon{opacity:.45;pointer-events:none;}
-.tool-num{font-family:'Bebas Neue',sans-serif;font-size:44px;color:rgba(232,101,10,.12);line-height:1;position:absolute;top:14px;right:18px;}
-.tool-icon{font-size:28px;margin-bottom:10px;}
-.tool-name{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;margin-bottom:8px;}
-.tool-desc{font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted);line-height:1.4;margin-bottom:14px;}
-.tool-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
-.tag{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;}
-.tag-use{color:var(--orange);}
-.tag-new{background:var(--tag-new-bg);color:var(--tag-new);}
-.tag-pm{background:var(--tag-pm-bg);color:var(--tag-pm);}
-.tag-soon{background:var(--tab-inactive);color:var(--muted);}
-.sec-pro{color:var(--orange);border-bottom-color:rgba(232,101,10,.45);margin-top:22px;}
-.tool-card.pro{border-color:rgba(232,101,10,.45);background:linear-gradient(135deg,var(--card) 60%,rgba(232,101,10,.07));}
-.tool-card.pro::before{transform:scaleY(1);}
-.tool-card.pro .tool-num{color:rgba(232,101,10,.28);}
-.lock{font-size:15px;vertical-align:middle;margin-left:4px;}
-.tag-pro{background:var(--orange);color:#fff;font-weight:700;}
-.pro-note{grid-column:1/-1;font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--muted);letter-spacing:.5px;padding:4px 2px 0;}
-.pro-note strong{color:var(--text);}
-.install-btn{display:none;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;color:#fff;background:var(--orange);text-transform:uppercase;border:1px solid var(--orange);padding:8px 14px;cursor:pointer;}
-.install-btn.show{display:inline-block;}
-.tool-arrow{position:absolute;bottom:18px;right:18px;font-size:16px;color:rgba(232,101,10,.3);transition:color .2s;}
-.tool-card:hover .tool-arrow{color:var(--orange);}
-.cta-section{border-top:2px solid rgba(232,101,10,.25);border-bottom:2px solid rgba(232,101,10,.25);padding:48px 32px;text-align:center;}
-.cta-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:4px;color:var(--orange);text-transform:uppercase;margin-bottom:14px;}
-.cta-title{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px;margin-bottom:14px;}
-.cta-sub{font-family:'Barlow',sans-serif;font-size:16px;color:var(--muted);max-width:520px;margin:0 auto 28px;line-height:1.6;}
-.cta-btn{display:inline-block;background:var(--orange);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;padding:16px 44px;text-decoration:none;}
-.cta-btn:hover{background:#d45a08;}
-.cta-note{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted);margin-top:14px;letter-spacing:1px;}
-.footer{background:var(--footer-bg);border-top:1px solid var(--border);padding:18px 32px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted);letter-spacing:1px;}
-@media(max-width:640px){
-  .tools-grid{grid-template-columns:1fr;padding:0 20px 40px;}
-  .tabs-wrap{padding:0 20px;}
-  .hero{padding:36px 20px 28px;}
-  .hero-title{font-size:44px;}
-  .tab{font-size:16px;padding:12px 16px;}
-  .header{padding:14px 20px;}
-  .join-btn{display:none;}
-}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Tools — T.E.A. Field Tools</title>
+<meta name="description" content="Estimating and field tools for civil excavation crews in Canada and the United States.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div class="header-right">
-    <button class="install-btn" id="installBtn">&#11015; Install App</button>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button>
-    <a class="join-btn" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">Join Free &#8594;</a>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
   </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Field tools</p><h1>Tools for the people on site</h1><p class="lede">Built by <strong>Cody Padgett</strong>, a civil excavation superintendent. <strong>26 years in construction, 18 years running crews.</strong> Estimating sheets for the office and quick checks for the field, in Canada and the United States.</p>
+<div class="search-wrap">
+  <label class="field">Search<input id="tool-search" type="search" placeholder="Search by name or job, like trench, haul, bid"></label>
+  <p class="search-meta"><span id="tool-count">18</span> tools</p>
 </div>
-
-<div class="hero">
-  <div class="hero-label">&#8212; Field &amp; Office Tools</div>
-  <div class="hero-title">TOOLS BUILT FOR<br>THE PEOPLE <span>ON SITE.</span></div>
-  <div class="hero-sub">Built from <strong>25 years in construction and 17 years as a civil excavation superintendent.</strong> Quick calculations for the field. Estimating tools for the office. No fluff. <strong>Install it as an app</strong> and every tool works with no signal.</div>
-</div>
-
-<div class="tabs-wrap">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('field',this)">FIELD TOOLS <span class="tab-badge">16</span></button>
-    <button class="tab" onclick="switchTab('pm',this)">PROJECT MANAGEMENT <span class="tab-badge">5</span></button>
+<p id="tool-empty" class="empty panel" hidden>Nothing matches that search.</p>
+<section class="group" data-tool-group><div class="group-head"><h2>Estimating and bidding</h2><span>4</span></div><div class="cards"><a class="tool-card" href="tea-tool-bid-summary.html" data-tool-card data-search="bid summary roll pay items, overhead, profit, contingency, and bond into a final number. estimating"><svg viewBox="0 0 24 24"><path d="M8 3h6l4 4v14H8z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg><h3>Bid summary</h3><p>Roll pay items, overhead, profit, contingency, and bond into a final number.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-unit-price.html" data-tool-card data-search="unit price build one unit price from labour, equipment, material, waste, and markup. estimating"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="8"/></svg><h3>Unit price</h3><p>Build one unit price from labour, equipment, material, waste, and markup.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-change-order.html" data-tool-card data-search="change order price extra work with labour, machines, material, delay, and markup. estimating"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><h3>Change order</h3><p>Price extra work with labour, machines, material, delay, and markup.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-crew-cost.html" data-tool-card data-search="crew cost daily burn, a week, and a project total for people, machines, and material. estimating"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M4 19c1-3 2.5-4 4-4s3 1 4 4M12 19c1-3 2.5-4 4-4s3 1 4 4"/></svg><h3>Crew cost</h3><p>Daily burn, a week, and a project total for people, machines, and material.</p><span class="go">Open</span></a></div></section><section class="group" data-tool-group><div class="group-head"><h2>Earthwork and volumes</h2><span>7</span></div><div class="cards"><a class="tool-card" href="tea-tool-cut-fill.html" data-tool-card data-search="cut and fill bank, loose, and compacted volume with swell, shrink, and haul. earthwork"><svg viewBox="0 0 24 24"><path d="M3 16l6-8 4 4 8-6"/><path d="M3 20h18"/></svg><h3>Cut and fill</h3><p>Bank, loose, and compacted volume with swell, shrink, and haul.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-basement-excavation.html" data-tool-card data-search="basement excavation sloped or vertical pit volume, swell, and truck loads. earthwork"><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6v9H4z"/><path d="M9 19v-5h6v5"/></svg><h3>Basement excavation</h3><p>Sloped or vertical pit volume, swell, and truck loads.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-lot-grading.html" data-tool-card data-search="lot grading balance cut and fill on a lot and count the import or export. earthwork"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg><h3>Lot grading</h3><p>Balance cut and fill on a lot and count the import or export.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-land-clearing.html" data-tool-card data-search="land clearing trees, debris, loads, tip fees, and a clearing crew. earthwork"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 13l-4 3M12 10l4 3"/><circle cx="12" cy="7" r="3"/></svg><h3>Land clearing</h3><p>Trees, debris, loads, tip fees, and a clearing crew.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-swell-shrink.html" data-tool-card data-search="swell and shrink turn bank, loose, and compacted volume into each other. earthwork"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><h3>Swell and shrink</h3><p>Turn bank, loose, and compacted volume into each other.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-stockpile-volume.html" data-tool-card data-search="stockpile cone, half-cone, or windrow volume, weight, and loads. earthwork"><svg viewBox="0 0 24 24"><path d="M3 19h18L12 5z"/></svg><h3>Stockpile</h3><p>Cone, half-cone, or windrow volume, weight, and loads.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-truck-load.html" data-tool-card data-search="truck loads cycle time, loads per day, fleet days, and haul cost. earthwork haul"><svg viewBox="0 0 24 24"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><h3>Truck loads</h3><p>Cycle time, loads per day, fleet days, and haul cost.</p><span class="go">Open</span></a></div></section><section class="group" data-tool-group><div class="group-head"><h2>Pipe and utilities</h2><span>3</span></div><div class="cards"><a class="tool-card" href="tea-tool-pipe-slope.html" data-tool-card data-search="pipe slope percent grade, fall, and a run sheet you can check against your minimums. pipe"><svg viewBox="0 0 24 24"><path d="M3 15c4-8 14-8 18 0"/><path d="M4 18h16"/></svg><h3>Pipe slope</h3><p>Percent grade, fall, and a run sheet you can check against your minimums.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-bedding.html" data-tool-card data-search="pipe bedding bedding and haunch quantities with waste and weight. pipe"><svg viewBox="0 0 24 24"><path d="M3 16h18M5 16V9h6v7M14 16v-4h5v4"/></svg><h3>Pipe bedding</h3><p>Bedding and haunch quantities with waste and weight.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-trench-volume.html" data-tool-card data-search="trench volume excavation, bedding, backfill, spoil, and cost per length. pipe trench"><svg viewBox="0 0 24 24"><path d="M4 7l4 11h8l4-11"/><path d="M8 12h8"/></svg><h3>Trench volume</h3><p>Excavation, bedding, backfill, spoil, and cost per length.</p><span class="go">Open</span></a></div></section><section class="group" data-tool-group><div class="group-head"><h2>Site and safety</h2><span>2</span></div><div class="cards"><a class="tool-card" href="tea-tool-shoring.html" data-tool-card data-search="trench shoring a planning flag for depth, soil, water, and surcharge before entry. safety"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 8-4.5-.5-8-3-8-8V7z"/></svg><h3>Trench shoring</h3><p>A planning flag for depth, soil, water, and surcharge before entry.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-tool-compaction.html" data-tool-card data-search="compaction field density against proctor, lift by lift. safety test"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg><h3>Compaction</h3><p>Field density against Proctor, lift by lift.</p><span class="go">Open</span></a></div></section><section class="group" data-tool-group><div class="group-head"><h2>Field admin</h2><span>2</span></div><div class="cards"><a class="tool-card" href="tea-tool-daily-log.html" data-tool-card data-search="daily log crew, equipment, work, and a printable day record. admin"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><h3>Daily log</h3><p>Crew, equipment, work, and a printable day record.</p><span class="go">Open</span></a>
+<a class="tool-card" href="tea-haul-tracker.html" data-tool-card data-search="haul tracker live truck arrival cycle late office summary haul admin"><svg viewBox="0 0 24 24"><path d="M4 18V6h10v12M14 10h4l2 3v5h-6"/><path d="M7 18h.01M17 18h.01"/></svg><h3>Haul tracker</h3><p>Tap a truck when it arrives. The office view totals the day.</p><span class="go">Open</span></a></div></section>
+<section class="group" data-tool-group>
+  <div class="group-head"><h2>Academy tools</h2></div>
+  <div class="cards">
+    <a class="tool-card pro-card" data-tool-card data-search="cut fill pro academy membership" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener"><h3>Cut and fill, Academy</h3><p>Several areas on one job, saved jobs, and a quote sheet. It lives in the Academy membership on Skool.</p><span class="go">Open on Skool</span></a>
+    <a class="tool-card pro-card" data-tool-card data-search="pipe slope pro academy membership" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener"><h3>Pipe slope, Academy</h3><p>Manhole-to-manhole runs, a profile, and a printable grade sheet inside the membership.</p><span class="go">Open on Skool</span></a>
   </div>
-</div>
-
-<!-- FIELD TOOLS TAB -->
-<div class="tab-section active" id="tab-field">
-  <div class="tools-grid">
-    <div class="sec-div">CORE FIELD CALCULATORS &#8212; 01 TO 08</div>
-
-    <a class="tool-card" href="tea-tool-pipe-slope.html">
-      <div class="tool-num">01</div><div class="tool-icon">&#128208;</div>
-      <div class="tool-name">PIPE SLOPE &amp; GRADE CALCULATOR</div>
-      <div class="tool-desc">Calculate slope from elevations, verify minimum grades, and convert between %, mm/m, and fall distances.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Pipe Layers &middot; Grade Men</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-cut-fill.html">
-      <div class="tool-num">02</div><div class="tool-icon">&#9968;</div>
-      <div class="tool-name">CUT &amp; FILL ESTIMATOR</div>
-      <div class="tool-desc">Estimate excavation volumes, swell factors, compacted backfill quantities, and surplus material.</div>
-      <div class="tool-tags"><span class="tag tag-use">Supers &middot; Estimators &middot; Foremen</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-truck-load.html">
-      <div class="tool-num">03</div><div class="tool-icon">&#128665;</div>
-      <div class="tool-name">TRUCK LOAD CALCULATOR</div>
-      <div class="tool-desc">Total loads, cycle times, loads per truck per day, and fleet size needed to hit your schedule.</div>
-      <div class="tool-tags"><span class="tag tag-use">Supers &middot; Foremen &middot; Owners</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-compaction.html">
-      <div class="tool-num">04</div><div class="tool-icon">&#10003;</div>
-      <div class="tool-name">COMPACTION TEST CHECKER</div>
-      <div class="tool-desc">Instant pass/fail verdict from field density vs. Proctor maximum. Know before the inspector tells you.</div>
-      <div class="tool-tags"><span class="tag tag-use">Grade Men &middot; Foremen &middot; QC Techs</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-shoring.html">
-      <div class="tool-num">05</div><div class="tool-icon">&#9888;</div>
-      <div class="tool-name">TRENCH SHORING CHECKER</div>
-      <div class="tool-desc">Shoring requirements based on trench depth, soil classification, and site conditions. OSHA-based.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Supers &middot; Safety Leads</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-bedding.html">
-      <div class="tool-num">06</div><div class="tool-icon">&#128295;</div>
-      <div class="tool-name">PIPE BEDDING ESTIMATOR</div>
-      <div class="tool-desc">Bedding, haunching, and initial backfill granular quantities by pipe size, trench width, and run length.</div>
-      <div class="tool-tags"><span class="tag tag-use">Pipe Layers &middot; Foremen &middot; Estimators</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-daily-log.html">
-      <div class="tool-num">07</div><div class="tool-icon">&#128203;</div>
-      <div class="tool-name">DAILY FIELD LOG GENERATOR</div>
-      <div class="tool-desc">Generate a professional daily site log in seconds. Fill in, generate, print or save as PDF.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Supers &middot; Owners</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-crew-cost.html">
-      <div class="tool-num">08</div><div class="tool-icon">&#128176;</div>
-      <div class="tool-name">CREW COST CALCULATOR</div>
-      <div class="tool-desc">Daily burn rate, weekly cost, and project labour budget with burden and overhead included.</div>
-      <div class="tool-tags"><span class="tag tag-use">Owners &middot; Supers &middot; Estimators</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-
-    <div class="sec-div">ESTIMATING TOOLS &#8212; 09 TO 16</div>
-
-    <a class="tool-card" href="tea-tool-basement-excavation.html">
-      <div class="tool-num">09</div><div class="tool-icon">&#127959;</div>
-      <div class="tool-name">BASEMENT EXCAVATION CALCULATOR</div>
-      <div class="tool-desc">Pit dimensions, gross excavation volume, haul loads, and swell for building basement and foundation digs.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Estimators</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-lot-grading.html">
-      <div class="tool-num">10</div><div class="tool-icon">&#128207;</div>
-      <div class="tool-name">LOT GRADING ESTIMATOR</div>
-      <div class="tool-desc">Cut/fill volumes for residential and commercial lot prep. Import/export balance and haul loads.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Estimators</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-land-clearing.html">
-      <div class="tool-num">11</div><div class="tool-icon">&#127794;</div>
-      <div class="tool-name">LAND CLEARING ESTIMATOR</div>
-      <div class="tool-desc">Acreage, tree and stump count estimates, debris volume, disposal loads, and optional tip cost.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Estimators</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-swell-shrink.html">
-      <div class="tool-num">12</div><div class="tool-icon">&#8644;</div>
-      <div class="tool-name">SWELL &amp; SHRINK CONVERTER</div>
-      <div class="tool-desc">Convert between Bank, Loose, and Compacted cubic yards for any material. All three states shown at once.</div>
-      <div class="tool-tags"><span class="tag tag-use">Estimators &middot; Foremen &middot; Supers</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-stockpile-volume.html">
-      <div class="tool-num">13</div><div class="tool-icon">&#9968;</div>
-      <div class="tool-name">STOCKPILE VOLUME ESTIMATOR</div>
-      <div class="tool-desc">Estimate material volume in a cone or windrow stockpile from height and base measurements.</div>
-      <div class="tool-tags"><span class="tag tag-use">Foremen &middot; Supers &middot; Estimators</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-trench-volume.html">
-      <div class="tool-num">14</div><div class="tool-icon">&#128295;</div>
-      <div class="tool-name">TRENCH VOLUME &amp; COST PER LF</div>
-      <div class="tool-desc">Full trench cost per linear foot: excavation, bedding, backfill, and spoil haul all in one calculation.</div>
-      <div class="tool-tags"><span class="tag tag-use">Estimators &middot; Foremen</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card soon">
-      <div class="tool-num">15</div><div class="tool-icon">&#128167;</div>
-      <div class="tool-name">MANNING'S PIPE FLOW CHECKER</div>
-      <div class="tool-desc">Verify full-flow velocity and capacity for gravity pipe. Pass/fail on min and max velocity thresholds.</div>
-      <div class="tool-tags"><span class="tag tag-soon">COMING SOON</span></div>
-    </a>
-    <a class="tool-card soon">
-      <div class="tool-num">16</div><div class="tool-icon">&#9881;</div>
-      <div class="tool-name">EQUIPMENT PRODUCTION RATE</div>
-      <div class="tool-desc">Estimate BCY/day per machine type, days to complete a volume, and cost per CY at your hourly rate.</div>
-      <div class="tool-tags"><span class="tag tag-soon">COMING SOON</span></div>
-    </a>
-
-    <div class="sec-div sec-pro">ACADEMY PRO TOOLS &#8212; MEMBERS ONLY</div>
-
-    <a class="tool-card pro" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">
-      <div class="tool-num">P1</div><div class="tool-icon">&#9968;</div>
-      <div class="tool-name">CUT &amp; FILL PRO <span class="lock">&#128274;</span></div>
-      <div class="tool-desc">Multiple areas totalled into one job. Swell and shrink handled properly. Your truck size, your haul cycle. Save jobs by name and print a client-ready quote sheet.</div>
-      <div class="tool-tags"><span class="tag tag-pro">ACADEMY &middot; $49/MO</span><span class="tag tag-use">Owners &middot; Estimators</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card pro" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">
-      <div class="tool-num">P2</div><div class="tool-icon">&#128208;</div>
-      <div class="tool-name">PIPE SLOPE PRO <span class="lock">&#128274;</span></div>
-      <div class="tool-desc">Chain runs manhole to manhole. Real minimum-grade and velocity checks by pipe size. Red flag on any run that fails. Profile drawing, saved jobs, printable grade sheet.</div>
-      <div class="tool-tags"><span class="tag tag-pro">ACADEMY &middot; $49/MO</span><span class="tag tag-use">Foremen &middot; Supers</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <div class="pro-note">Pro tools are unlocked inside the Academy tier on Skool. Members find the links in the <strong>Pro Field Tools</strong> lesson. 7-day free trial.</div>
+</section>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
   </div>
-</div>
-
-<!-- PM TOOLS TAB -->
-<div class="tab-section" id="tab-pm">
-  <div class="tools-grid">
-    <div class="sec-div">PROJECT MANAGEMENT &amp; ESTIMATING</div>
-
-    <a class="tool-card" href="tea-tool-unit-price.html">
-      <div class="tool-num">PM1</div><div class="tool-icon">&#129518;</div>
-      <div class="tool-name">UNIT PRICE BUILDER</div>
-      <div class="tool-desc">Build a complete unit price from labour, equipment, material, and sub costs with overhead and profit applied.</div>
-      <div class="tool-tags"><span class="tag tag-pm">Estimators &middot; PMs</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-bid-summary.html">
-      <div class="tool-num">PM2</div><div class="tool-icon">&#128202;</div>
-      <div class="tool-name">BID SUMMARY &amp; MARKUP</div>
-      <div class="tool-desc">Compile bid totals by category, apply overhead, profit, and contingency to land on your final number.</div>
-      <div class="tool-tags"><span class="tag tag-pm">Estimators &middot; Owners</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card" href="tea-tool-change-order.html">
-      <div class="tool-num">PM3</div><div class="tool-icon">&#128221;</div>
-      <div class="tool-name">CHANGE ORDER CALCULATOR</div>
-      <div class="tool-desc">Calculate CO costs with labour, equipment, and material. Apply markup and generate a clean cost summary.</div>
-      <div class="tool-tags"><span class="tag tag-pm">PMs &middot; Supers &middot; Owners</span><span class="tag tag-new">NEW</span></div>
-      <div class="tool-arrow">&#8594;</div>
-    </a>
-    <a class="tool-card soon">
-      <div class="tool-num">PM4</div><div class="tool-icon">&#128203;</div>
-      <div class="tool-name">SUBCONTRACTOR QUOTE COMPARISON</div>
-      <div class="tool-desc">Compare up to 5 sub quotes on equal footing. Normalize scope, flag gaps, and select the right number.</div>
-      <div class="tool-tags"><span class="tag tag-soon">COMING SOON</span></div>
-    </a>
-    <a class="tool-card soon">
-      <div class="tool-num">PM5</div><div class="tool-icon">&#128200;</div>
-      <div class="tool-name">JOB COST vs. ESTIMATE TRACKER</div>
-      <div class="tool-desc">Track actual vs. budgeted costs by category. Flag overruns before they become a real problem.</div>
-      <div class="tool-tags"><span class="tag tag-soon">COMING SOON</span></div>
-    </a>
-  </div>
-</div>
-
-<div class="cta-section">
-  <div class="cta-label">&#8212; Want The Training Behind These Tools?</div>
-  <div class="cta-title">JOIN THE EXCAVATION ACADEMY FREE</div>
-  <div class="cta-sub">138 modules covering underground utilities to crew leadership. The first structured training system built specifically for civil excavation. Free to start.</div>
-  <a class="cta-btn" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE ON SKOOL</a>
-  <div class="cta-note">No credit card. No catch. Built by a career civil excavation superintendent.</div>
-</div>
-<div class="footer">&#169; The Excavation Academy &#8212; theexcavationacademy.com &#8212; All tools provided for field reference only. Always consult IFC drawings and local authority requirements.</div>
-
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function toggleTheme(){
-  document.body.classList.toggle('dark');
-  localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');
-  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';
-}
-(function(){document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
-(function(){var b=document.getElementById('installBtn');var dp=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;b.classList.add('show');});
-var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if(ios&&!standalone)b.classList.add('show');
-b.addEventListener('click',function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;b.classList.remove('show');});}else{alert(ios?'Tap the Share button at the bottom of Safari, then "Add to Home Screen".':'Open your browser menu (\u22EE) and tap "Add to Home screen" or "Install app".');}});
-window.addEventListener('appinstalled',function(){b.classList.remove('show');});})();
-function switchTab(name,btn){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('tab-'+name).classList.add('active');
-}
+/* search is handled by tea-tools.js */
 </script>
 </body>
 </html>

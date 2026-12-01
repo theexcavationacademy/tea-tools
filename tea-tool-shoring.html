@@ -2,155 +2,224 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trench Shoring Checker — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;--green:#27ae60;--red:#e74c3c;--yellow:#f39c12;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;--green:#27ae60;--red:#e74c3c;--yellow:#f39c12;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:860px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.field { margin-bottom:16px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:16px; padding:12px 14px; outline:none; transition:border-color 0.2s; }
-input:focus { border-color:var(--orange); }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; }
-.btn:hover { background:#d45a08; }
-.result-box { background:#111; border:1px solid var(--border); padding:20px; margin-bottom:16px; display:none; }
-.result-box.show { display:block; }
-.result-box.danger { border-color:var(--red); background:rgba(231,76,60,0.05); }
-.result-box.warning { border-color:var(--yellow); background:rgba(243,156,18,0.05); }
-.result-box.safe { border-color:var(--green); background:rgba(39,174,96,0.05); }
-.req-title { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; margin-bottom:12px; }
-.req-title.danger { color:var(--red); }
-.req-title.warning { color:var(--yellow); }
-.req-title.safe { color:var(--green); }
-.req-list { list-style:none; }
-.req-list li { font-family:'Barlow Condensed',sans-serif; font-size:15px; color:var(--text); padding:8px 0; border-bottom:1px solid #1e1e1e; display:flex; gap:10px; }
-.req-list li:last-child { border-bottom:none; }
-.req-list li::before { content:'→'; color:var(--orange); font-weight:700; }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); margin-top:12px; }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:640px){ .grid2{grid-template-columns:1fr;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trench Shoring Check — T.E.A. Field Tools</title>
+<meta name="description" content="A field planning flag for trench depth, soil, water, and surcharge, plus a protection allowance.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Site and safety</p><h1>Trench shoring</h1><p class="lede">A planning flag for the crew before anyone climbs in. It is not a shoring design and it is not a legal ruling. A competent person classifies the soil and decides what this trench needs.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">Trench</h2>
+      <div style="margin-bottom:10px">
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
 </div>
-<div class="container">
-  <div class="tool-title">TRENCH SHORING REQUIREMENT CHECKER</div>
-  <div class="tool-sub">Determine shoring requirements based on trench depth and soil type</div>
-
-  <div class="card">
-    <div class="card-title">TRENCH CONDITIONS</div>
-    <div class="grid2">
-      <div class="field"><label>Trench Depth (m)</label><input type="number" id="trenchDepth" placeholder="e.g. 2.4" step="0.1"></div>
-      <div class="field"><label>Trench Width (m)</label><input type="number" id="trenchWidth" placeholder="e.g. 1.2" step="0.1"></div>
-    </div>
-    <div class="grid2">
-      <div class="field"><label>Soil Classification</label>
-        <select id="soilClass">
-          <option value="A">Type A — Hard, compact clay (stable)</option>
-          <option value="B" selected>Type B — Medium clay, granular, fissured</option>
-          <option value="C">Type C — Loose sand, saturated, unstable</option>
-        </select>
-      </div>
-      <div class="field"><label>Surcharge / Nearby Traffic?</label>
-        <select id="surcharge">
-          <option value="no">No — Clear zone maintained</option>
-          <option value="yes">Yes — Equipment or traffic nearby</option>
-        </select>
-      </div>
-    </div>
-    <div class="field"><label>Water / Wet Conditions Present?</label>
-      <select id="water">
-        <option value="no">No</option>
-        <option value="yes">Yes — Water present or saturated soil</option>
-      </select>
-    </div>
-    <button class="btn" onclick="checkShoring()">CHECK SHORING REQUIREMENTS</button>
-  </div>
-
-  <div class="result-box" id="shoringResult">
-    <div class="req-title" id="s_title">—</div>
-    <ul class="req-list" id="s_list"></ul>
-    <div class="note" id="s_note">—</div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">Free tool from <span>The Excavation Academy</span> — excavation safety covered in full in Tier 1.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
 </div>
+      
+<div class="grid g2">
+  <label class="field">Project<input id="project" data-save type="text" placeholder="Project name"></label>
+  <label class="field">Client<input id="client" data-save type="text" placeholder="Client"></label>
+  <label class="field">Prepared by<input id="by" data-save type="text" placeholder="Your name"></label>
+  <label class="field">Date<input id="date" data-save type="date"></label>
+  <label class="field span2">Reference<input id="ref" data-save type="text" placeholder="Estimate or CO number"></label>
+</div>
+
+      <div class="grid g2">
+        <label class="field">Depth <span data-unit-text="length"></span><input id="depth" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
+        <label class="field">Bottom width <span data-unit-text="length"></span><input id="width" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
+        <label class="field">Soil, as the competent person calls it
+          <select id="soil" data-save>
+            <option value="A">Stable cohesive, field type A</option>
+            <option value="B" selected>Average, field type B</option>
+            <option value="C">Weak, filled, or saturated, field type C</option>
+          </select>
+        </label>
+        <label class="field">If you are sketching a slope, horizontal per 1 vertical
+          <select id="layback" data-save>
+            <option value="0">Not sloping, box or shore</option>
+            <option value="0.75">0.75 : 1</option>
+            <option value="1">1 : 1</option>
+            <option value="1.5">1.5 : 1</option>
+          </select>
+        </label>
+        <label class="field">Surcharge at the edge
+          <select id="surcharge" data-save>
+            <option value="no">No spoil pile, traffic, or foundation at the edge</option>
+            <option value="yes">Yes, something is loading the bank</option>
+          </select>
+        </label>
+        <label class="field">Water
+          <select id="water" data-save>
+            <option value="no">No water in the trench</option>
+            <option value="yes">Water, or the soil is soaked</option>
+          </select>
+        </label>
+      </div>
+      <p class="panel-note">The slope sketch only shows how much wider the top gets. It is not permission to open the trench that way.</p>
+    </section>
+    <section class="panel"><h2 class="panel-title">Protection allowance</h2>
+      <div class="grid g2">
+        <label class="field">Days the box or shore is on site<input id="days" data-save type="number" min="0" step="1" value="1"></label>
+        <label class="field">Box or shore, $ per day<input id="box" data-save type="number" min="0" step="1" placeholder="optional"></label>
+        <label class="field">Watch hours<input id="hours" data-save type="number" min="0" step="0.5" value="0"></label>
+        <label class="field">Watch, $ per hour<input id="rate" data-save type="number" min="0" step="0.01" placeholder="optional"></label>
+        <label class="field">Burden %<input id="burden" data-save type="number" min="0" step="0.1" value="30"></label>
+        <label class="field">Overhead %<input id="oh" data-save type="number" min="0" step="0.1" value="0"></label>
+        <label class="field">Profit %<input id="profit" data-save type="number" min="0" step="0.1" value="0"></label>
+        <label class="field">Contingency %<input id="cont" data-save type="number" min="0" step="0.1" value="0"></label>
+      </div>
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Check the trench</button>
+    </section>
+  </div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Planning flag</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
+  </div>
+</section>
+
+</div>
+<details class="how"><summary>How this is calculated</summary>
+<p>Depth is compared with 4 feet and 5 feet. Under 4 feet in stable soil, with no water and no surcharge, the flag is “monitor”. At 4 feet the flag says to plan a way in and out. At 5 feet, or in weak soil, or with water or a surcharge, the flag says to plan a protective system before entry. The old sheet used 1.2 m and 1.5 m and sent almost everything else, including a shallow average soil, to the danger message. Shallow average soil is now a caution, not an automatic danger.</p>
+<p>Top width, if you typed a slope, is bottom width + 2 × depth × that slope. The allowance is days × box rate, plus watch hours × rate × (1 + burden ÷ 100), then overhead, profit, and contingency. None of that is an engineered shoring design.</p>
+<p>Call 811 or your local one-call before you dig. Keep the spoil back from the edge. A common field rule of thumb is 2 feet. The competent person sets the real distance.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function checkShoring(){
-  const depth=parseFloat(document.getElementById('trenchDepth').value);
-  const width=parseFloat(document.getElementById('trenchWidth').value);
-  const soil=document.getElementById('soilClass').value;
-  const surcharge=document.getElementById('surcharge').value;
-  const water=document.getElementById('water').value;
-  if(isNaN(depth)||isNaN(width)){alert('Enter trench depth and width.');return;}
-  const r=document.getElementById('shoringResult');
-  const title=document.getElementById('s_title');
-  const list=document.getElementById('s_list');
-  const note=document.getElementById('s_note');
-  r.className='result-box show';
-  list.innerHTML='';
-  let items=[];
-  let cls='safe';
-  let titleText='';
-  const addItem=(txt)=>{ const li=document.createElement('li'); li.textContent=txt; list.appendChild(li); };
-  if(depth<1.2 && soil==='A' && surcharge==='no' && water==='no'){
-    cls='safe'; titleText='LOW RISK — MONITOR CONDITIONS';
-    items=['Depth under 1.2m in Type A soil — lower risk zone','Maintain safe entry/exit at all times','Competent person must assess soil and conditions before entry','Do not allow worker to stand directly under spoil pile','Conditions can change — re-assess if soil or weather changes'];
-  } else if(depth>=1.2 && depth<1.5 && soil!=='C' && surcharge==='no' && water==='no'){
-    cls='warning'; titleText='CAUTION — PROTECTIVE MEASURES REQUIRED';
-    items=['Depth exceeds 1.2m — protective system required','Sloping, shoring, or trench box required before worker entry','Competent person must classify soil and approve system','Keep spoil pile minimum 0.6m from trench edge','Daily inspection required by competent person','No worker entry without approved protection in place'];
-  } else {
-    cls='danger'; titleText='DANGER — FULL SHORING REQUIRED';
-    items=[];
-    if(depth>=1.5) items.push('Depth exceeds 1.5m — full protection system mandatory');
-    if(soil==='C') items.push('Type C soil — highest risk, cave-in risk is immediate');
-    if(surcharge==='yes') items.push('Surcharge present — additional lateral pressure on trench walls');
-    if(water==='yes') items.push('Water present — saturates soil, dramatically increases cave-in risk');
-    items.push('Trench box, hydraulic shoring, or engineered sloping/benching required');
-    items.push('Competent person must approve and inspect system before any entry');
-    items.push('Continuous monitoring required — remove workers immediately if conditions change');
-    items.push('NO WORKER ENTRY until protective system is in place and inspected');
-  }
-  r.classList.add(cls);
-  title.className='req-title '+cls;
-  title.textContent=titleText;
-  items.forEach(addItem);
-  note.textContent='This tool provides a general guide based on OSHA 29 CFR 1926 Subpart P principles. Always have a qualified Competent Person assess actual site conditions. Local OHS/WCB regulations may have additional requirements. These results do not replace a site-specific hazard assessment.';
+function uword() { return TEA.label("volume"); }
+function lword() { return TEA.label("length"); }
+function div() { return TEA.formulas.volDivisor(TEA.unit()); }
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
+  ];
+}
+function moneySteps(direct) {
+  return TEA.formulas.markup(direct, [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ]);
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else if (b) b.hidden = true;
 }
 
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var db = TEA.store("shoring");
+db.bind(); db.restore();
+function calc(force) {
+  var depth = TEA.nval("depth"), width = TEA.nval("width");
+  if (!(depth > 0) || !(width > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter the depth and the bottom width."); return; }
+  var depthFt = TEA.unit() === "imperial" ? depth : depth * 3.280839895;
+  var plan = TEA.formulas.shoringPlan({
+    depthFt: depthFt,
+    soil: TEA.val("soil"),
+    surcharge: TEA.val("surcharge") === "yes",
+    water: TEA.val("water") === "yes"
+  });
+  var slope = TEA.nval("layback") || 0;
+  var top = width + 2 * depth * slope;
+  var labour = (TEA.nval("hours") || 0) * (TEA.nval("rate") || 0) * (1 + (TEA.nval("burden") || 0) / 100);
+  var direct = (TEA.nval("days") || 0) * (TEA.nval("box") || 0) + labour;
+  var chain = moneySteps(direct);
+  var copy = {
+    monitor: ["pass", "Monitor", "Lower concern on the numbers you entered. A competent person still has to look at the soil before anyone enters."],
+    caution: ["warn", "Plan the way in and out", "Depth is in the range where crews plan access, or the soil is only average. Do not treat this as a pass to enter."],
+    protect: ["fail", "Plan protection before entry", "Depth, soil, water, or surcharge says to have a box, shore, or a slope the competent person accepts before anyone goes in."]
+  }[plan.level];
+  var rows = [
+    ["Depth", TEA.fmt(depth, 2) + " " + lword() + " (" + TEA.fmt(depthFt, 2) + " ft)"],
+    ["Bottom width", TEA.fmt(width, 2) + " " + lword()],
+    ["Top width from the slope you typed", slope ? TEA.fmt(top, 2) + " " + lword() : "No slope typed"],
+    ["Way in and out", plan.egress ? "Plan it" : "Still give people a way out"],
+    ["Protective system", plan.serious ? "Plan it before entry" : "Competent person decides"]
+  ];
+  if (direct > 0) chain.lines.forEach(function (line) { rows.push([line.pct == null ? line.label : line.label + " (" + line.pct + "%)", TEA.money(line.amount)]); });
+  publish({
+    banner: copy,
+    stats: [
+      { label: "Flag", value: plan.level === "protect" ? "Protect" : plan.level === "caution" ? "Caution" : "Monitor" },
+      { label: "Depth", value: TEA.fmt(depthFt, 1), sub: "feet" },
+      { label: "Top width", value: TEA.fmt(top, 1), sub: lword() },
+      { label: "Allowance", value: direct > 0 ? TEA.money(chain.total) : "—" }
+    ],
+    sheet: { columns: ["Item", "Planning note"], rows: rows, totals: direct > 0 ? [["Allowance", TEA.money(chain.total)]] : [] },
+    assume: [
+      "4 feet is the planning line for a way in and out. 5 feet is the planning line for a protective system.",
+      "Those lines are field planning flags. A competent person can be stricter.",
+      "The slope width is geometry only. It does not approve the cut.",
+      "Call 811 or your local one-call before you dig."
+    ],
+    print: { title: "Trench planning flag", meta: meta(), tables: [{ title: "Flag", columns: ["Item", "Planning note"], rows: rows }], notes: ["Not a shoring design. A competent person decides before entry."] },
+    csv: rows,
+    file: "TEA-shoring.csv"
+  });
+}
+
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

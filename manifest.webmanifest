@@ -1,14 +1,14 @@
 {
   "name": "T.E.A. Field Tools — The Excavation Academy",
   "short_name": "T.E.A. Tools",
-  "description": "Free field and office calculators for civil excavation. Pipe slope, cut and fill, compaction, truck loads, shoring. Works offline.",
+  "description": "Field and office calculators for civil excavation. Pipe slope, cut and fill, compaction, truck loads, shoring. Works offline.",
   "id": "/tea-tools/",
   "start_url": "/tea-tools/tea-tools-hub.html?source=pwa",
   "scope": "/tea-tools/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0a0a",
-  "theme_color": "#E8650A",
+  "background_color": "#12161c",
+  "theme_color": "#12161c",
   "lang": "en",
   "categories": ["utilities", "productivity", "business"],
   "icons": [

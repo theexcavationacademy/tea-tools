@@ -1,12 +1,13 @@
 // T.E.A. Field Tools — Service Worker
 // Caches every tool so the whole hub works offline once it has been opened online.
 // Bump CACHE_VERSION on any deploy so phones pick up the new files.
-const CACHE_VERSION = 'tea-tools-v2026-09-06a';
+const CACHE_VERSION = 'tea-tools-v2026-12-01a';
 const BASE = '/tea-tools/';
 
 const PRECACHE = [
   '', 'index.html', 'tea-tools-hub.html', 'manifest.webmanifest',
-  'tea-pwa.js', 'tea-icon-192.png', 'tea-icon-512.png', 'tea-icon-180.png',
+  'tea-tools.css', 'tea-tools.js', 'tea-pwa.js', 'tea-haul-tracker.html',
+  'tea-icon-192.png', 'tea-icon-512.png', 'tea-icon-180.png',
   // Field tools
   'tea-tool-pipe-slope.html', 'tea-tool-cut-fill.html', 'tea-tool-truck-load.html',
   'tea-tool-compaction.html', 'tea-tool-shoring.html', 'tea-tool-bedding.html',

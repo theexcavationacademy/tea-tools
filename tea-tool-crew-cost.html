@@ -2,189 +2,218 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crew Cost Calculator — The Excavation Academy</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
-:root{--orange:#E8650A;--bg:#f5f3ee;--header-bg:#fff;--card:#fff;--card-inner:#f0ede6;--border:#ddd9d0;--text:#1a1a1a;--muted:#6b6560;--input-bg:#f0ede6;--red:#e74c3c;}
-body.dark{--bg:#0a0a0a;--header-bg:#111;--card:#141414;--card-inner:#1a1a1a;--border:#2a2a2a;--text:#e0e0e0;--muted:#777;--input-bg:#1a1a1a;--red:#e74c3c;}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; min-height:100vh; }
-.header { background:var(--header-bg); border-bottom:3px solid var(--orange); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; }
-.logo { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); letter-spacing:3px; }
-.header-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.container { max-width:900px; margin:0 auto; padding:32px 20px; }
-.tool-title { font-family:'Bebas Neue',sans-serif; font-size:48px; color:var(--text); letter-spacing:2px; line-height:1; margin-bottom:6px; }
-.tool-sub { font-family:'Barlow Condensed',sans-serif; font-size:16px; color:var(--muted); letter-spacing:1px; margin-bottom:32px; text-transform:uppercase; }
-.card { background:var(--card); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.card-title { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--orange); letter-spacing:2px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px; }
-.crew-row { display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:12px; align-items:center; margin-bottom:12px; }
-.crew-header { display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:12px; margin-bottom:8px; }
-.crew-header span { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
-.field { margin-bottom:16px; }
-label { display:block; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-input, select { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Barlow',sans-serif; font-size:15px; padding:10px 12px; outline:none; transition:border-color 0.2s; }
-input:focus { border-color:var(--orange); }
-.add-btn { background:transparent; border:1px solid var(--orange); color:var(--orange); font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; padding:10px 20px; cursor:pointer; margin-bottom:16px; }
-.add-btn:hover { background:rgba(232,101,10,0.1); }
-.del-btn { background:transparent; border:1px solid #333; color:#555; font-size:18px; padding:8px 12px; cursor:pointer; line-height:1; }
-.del-btn:hover { border-color:var(--red); color:var(--red); }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.btn { width:100%; background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; padding:16px; border:none; cursor:pointer; margin-top:8px; }
-.btn:hover { background:#d45a08; }
-.results { display:none; }
-.results.show { display:block; }
-.big-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
-.big-item { text-align:center; padding:20px 8px; background:var(--card-inner); border:1px solid var(--border); }
-.big-val { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--orange); line-height:1; }
-.big-unit { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-top:4px; }
-.breakdown-table { width:100%; border-collapse:collapse; background:#111; border:1px solid var(--border); margin-bottom:16px; }
-.breakdown-table th { background:var(--card-inner); font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; color:var(--orange); text-transform:uppercase; padding:12px; text-align:left; }
-.breakdown-table td { padding:12px; border-bottom:1px solid #1e1e1e; font-family:'Barlow Condensed',sans-serif; font-size:14px; }
-.breakdown-table tr:last-child td { border-bottom:none; font-weight:700; color:#fff; background:#1a1a1a; }
-.note { font-size:13px; color:var(--muted); line-height:1.6; padding-top:12px; border-top:1px solid var(--border); margin-top:12px; }
-.cta-bar { background:linear-gradient(135deg,#1a0f00,#110a00); border:1px solid rgba(232,101,10,0.3); padding:24px; margin-top:24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.cta-text { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#fff; font-weight:600; }
-.cta-text span { color:var(--orange); }
-.cta-link { background:var(--orange); color:#fff; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; padding:12px 28px; text-decoration:none; white-space:nowrap; }
-@media(max-width:700px){ .crew-row,.crew-header{grid-template-columns:1fr 1fr; } .big-grid{grid-template-columns:1fr 1fr;} .cta-bar{flex-direction:column;} }
-
-.theme-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .2s,color .2s;}
-.theme-btn:hover{border-color:var(--orange);color:var(--orange);}
-.back-link{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;border:1px solid var(--border);padding:6px 12px;transition:color .2s,border-color .2s;margin-left:16px;}
-.back-link:hover{color:var(--orange);border-color:var(--orange);}
-body{transition:background .2s,color .2s;}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crew Cost — T.E.A. Field Tools</title>
+<meta name="description" content="Daily burn, weekly cost, and a project labour, equipment, and material budget.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E8650A">
-<script src="tea-pwa.js" defer></script>
 </head>
 <body>
-<script>(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');})()</script>
-<div class="header">
-  <div class="logo">THE EXCAVATION ACADEMY</div>
-  <div style="display:flex;align-items:center;gap:10px;"><a class="back-link" href="tea-tools-hub.html">&#8592; Hub</a><button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9790; DARK</button></div>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+<p class="kicker">Estimating and bidding</p><h1>Crew cost</h1><p class="lede">Daily burn for the people and the machines, then a project total with materials, overhead, profit, and contingency. The crew loaded here is a sample from the previous sheet. Replace every rate with yours.</p>
+<div class="layout split">
+  <div>
+    <section class="panel"><h2 class="panel-title">Job</h2>
+<div class="grid g2">
+  <label class="field">Project<input id="project" data-save type="text" placeholder="Project name"></label>
+  <label class="field">Client<input id="client" data-save type="text" placeholder="Client"></label>
+  <label class="field">Prepared by<input id="by" data-save type="text" placeholder="Your name"></label>
+  <label class="field">Date<input id="date" data-save type="date"></label>
+  <label class="field span2">Reference<input id="ref" data-save type="text" placeholder="Estimate or CO number"></label>
 </div>
-<div class="container">
-  <div class="tool-title">CREW COST CALCULATOR</div>
-  <div class="tool-sub">Calculate daily crew burn rate, weekly cost, and project labour budget</div>
-
-  <div class="card">
-    <div class="card-title">CREW MEMBERS</div>
-    <div class="crew-header">
-      <span>Role / Name</span>
-      <span>Hourly Rate ($)</span>
-      <span>Hours/Day</span>
-      <span>Burden %</span>
-      <span></span>
-    </div>
-    <div id="crewRows">
-      <div class="crew-row">
-        <input type="text" placeholder="e.g. Superintendent" value="Superintendent">
-        <input type="number" placeholder="Rate" value="55" step="0.50">
-        <input type="number" placeholder="Hrs" value="8" step="0.5">
-        <input type="number" placeholder="%" value="30" step="1">
-        <button class="del-btn" onclick="removeRow(this)">×</button>
+</section>
+    <section class="panel"><h2 class="panel-title">Labour</h2><div id="labour"></div></section>
+    <section class="panel"><h2 class="panel-title">Equipment</h2><div id="equip"></div><p class="panel-note">Equipment hours are per working day, same as the crew.</p></section>
+    <section class="panel"><h2 class="panel-title">Job materials</h2><div id="mats"></div><p class="panel-note">Materials are a job total, not a daily cost.</p></section>
+    <section class="panel"><h2 class="panel-title">Duration and markup</h2>
+      <div class="grid g3">
+        <label class="field">Working days<input id="days" data-save type="number" min="1" step="1" value="20"></label>
+        <label class="field">Days in a week<input id="week" data-save type="number" min="1" step="1" value="5"></label>
       </div>
-      <div class="crew-row">
-        <input type="text" placeholder="e.g. Foreman" value="Foreman">
-        <input type="number" placeholder="Rate" value="45" step="0.50">
-        <input type="number" placeholder="Hrs" value="8" step="0.5">
-        <input type="number" placeholder="%" value="30" step="1">
-        <button class="del-btn" onclick="removeRow(this)">×</button>
-      </div>
-      <div class="crew-row">
-        <input type="text" placeholder="e.g. Operator" value="Excavator Operator">
-        <input type="number" placeholder="Rate" value="42" step="0.50">
-        <input type="number" placeholder="Hrs" value="8" step="0.5">
-        <input type="number" placeholder="%" value="30" step="1">
-        <button class="del-btn" onclick="removeRow(this)">×</button>
-      </div>
-      <div class="crew-row">
-        <input type="text" placeholder="e.g. Pipe Layer" value="Pipe Layer">
-        <input type="number" placeholder="Rate" value="36" step="0.50">
-        <input type="number" placeholder="Hrs" value="8" step="0.5">
-        <input type="number" placeholder="%" value="30" step="1">
-        <button class="del-btn" onclick="removeRow(this)">×</button>
-      </div>
-      <div class="crew-row">
-        <input type="text" placeholder="e.g. Labourer" value="Labourer">
-        <input type="number" placeholder="Rate" value="28" step="0.50">
-        <input type="number" placeholder="Hrs" value="8" step="0.5">
-        <input type="number" placeholder="%" value="30" step="1">
-        <button class="del-btn" onclick="removeRow(this)">×</button>
-      </div>
-    </div>
-    <button class="add-btn" onclick="addRow()">+ ADD CREW MEMBER</button>
-    <div class="grid2">
-      <div class="field"><label>Project Duration (working days)</label><input type="number" id="projDays" placeholder="e.g. 20" value="20" step="1"></div>
-      <div class="field"><label>Overhead / Markup %</label><input type="number" id="overhead" placeholder="e.g. 15" value="15" step="1"></div>
-    </div>
-    <button class="btn" onclick="calcCrew()">CALCULATE CREW COST</button>
-  </div>
-
-  <div class="results" id="crewResults">
-    <div class="big-grid">
-      <div class="big-item"><div class="big-val" id="cr_daily">—</div><div class="big-unit">Daily Burn Rate</div></div>
-      <div class="big-item"><div class="big-val" id="cr_weekly">—</div><div class="big-unit">Weekly Cost</div></div>
-      <div class="big-item"><div class="big-val" id="cr_project">—</div><div class="big-unit">Project Labour</div></div>
-      <div class="big-item"><div class="big-val" id="cr_total">—</div><div class="big-unit">Total w/ Overhead</div></div>
-    </div>
-    <table class="breakdown-table">
-      <thead><tr><th>Role</th><th>Rate/hr</th><th>Hrs/day</th><th>Burden</th><th>Daily Cost</th><th>Project Total</th></tr></thead>
-      <tbody id="crewBreakdown"></tbody>
-    </table>
-    <div class="note">Burden % covers employer payroll taxes, benefits, insurance, and other employment costs (typically 25–40%). Overhead % covers equipment, fuel, site costs, and profit margin. These are labour cost estimates only — consult your accountant for accurate job costing. Always refer to project budgets for approved labour rates.</div>
-  </div>
-
-  <div class="cta-bar">
-    <div class="cta-text">Free tool from <span>The Excavation Academy</span> — crew management and cost control in Tier 3.</div>
-    <a class="cta-link" href="https://www.skool.com/the-excavation-academy-2540" target="_blank">JOIN FREE</a>
-  </div>
+      
+<div class="grid g4">
+  <label class="field">Overhead %<input id="oh" data-save type="number" min="0" step="0.1" value="15"></label>
+  <label class="field">Profit %<input id="profit" data-save type="number" min="0" step="0.1" value="10"></label>
+  <label class="field">Contingency %<input id="cont" data-save type="number" min="0" step="0.1" value="0"></label>
+  <div class="field"></div>
 </div>
+<p class="panel-note">Overhead is applied to direct cost. Profit is applied to direct cost plus overhead. Contingency is applied after profit. Each one compounds on the running total.</p>
+
+      <p class="form-error" id="err" hidden></p>
+      <button type="button" class="btn btn-accent btn-wide" id="go">Price the crew</button>
+    </section>
+  </div>
+  
+<section class="panel results" id="results" hidden>
+  <h2 class="panel-title">Crew budget</h2>
+  <div id="banner" class="banner" hidden></div>
+  <div class="stat-grid" id="stats"></div>
+  <div id="sheet"></div>
+  <ul class="assume" id="assume"></ul>
+  <div class="actions no-print">
+    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
+    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
+    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
+  </div>
+</section>
+
+</div>
+<details class="how"><summary>How this is calculated</summary>
+<p>Each person costs rate × hours per day × (1 + burden ÷ 100). Each machine costs the same way, with fuel and maintenance in place of burden. Daily burn is labour plus equipment. A week is that daily burn times the days you said are in a week. The previous sheet always used 5.</p>
+<p>Project direct cost is daily burn × working days, plus job materials. Overhead, profit, and contingency then compound. With profit and contingency at zero and overhead at 15, a labour-only crew matches the old single markup.</p>
+</details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
 <script>
-function addRow(){
-  const div=document.createElement('div');
-  div.className='crew-row';
-  div.innerHTML=`<input type="text" placeholder="Role / Name"><input type="number" placeholder="Rate" step="0.50"><input type="number" placeholder="Hrs" value="8" step="0.5"><input type="number" placeholder="%" value="30" step="1"><button class="del-btn" onclick="removeRow(this)">×</button>`;
-  document.getElementById('crewRows').appendChild(div);
+function meta() {
+  return [
+    ["Project", TEA.val("project") || "—"],
+    ["Client", TEA.val("client") || "—"],
+    ["Prepared by", TEA.val("by") || "—"],
+    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
+    ["Ref", TEA.val("ref") || "—"]
+  ];
 }
-function removeRow(btn){ btn.closest('.crew-row').remove(); }
-function calcCrew(){
-  const rows=document.querySelectorAll('#crewRows .crew-row');
-  const days=parseFloat(document.getElementById('projDays').value)||1;
-  const oh=parseFloat(document.getElementById('overhead').value)||0;
-  let totalDaily=0;
-  const tbody=document.getElementById('crewBreakdown');
-  tbody.innerHTML='';
-  rows.forEach(row=>{
-    const inputs=row.querySelectorAll('input');
-    const role=inputs[0].value||'Worker';
-    const rate=parseFloat(inputs[1].value)||0;
-    const hrs=parseFloat(inputs[2].value)||8;
-    const burden=parseFloat(inputs[3].value)||0;
-    const base=rate*hrs;
-    const burdened=base*(1+burden/100);
-    totalDaily+=burdened;
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${role}</td><td>$${rate.toFixed(2)}</td><td>${hrs}</td><td>${burden}%</td><td style="color:var(--orange)">$${burdened.toFixed(2)}</td><td style="color:var(--orange)">$${(burdened*days).toFixed(2)}</td>`;
-    tbody.appendChild(tr);
-  });
-  const weekly=totalDaily*5;
-  const project=totalDaily*days;
-  const total=project*(1+oh/100);
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td colspan="4">TOTAL</td><td>$${totalDaily.toFixed(2)}/day</td><td>$${project.toFixed(2)}</td>`;
-  tbody.appendChild(tr);
-  document.getElementById('crewResults').classList.add('show');
-  document.getElementById('cr_daily').textContent='$'+totalDaily.toFixed(0);
-  document.getElementById('cr_weekly').textContent='$'+weekly.toFixed(0);
-  document.getElementById('cr_project').textContent='$'+project.toFixed(0);
-  document.getElementById('cr_total').textContent='$'+total.toFixed(0);
+function steps() {
+  var list = [
+    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
+    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
+    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
+  ];
+  if (document.getElementById("bond")) list.push({ key: "bond", label: "Bond", pct: TEA.nval("bond") || 0 });
+  return list;
+}
+function stepLabel(line) {
+  if (line.pct == null) return line.label;
+  return line.label + " (" + line.pct + "%)";
+}
+function publish(opts) {
+  shown = true;
+  last = opts;
+  document.getElementById("results").hidden = false;
+  TEA.showError(document.getElementById("err"), "");
+  TEA.fillStats(document.getElementById("stats"), opts.stats);
+  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
+  TEA.fillList(document.getElementById("assume"), opts.assume);
+  var b = document.getElementById("banner");
+  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
+  else b.hidden = true;
 }
 
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('tea-theme',document.body.classList.contains('dark')?'dark':'light');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';}
-(function(){if(localStorage.getItem('tea-theme')==='dark')document.body.classList.add('dark');if(document.getElementById('themeBtn'))document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'\u2600 LIGHT':'\u263E DARK';})();
+var db = TEA.store("crew");
+function amtDay(r, pctKey) { return (TEA.num(r.hours) || 0) * (TEA.num(r.rate) || 0) * (1 + (TEA.num(r[pctKey]) || 0) / 100); }
+var labour = TEA.table(document.getElementById("labour"), {
+  id: "labour", addLabel: "Add person",
+  amount: function (r) { return amtDay(r, "burden"); },
+  seed: [
+    { desc: "Superintendent", hours: "8", rate: "55", burden: "30" },
+    { desc: "Foreman", hours: "8", rate: "45", burden: "30" },
+    { desc: "Excavator", hours: "8", rate: "42", burden: "30" },
+    { desc: "Pipe layer", hours: "8", rate: "36", burden: "30" },
+    { desc: "Labourer", hours: "8", rate: "28", burden: "30" }
+  ],
+  columns: [
+    { key: "desc", label: "Role", type: "text" },
+    { key: "hours", label: "Hours/day", type: "number", step: "0.5", min: "0", value: "8" },
+    { key: "rate", label: "$/hr", type: "number", step: "0.01", min: "0" },
+    { key: "burden", label: "Burden %", type: "number", step: "0.1", min: "0", value: "30" }
+  ]
+});
+var equip = TEA.table(document.getElementById("equip"), {
+  id: "equip", addLabel: "Add machine",
+  amount: function (r) { return amtDay(r, "fuel"); },
+  columns: [
+    { key: "desc", label: "Machine", type: "text", placeholder: "Excavator" },
+    { key: "hours", label: "Hours/day", type: "number", step: "0.5", min: "0", value: "8" },
+    { key: "rate", label: "$/hr", type: "number", step: "0.01", min: "0" },
+    { key: "fuel", label: "Fuel %", type: "number", step: "0.1", min: "0", value: "15" }
+  ]
+});
+var mats = TEA.table(document.getElementById("mats"), {
+  id: "mats", addLabel: "Add material",
+  amount: function (r) { return (TEA.num(r.qty) || 0) * (TEA.num(r.cost) || 0) * (1 + (TEA.num(r.waste) || 0) / 100); },
+  columns: [
+    { key: "desc", label: "Material", type: "text" },
+    { key: "qty", label: "Qty", type: "number", step: "0.01", min: "0" },
+    { key: "cost", label: "$/unit", type: "number", step: "0.01", min: "0" },
+    { key: "waste", label: "Waste %", type: "number", step: "0.1", min: "0", value: "0" }
+  ]
+});
+[labour, equip, mats].forEach(function (t) { db.attach(t); t.onChange(function () { db.write(); if (shown) calc(false); }); });
+db.bind(); db.restore();
+function calc(force) {
+  var days = TEA.nval("days");
+  var week = TEA.nval("week");
+  if (!(days > 0) || !(week > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter working days and days in a week."); return; }
+  var l = labour.rows(), e = equip.rows(), m = mats.rows();
+  var daily = l.concat(e).reduce(function (s, r) { return s + (r.amount || 0); }, 0);
+  var materials = m.reduce(function (s, r) { return s + (r.amount || 0); }, 0);
+  if (!(daily > 0) && !(materials > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter a rate for at least one person, machine, or material."); return; }
+  var direct = daily * days + materials;
+  var chain = TEA.formulas.markup(direct, steps());
+  var rows = [];
+  l.forEach(function (r) { if (r.amount) rows.push([r.desc || "Labour", "Labour", TEA.money(r.amount), TEA.money(r.amount * days)]); });
+  e.forEach(function (r) { if (r.amount) rows.push([r.desc || "Equipment", "Equipment", TEA.money(r.amount), TEA.money(r.amount * days)]); });
+  m.forEach(function (r) { if (r.amount) rows.push([r.desc || "Material", "Material", "—", TEA.money(r.amount)]); });
+  chain.lines.slice(1).forEach(function (line) { rows.push([stepLabel(line), "Markup", "—", TEA.money(line.amount)]); });
+  publish({
+    stats: [
+      { label: "Daily burn", value: TEA.money(daily), sub: "Before markup" },
+      { label: "Week", value: TEA.money(daily * week), sub: week + " days" },
+      { label: "Project direct", value: TEA.money(direct) },
+      { label: "Project total", value: TEA.money(chain.total) }
+    ],
+    sheet: { columns: ["Item", "Bucket", "Per day", "Job"], rows: rows, totals: [["Project total", TEA.money(chain.total)]] },
+    assume: [
+      "Sample labour rates are a starting sheet, not a wage survey. Replace them.",
+      "Daily burn is burdened labour plus equipment. Materials are once per job.",
+      "A week uses the days-per-week field. The previous sheet always multiplied by 5.",
+      "Overhead, profit, and contingency compound on the project direct cost. No tax."
+    ],
+    print: { title: "Crew cost", subtitle: TEA.val("project") || "Crew budget", meta: meta().concat([["Working days", String(days)], ["Days per week", String(week)]]), tables: [{ title: "Build-up", columns: ["Item", "Bucket", "Per day", "Job"], rows: rows }], totals: [["Daily burn", TEA.money(daily)], ["Project total", TEA.money(chain.total)]], notes: ["Sample rates must be replaced with yours."] },
+    csv: [["Item", "Bucket", "Per day", "Job"]].concat(rows, [["Project total", "", "", TEA.round(chain.total, 2)]]),
+    file: "TEA-crew-cost.csv"
+  });
+}
+
+var shown = false;
+var last = null;
+document.getElementById("go").addEventListener("click", function () { calc(true); });
+document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
+document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
+var printBtn = document.getElementById("print");
+if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
+var csvBtn = document.getElementById("csv");
+if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
+document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
+var dateEl = document.getElementById("date");
+if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 </script>
 </body>
 </html>

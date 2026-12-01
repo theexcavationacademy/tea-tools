@@ -15,7 +15,7 @@
     return el;
   }
   if (!document.querySelector('link[rel="manifest"]')) addTag('link', { rel: 'manifest', href: BASE + 'manifest.webmanifest' });
-  if (!document.querySelector('meta[name="theme-color"]')) addTag('meta', { name: 'theme-color', content: '#E8650A' });
+  if (!document.querySelector('meta[name="theme-color"]')) addTag('meta', { name: 'theme-color', content: '#12161c' });
   addTag('link', { rel: 'apple-touch-icon', href: BASE + 'tea-icon-180.png' });
   addTag('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   addTag('meta', { name: 'mobile-web-app-capable', content: 'yes' });
@@ -41,18 +41,18 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#teaInstall{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#111;color:#e8e8e8;border:1px solid #E8650A;' +
+    '#teaInstall{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#12161c;color:#f3f6f8;border:1px solid #f5c400;' +
     'box-shadow:0 8px 30px rgba(0,0,0,.45);padding:14px 16px;display:none;align-items:center;gap:14px;font-family:Barlow,system-ui,sans-serif;' +
     'border-radius:6px;max-width:560px;margin:0 auto;animation:teaSlide .35s ease-out}' +
     '#teaInstall.show{display:flex}' +
     '@keyframes teaSlide{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}' +
     '#teaInstall img{width:44px;height:44px;border-radius:8px;flex:none}' +
     '#teaInstall .t{flex:1;min-width:0}' +
-    '#teaInstall .h{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:2px;font-size:18px;color:#E8650A;line-height:1}' +
+    '#teaInstall .h{font-family:"Barlow Condensed",Impact,sans-serif;letter-spacing:2px;font-size:18px;color:#f5c400;line-height:1}' +
     '#teaInstall .s{font-size:13px;color:#bbb;margin-top:4px;line-height:1.35}' +
     '#teaInstall .s b{color:#fff}' +
     '#teaInstall button{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:2px;font-size:16px;border:0;cursor:pointer;padding:10px 14px;border-radius:4px}' +
-    '#teaInstall .go{background:#E8650A;color:#fff}' +
+    '#teaInstall .go{background:#f5c400;color:#1a1400}' +
     '#teaInstall .x{background:none;color:#888;font-size:20px;padding:6px 8px;line-height:1}' +
     '@media(max-width:480px){#teaInstall{padding:12px}#teaInstall img{width:38px;height:38px}}';
   head.appendChild(css);
