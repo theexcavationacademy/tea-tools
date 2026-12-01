@@ -1,7 +1,7 @@
 // T.E.A. Field Tools — Service Worker
 // Caches every tool so the whole hub works offline once it has been opened online.
 // Bump CACHE_VERSION on any deploy so phones pick up the new files.
-const CACHE_VERSION = 'tea-tools-v2026-12-01a';
+const CACHE_VERSION = 'tea-tools-v2026-12-01b';
 const BASE = '/tea-tools/';
 
 const PRECACHE = [

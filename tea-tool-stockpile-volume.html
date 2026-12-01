@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stockpile Volume — T.E.A. Field Tools</title>
-<meta name="description" content="Cone, half-cone, and windrow volumes with swell and truck loads.">
+<title>Stockpile — T.E.A. Field Tools</title>
+<meta name="description" content="Average volume of a dirt, gravel, or aggregate pile. Pace it, or walk the toe in AR on a supported phone.">
 <meta name="theme-color" content="#12161c">
 <link rel="icon" href="tea-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,160 +27,768 @@
   </div>
 </header>
 <main id="main" class="page">
-<p class="kicker">Earthwork and volumes</p><h1>Stockpile</h1><p class="lede">Measure the pile you can see. The sheet treats that shape as loose volume, then divides by swell if you want a bank equivalent.</p>
-<div class="layout split">
-  <div>
-    <section class="panel"><h2 class="panel-title">Pile</h2>
-      <div style="margin-bottom:10px">
-<div class="seg" role="group" aria-label="Units">
-  <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
-  <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
-</div>
-</div>
-      <div class="grid g2">
-        <label class="field">Shape
-          <select id="shape" data-save>
-            <option value="cone">Cone, standing clear</option>
-            <option value="half">Half cone, against a wall</option>
-            <option value="windrow">Windrow</option>
-          </select>
-        </label>
-        <label class="field">Height <span data-unit-text="length"></span><input id="height" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
-        <label class="field" id="diaField">Base diameter <span data-unit-text="length"></span><input id="diameter" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
-        <label class="field" id="wField" hidden>Base width <span data-unit-text="length"></span><input id="width" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
-        <label class="field" id="lField" hidden>Base length <span data-unit-text="length"></span><input id="length" data-save data-unit-kind="length" type="number" min="0" step="0.1"></label>
-        <label class="field">Swell, loose ÷ bank<input id="swell" data-save type="number" min="0.1" step="0.01" value="1.25"></label>
-        <label class="field">Weight per loose <span data-unit-text="volume"></span><input id="density" data-save data-unit-kind="tonnage" type="number" min="0" step="0.01" value="1.45"></label>
-        <label class="field">Truck <span data-unit-text="volume"></span><input id="truck" data-save data-unit-kind="volume" type="number" min="0" step="0.1" value="12"></label>
-      </div>
-      <p class="panel-note">1.45 tons per loose cubic yard is a sand and gravel starting point from the old sheet. It converts when you switch units.</p>
-      <p class="form-error" id="err" hidden></p>
-      <button type="button" class="btn btn-accent btn-wide" id="go">Measure the pile</button>
-    </section>
-  </div>
-  
-<section class="panel results" id="results" hidden>
-  <h2 class="panel-title">Pile</h2>
-  <div id="banner" class="banner" hidden></div>
-  <div class="stat-grid" id="stats"></div>
-  <div id="sheet"></div>
-  <ul class="assume" id="assume"></ul>
-  <div class="actions no-print">
-    <button type="button" class="btn btn-accent" id="print">Print / PDF</button>
-    <button type="button" class="btn btn-ghost" id="csv">CSV</button>
-    <button type="button" class="btn btn-ghost" id="clear">Clear saved</button>
-  </div>
-</section>
+  <p class="kicker">Earthwork and volumes</p>
+  <h1>Stockpile</h1>
+  <p class="lede">An average volume for a dirt, gravel, or aggregate pile. Cubic yards first, then cubic metres. It is an estimate for the job, not a survey.</p>
 
-</div>
-<details class="how"><summary>How this is calculated</summary>
-<p>A cone is π × radius × radius × height ÷ 3. A half cone against a wall is half of that, using the full cone diameter. A windrow that is at least as long as it is wide is a triangular section with sloped ends: (width × height ÷ 2) × (length − width ÷ 3). A shorter pile is a pyramid: length × width × height ÷ 3.</p>
-<p>The old windrow used 40% of the box (0.4 × width × height × length), which does not follow the shape. Measured volume is treated as loose. Bank = loose ÷ swell. Weight = loose × the density you enter.</p>
-</details>
+  <div class="mode-tabs" role="tablist">
+    <button type="button" class="btn btn-accent" id="tabPace">Pace it</button>
+    <button type="button" class="btn btn-ghost" id="tabAR">Walk it in AR</button>
+  </div>
+  <p class="form-error" id="ar-fallback" hidden></p>
+  <p class="form-error" id="math-warn" hidden></p>
+
+  <section id="arPanel" hidden>
+    <section class="panel">
+      <h2 class="panel-title">Walk the pile</h2>
+      <p>Walk the toe and tap the ground where the pile meets it. Then mark the top: one peak, a ridge line, or the top edge of a flat pile. You can switch between toe and top as you walk.</p>
+      <p class="panel-note">This uses the phone’s AR session. It stays on the phone. Nothing is uploaded. If the session does not start, pace the pile instead.</p>
+      <button type="button" class="btn btn-accent btn-wide" id="startAR">Start AR</button>
+    </section>
+  </section>
+
+  <section id="pacePanel">
+    <div class="layout split">
+      <div>
+        <section class="panel">
+          <h2 class="panel-title">Shape and units</h2>
+          <div class="seg" role="group" aria-label="Units" style="margin-bottom:12px">
+            <button type="button" data-set-unit="imperial" aria-pressed="true">Imperial</button>
+            <button type="button" data-set-unit="metric" aria-pressed="false">Metric</button>
+          </div>
+          <div class="grid g2">
+            <label class="field">Shape
+              <select id="shape">
+                <option value="cone">Cone, round and peaked</option>
+                <option value="ridge">Long ridge, round ends</option>
+                <option value="flat">Flat top</option>
+              </select>
+            </label>
+            <label class="field" id="flatKindWrap" hidden>Flat top
+              <select id="flatKind">
+                <option value="round">Round</option>
+                <option value="long">Long</option>
+              </select>
+            </label>
+            <label class="field">Measure the base
+              <select id="entry">
+                <option value="direct">Type the distance</option>
+                <option value="pace">Count paces</option>
+              </select>
+            </label>
+            <label class="field" id="paceLenWrap" hidden>One pace <span data-unit-text="length"></span>
+              <input id="paceLen" data-unit-kind="length" type="number" min="0" step="0.1" value="2.5">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" id="coneBase">
+          <h2 class="panel-title">Round base</h2>
+          <label class="field">What you measured
+            <select id="coneHow">
+              <option value="diameter">Diameter</option>
+              <option value="perimeter">Perimeter around the toe</option>
+            </select>
+          </label>
+          <label class="field" id="coneDirectWrap">Distance <span data-unit-text="length"></span>
+            <input id="coneDirect" data-unit-kind="length" type="number" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label class="field" id="conePaceWrap" hidden>Paces
+            <input id="conePaces" type="number" min="0" step="1" inputmode="numeric">
+          </label>
+        </section>
+
+        <section class="panel" id="ridgeBase" hidden>
+          <h2 class="panel-title">Long base</h2>
+          <div class="grid g2">
+            <label class="field">Length <span class="dim-unit">ft or paces</span>
+              <input id="ridgeL" type="number" min="0" step="0.1" inputmode="decimal">
+            </label>
+            <label class="field">Width <span class="dim-unit">ft or paces</span>
+              <input id="ridgeW" type="number" min="0" step="0.1" inputmode="decimal">
+            </label>
+          </div>
+          <p class="panel-note">Length runs along the ridge. Width is across the toe. Ends are treated as round. A pile as long as it is wide is a cone.</p>
+        </section>
+
+        <section class="panel" id="flatBase" hidden>
+          <h2 class="panel-title">Bottom and top</h2>
+          <div id="flatRound">
+            <div class="grid g2">
+              <label class="field">Bottom diameter <span class="dim-unit"></span>
+                <input id="flatBD" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+              <label class="field">Top diameter <span class="dim-unit"></span>
+                <input id="flatTD" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+            </div>
+          </div>
+          <div id="flatLong" hidden>
+            <div class="grid g2">
+              <label class="field">Bottom length <span class="dim-unit"></span>
+                <input id="flatBL" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+              <label class="field">Bottom width <span class="dim-unit"></span>
+                <input id="flatBW" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+              <label class="field">Top length <span class="dim-unit"></span>
+                <input id="flatTL" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+              <label class="field">Top width <span class="dim-unit"></span>
+                <input id="flatTW" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+            </div>
+            <p class="panel-note">Length and width make a rectangle with straight sloping sides. Use AR if the real outline is not a rectangle.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Height</h2>
+          <label class="field">How you have the height
+            <select id="heightHow">
+              <option value="typed">Type it</option>
+              <option value="slope">Slope length, toe to top</option>
+              <option value="tilt">Phone tilt</option>
+            </select>
+          </label>
+          <label class="field" id="typedWrap">Height <span data-unit-text="length"></span>
+            <input id="heightTyped" data-unit-kind="length" type="number" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label class="field" id="slopeWrap" hidden>Slope length <span data-unit-text="length"></span>
+            <input id="slopeLen" data-unit-kind="length" type="number" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <div id="tiltWrap" hidden>
+            <div class="angle-read" id="angleRead">—</div>
+            <p class="panel-note" id="tiltNote">Hold the phone upright and sight along the top edge to the point you are measuring.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-accent" id="enableTilt">Enable tilt</button>
+              <button type="button" class="btn btn-ghost" id="calibrate">Set this as level</button>
+            </div>
+            <div class="grid g2" style="margin-top:10px">
+              <label class="field">Eye height <span data-unit-text="length"></span>
+                <input id="eye" data-unit-kind="length" type="number" min="0" step="0.1" value="5.5">
+              </label>
+              <label class="field">Stand-off <span data-unit-text="length"></span>
+                <input id="standoff" data-unit-kind="length" type="number" min="0" step="0.1" inputmode="decimal">
+              </label>
+            </div>
+            <p class="panel-note">Stand-off is the horizontal distance from where you stand to the spot on the ground directly under the point you are sighting. Set level while you sight something level, then sight the top of the pile. Height = eye height + stand-off × tan(angle).</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Adjust</h2>
+          <div class="grid g2">
+            <label class="field">Correction %
+              <input id="correction" type="number" step="0.5" value="0">
+            </label>
+            <label class="field">Truck <span data-unit-text="volume"></span>
+              <input id="truck" data-unit-kind="volume" type="number" min="0" step="0.1" value="12">
+            </label>
+            <label class="field span2">Pile name
+              <input id="pileName" type="text" placeholder="North pad, gravel">
+            </label>
+          </div>
+          <p class="panel-note">Leave correction at 0 until you have checked a pile against a survey. A positive number adds volume. A negative number takes it off.</p>
+          <p class="form-error" id="err" hidden></p>
+          <button type="button" class="btn btn-accent btn-wide" id="go">Calculate volume</button>
+        </section>
+      </div>
+
+      <section class="panel results" id="results" hidden>
+        <h2 class="panel-title">Estimate</h2>
+        <div class="stat-grid" id="stats"></div>
+        <canvas id="plan" class="plan-canvas" width="640" height="360"></canvas>
+        <ul class="assume" id="assume"></ul>
+        <div class="actions no-print">
+          <button type="button" class="btn btn-accent" id="saveBtn">Save on this phone</button>
+          <button type="button" class="btn btn-ghost" id="csvBtn">CSV</button>
+          <button type="button" class="btn btn-ghost" id="printBtn">Print / PDF</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Saved on this phone</h2>
+    <div id="saved"></div>
+  </section>
+
+  <details class="how">
+    <summary>How to measure, and how the volume is built</summary>
+    <p>Walk slowly. Tap or pace the true toe, where the pile meets the ground, not a stain above it. Use even light so you can see that line. Keep the base measurements on ground you can walk. A steep side slope is fine for the pile. A steep slope under your feet makes the base hard to close.</p>
+    <p>A cone is one third of the base circle times the height. A round flat top is the frustum: π × height ÷ 3 × (R² + R×r + r²). A long peaked pile is a triangular body with round ends, and it becomes a cone when the length equals the width. A long flat top is a straight-sided prismoid between the bottom rectangle and the top rectangle.</p>
+    <p>In AR, a peak is a pyramid from the toe outline to the peak, which is exact for a flat base. A ridge drops in a straight line from the ridge you tapped down to the toe. A flat top is lofted from the toe ring to the top ring. WebXR reports metres. Yards are converted from that.</p>
+    <p>Correction percent scales the finished volume. Truck loads round up. Results are estimates. Have a qualified person check them before you price the pile or move it.</p>
+  </details>
 </main>
 <footer class="site-foot">
   <div class="inner">
-    <p class="disclaimer">Results are estimates for planning. Have a qualified person check the figures, the drawings, and the ground before you price the work or put a bucket in it. Call 811 or your local one-call before you dig.</p>
+    <p class="disclaimer">Results are estimates for planning, not a survey. Have a qualified person check the figure before you bid the pile or haul it. Call 811 or your local one-call before you dig.</p>
     <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
     <p class="fine">© The Excavation Academy. Canada and the United States.</p>
   </div>
 </footer>
 <div id="tea-print"></div>
+<canvas id="ar-canvas"></canvas>
+<div id="ar-ui" class="ar-ui">
+  <div class="ar-top">
+    <strong id="arStatus">Point at the ground</strong>
+    <div id="arCounts">Toe 0 · Top 0</div>
+  </div>
+  <div class="ar-bar">
+    <div class="seg" role="group" aria-label="Top shape">
+      <button type="button" id="kindPeak" data-kind="peak">Peak</button>
+      <button type="button" id="kindRidge" data-kind="ridge">Ridge</button>
+      <button type="button" id="kindFlat" data-kind="flat">Flat edge</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-accent" id="markToe">Mark toe</button>
+      <button type="button" class="btn btn-ghost" id="markTop">Mark top</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="arUndo">Undo</button>
+      <button type="button" class="btn btn-ghost" id="arRestart">Restart</button>
+      <button type="button" class="btn btn-accent" id="arDone">Volume</button>
+      <button type="button" class="btn btn-ghost" id="arExit">Exit</button>
+    </div>
+  </div>
+</div>
 <script src="tea-tools.js"></script>
 <script src="tea-pwa.js" defer></script>
 <script>
-function uword() { return TEA.label("volume"); }
-function lword() { return TEA.label("length"); }
-function div() { return TEA.formulas.volDivisor(TEA.unit()); }
-function meta() {
-  return [
-    ["Project", TEA.val("project") || "—"],
-    ["Prepared by", TEA.val("by") || "—"],
-    ["Date", TEA.val("date") || new Date().toLocaleDateString()],
-    ["Units", TEA.unit() === "imperial" ? "Imperial" : "Metric"]
-  ];
-}
-function moneySteps(direct) {
-  return TEA.formulas.markup(direct, [
-    { key: "oh", label: "Overhead", pct: TEA.nval("oh") || 0 },
-    { key: "profit", label: "Profit", pct: TEA.nval("profit") || 0 },
-    { key: "cont", label: "Contingency", pct: TEA.nval("cont") || 0 }
-  ]);
-}
-function publish(opts) {
-  shown = true;
-  last = opts;
-  document.getElementById("results").hidden = false;
-  TEA.showError(document.getElementById("err"), "");
-  TEA.fillStats(document.getElementById("stats"), opts.stats);
-  TEA.fillSheet(document.getElementById("sheet"), opts.sheet);
-  TEA.fillList(document.getElementById("assume"), opts.assume);
-  var b = document.getElementById("banner");
-  if (opts.banner) TEA.banner(b, opts.banner[0], opts.banner[1], opts.banner[2]);
-  else if (b) b.hidden = true;
-}
+(function () {
+  var F = TEA.formulas;
+  var FT = 3.28083989501312;
+  var M3_PER_CY = 0.764554857984;
+  var SAVE_KEY = "tea3:stockpile-measure";
+  var tilt = { on: false, zero: 0, angle: null };
+  var last = null;
+  var placing = "toe";
+  var topKind = "peak";
 
-var db = TEA.store("pile");
-db.bind(); db.restore();
-function shapeUI() {
-  var wind = TEA.val("shape") === "windrow";
-  document.getElementById("diaField").hidden = wind;
-  document.getElementById("wField").hidden = !wind;
-  document.getElementById("lField").hidden = !wind;
-}
-document.getElementById("shape").addEventListener("change", shapeUI);
-shapeUI();
-function calc(force) {
-  var h = TEA.nval("height"), swell = TEA.nval("swell");
-  if (!(h > 0) || !(swell > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter a height and a swell."); return; }
-  var shape = TEA.val("shape");
-  var dims = { height: h, diameter: TEA.nval("diameter"), width: TEA.nval("width"), length: TEA.nval("length") };
-  if (shape === "windrow" && (!(dims.width > 0) || !(dims.length > 0))) { if (force) TEA.showError(document.getElementById("err"), "Enter the windrow width and length."); return; }
-  if (shape !== "windrow" && !(dims.diameter > 0)) { if (force) TEA.showError(document.getElementById("err"), "Enter the base diameter."); return; }
-  var cubic = TEA.formulas.stockpile(shape, dims);
-  var loose = cubic / div();
-  var bank = loose / swell;
-  var weight = loose * (TEA.nval("density") || 0);
-  var loads = TEA.formulas.loadsFor(loose, TEA.nval("truck"));
-  var rows = [
-    ["Shape volume", TEA.fmt(cubic, 1) + " cubic " + lword()],
-    ["Loose", TEA.fmt(loose, 2) + " " + uword()],
-    ["Bank", TEA.fmt(bank, 2) + " " + uword()],
-    ["Weight", TEA.fmt(weight, 1) + " " + TEA.label("weight")],
-    ["Loads", loads == null ? "—" : String(loads)]
-  ];
-  publish({
-    stats: [
-      { label: "Loose", value: TEA.fmt(loose, 1), sub: uword() },
-      { label: "Bank", value: TEA.fmt(bank, 1), sub: uword() },
-      { label: "Weight", value: TEA.fmt(weight, 0), sub: TEA.label("weight") },
-      { label: "Loads", value: loads == null ? "—" : String(loads) }
-    ],
-    sheet: { columns: ["Item", "Quantity"], rows: rows },
-    assume: [
-      "The measured pile is loose volume.",
-      "A cone uses the geometric cone. A half cone is half of that.",
-      "A long windrow has a triangular body and sloped ends. A short one is a pyramid.",
-      "Weight uses your density on the loose volume."
-    ],
-    print: { title: "Stockpile", meta: meta(), tables: [{ title: "Pile", columns: ["Item", "Quantity"], rows: rows }], notes: ["Field measure of a pile, not a survey."] },
-    csv: rows,
-    file: "TEA-stockpile.csv"
+  function $(id) { return document.getElementById(id); }
+  function num(id) { return TEA.num($(id).value); }
+  function feet(value) { return TEA.unit() === "imperial" ? value : value * FT; }
+  function showErr(msg) { TEA.showError($("err"), msg); }
+
+  (function mathGuard() {
+    var cone = F.coneVolume(10, 6);
+    var fr = F.frustumVolume(10, 6, 5);
+    var ok = Math.abs(cone - Math.PI * 200) < 1e-6 && Math.abs(fr - Math.PI * 5 / 3 * 196) < 1e-4;
+    if (!ok) {
+      var el = $("math-warn");
+      el.hidden = false;
+      el.textContent = "The volume check on this page did not match the cone and frustum formulas. Treat the numbers with extra care.";
+    }
+  })();
+
+  function sync() {
+    var shape = $("shape").value;
+    var pace = $("entry").value === "pace";
+    var flatRound = $("flatKind").value === "round";
+    $("flatKindWrap").hidden = shape !== "flat";
+    $("coneBase").hidden = shape !== "cone";
+    $("ridgeBase").hidden = shape !== "ridge";
+    $("flatBase").hidden = shape !== "flat";
+    $("flatRound").hidden = !flatRound;
+    $("flatLong").hidden = flatRound;
+    $("paceLenWrap").hidden = !pace;
+    $("coneDirectWrap").hidden = pace;
+    $("conePaceWrap").hidden = !pace;
+    var how = $("heightHow").value;
+    $("typedWrap").hidden = how !== "typed";
+    $("slopeWrap").hidden = how !== "slope";
+    $("tiltWrap").hidden = how !== "tilt";
+    var unit = TEA.label("length");
+    document.querySelectorAll(".dim-unit").forEach(function (el) {
+      el.textContent = pace ? "paces" : unit;
+    });
+    document.querySelectorAll("#coneBase [data-unit-text], #ridgeBase .dim-unit").forEach(function () {});
+  }
+
+  function measured(directId, paceId) {
+    if ($("entry").value === "pace") {
+      var paces = num(paceId);
+      var step = num("paceLen");
+      if (!(paces > 0) || !(step > 0)) return NaN;
+      return feet(paces * step);
+    }
+    var direct = num(directId);
+    if (!(direct > 0)) return NaN;
+    return feet(direct);
+  }
+
+  function heightOf(horizontalRun) {
+    var how = $("heightHow").value;
+    if (how === "typed") {
+      var h = num("heightTyped");
+      return h > 0 ? feet(h) : NaN;
+    }
+    if (how === "slope") {
+      var slope = num("slopeLen");
+      if (!(slope > 0)) return NaN;
+      return F.heightFromSlope(feet(slope), horizontalRun);
+    }
+    if (tilt.angle == null) return NaN;
+    var eye = num("eye"), stand = num("standoff");
+    if (!(eye >= 0) || !(stand > 0)) return NaN;
+    return F.heightFromClinometer(feet(eye), feet(stand), tilt.angle);
+  }
+
+  function volumeFt3() {
+    var shape = $("shape").value;
+    if (shape === "cone") {
+      var raw = measured("coneDirect", "conePaces");
+      if (!(raw > 0)) return { error: "Enter the diameter or the perimeter." };
+      var radius = $("coneHow").value === "perimeter" ? F.radiusFromPerimeter(raw) : raw / 2;
+      var h = heightOf(radius);
+      if (h == null) return { error: "The slope length is shorter than the horizontal run, so the height cannot be solved." };
+      if (!(h > 0)) return { error: "Enter a height, a slope length, or a tilt angle." };
+      return { ft3: F.coneVolume(radius, h), note: "Cone. Radius " + TEA.fmt(radius, 2) + " ft, height " + TEA.fmt(h, 2) + " ft." };
+    }
+    if (shape === "ridge") {
+      var L = measured("ridgeL", "ridgeL");
+      var W = measured("ridgeW", "ridgeW");
+      if ($("entry").value === "pace") {
+        var step = num("paceLen");
+        if (!(num("ridgeL") > 0) || !(num("ridgeW") > 0) || !(step > 0)) return { error: "Enter length paces, width paces, and the pace length." };
+        L = feet(num("ridgeL") * step);
+        W = feet(num("ridgeW") * step);
+      }
+      if (!(L > 0) || !(W > 0)) return { error: "Enter the length and the width." };
+      var hr = heightOf(W / 2);
+      if (hr == null) return { error: "The slope length is shorter than half the width." };
+      if (!(hr > 0)) return { error: "Enter a height, a slope length, or a tilt angle." };
+      return { ft3: F.windrowRounded(L, W, hr), note: "Long peaked pile with round ends. Length " + TEA.fmt(L, 1) + " ft, width " + TEA.fmt(W, 1) + " ft, height " + TEA.fmt(hr, 2) + " ft." };
+    }
+    var hf = heightOf(flatRun());
+    if (hf == null) return { error: "The slope length is shorter than the inset from the bottom edge to the top edge." };
+    if (!(hf > 0)) return { error: "Enter a height, a slope length, or a tilt angle." };
+    if ($("flatKind").value === "round") {
+      var bd = measured("flatBD", "flatBD");
+      var td = measured("flatTD", "flatTD");
+      if ($("entry").value === "pace") {
+        var ps = num("paceLen");
+        bd = feet(num("flatBD") * ps);
+        td = feet(num("flatTD") * ps);
+      }
+      if (!(bd > 0)) return { error: "Enter the bottom diameter." };
+      return { ft3: F.frustumVolume(bd / 2, Math.max(0, td) / 2, hf), note: "Round flat top. Bottom diameter " + TEA.fmt(bd, 1) + " ft, top " + TEA.fmt(td || 0, 1) + " ft, height " + TEA.fmt(hf, 2) + " ft." };
+    }
+    var dims = ["flatBL", "flatBW", "flatTL", "flatTW"].map(function (id) {
+      if ($("entry").value === "pace") return feet(num(id) * num("paceLen"));
+      return feet(num(id));
+    });
+    if (!(dims[0] > 0) || !(dims[1] > 0)) return { error: "Enter the bottom length and width." };
+    return { ft3: F.rectFrustum(dims[0], dims[1], dims[2], dims[3], hf), note: "Long flat top, straight sides. Height " + TEA.fmt(hf, 2) + " ft." };
+  }
+
+  function flatRun() {
+    if ($("flatKind").value === "round") {
+      var b = $("entry").value === "pace" ? num("flatBD") * num("paceLen") : num("flatBD");
+      var t = $("entry").value === "pace" ? num("flatTD") * num("paceLen") : num("flatTD");
+      return Math.max(0, feet(b - t) / 2);
+    }
+    var bw = $("entry").value === "pace" ? num("flatBW") * num("paceLen") : num("flatBW");
+    var tw = $("entry").value === "pace" ? num("flatTW") * num("paceLen") : num("flatTW");
+    return Math.max(0, feet(bw - tw) / 2);
+  }
+
+  function drawPlan(kind) {
+    var c = $("plan");
+    var g = c.getContext("2d");
+    var w = c.width, h = c.height;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = "#12161c";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#f5c400";
+    g.lineWidth = 3;
+    g.beginPath();
+    if (kind === "cone") {
+      g.moveTo(80, h - 50); g.lineTo(w / 2, 40); g.lineTo(w - 80, h - 50); g.closePath();
+    } else if (kind === "ridge") {
+      g.moveTo(40, h - 50); g.lineTo(40, h - 120); g.lineTo(w / 2 - 30, 50); g.lineTo(w / 2 + 30, 50); g.lineTo(w - 40, h - 120); g.lineTo(w - 40, h - 50); g.closePath();
+    } else {
+      g.moveTo(50, h - 40); g.lineTo(120, 70); g.lineTo(w - 120, 70); g.lineTo(w - 50, h - 40); g.closePath();
+    }
+    g.stroke();
+    g.fillStyle = "rgba(245,196,0,0.15)";
+    g.fill();
+    g.fillStyle = "#b7c2ce";
+    g.font = "22px Barlow, sans-serif";
+    g.fillText(kind === "flat" ? "Flat top" : kind === "ridge" ? "Ridge pile" : "Cone", 24, 36);
+  }
+
+  function publish(ft3, note, source) {
+    var corr = num("correction") || 0;
+    var cy = F.applyCorrection(ft3 / 27, corr);
+    var m3 = cy * M3_PER_CY;
+    var cap = num("truck");
+    var capCy = TEA.unit() === "imperial" ? cap : cap / M3_PER_CY;
+    var loads = capCy > 0 ? Math.ceil(cy / capCy - 1e-9) : null;
+    last = { cy: cy, m3: m3, loads: loads, note: note, source: source, name: $("pileName").value || "Pile", corr: corr, truck: capCy };
+    $("results").hidden = false;
+    showErr("");
+    TEA.fillStats($("stats"), [
+      { label: "Cubic yards", value: TEA.fmt(cy, 2) },
+      { label: "Cubic metres", value: TEA.fmt(m3, 2) },
+      { label: "Truck loads", value: loads == null ? "—" : String(loads), sub: TEA.fmt(capCy, 1) + " yd³" },
+      { label: "Correction", value: (corr > 0 ? "+" : "") + TEA.fmt(corr, 1) + "%" }
+    ]);
+    TEA.fillList($("assume"), [
+      note,
+      corr ? "Correction of " + corr + "% is included in the yards and metres." : "No correction applied.",
+      "Truck loads round up. Capacity is stored in cubic yards.",
+      "This is an average solid, not a survey."
+    ]);
+    var sketch = source === "ar" ? (topKind === "flat" ? "flat" : topKind === "ridge" ? "ridge" : "cone") : ($("shape").value === "flat" ? "flat" : $("shape").value);
+    drawPlan(sketch);
+  }
+
+  function calc() {
+    var got = volumeFt3();
+    if (got.error) { showErr(got.error); return; }
+    publish(got.ft3, got.note, "pace");
+  }
+
+  function savedList() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function renderSaved() {
+    var rows = savedList();
+    if (!rows.length) { $("saved").innerHTML = "<p class=\"panel-note\">Nothing saved on this phone yet.</p>"; return; }
+    $("saved").innerHTML = "<div class=\"sheet\"><table><thead><tr><th>Name</th><th>When</th><th class=\"num\">yd³</th><th></th></tr></thead><tbody>" +
+      rows.map(function (r, i) {
+        return "<tr><td>" + TEA.esc(r.name) + "</td><td>" + TEA.esc(r.when) + "</td><td class=\"num\">" + TEA.esc(TEA.fmt(r.cy, 2)) + "</td><td><button type=\"button\" class=\"btn btn-ghost\" data-drop=\"" + i + "\">Remove</button></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function saveMeasure() {
+    if (!last) { TEA.toast("Calculate first"); return; }
+    var rows = savedList();
+    rows.unshift({ name: last.name, when: new Date().toLocaleString(), cy: last.cy, m3: last.m3, loads: last.loads, note: last.note, corr: last.corr, truck: last.truck });
+    rows = rows.slice(0, 30);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(rows)); } catch (e) { TEA.toast("This phone could not save"); return; }
+    renderSaved();
+    TEA.toast("Saved on this phone");
+  }
+  function csv() {
+    var rows = savedList();
+    if (!last && !rows.length) { TEA.toast("Nothing to export"); return; }
+    var data = [["Name", "When", "Cubic yards", "Cubic metres", "Loads", "Truck yd3", "Correction %", "Note"]];
+    if (!rows.length && last) rows = [{ name: last.name, when: "", cy: last.cy, m3: last.m3, loads: last.loads, truck: last.truck, corr: last.corr, note: last.note }];
+    rows.forEach(function (r) { data.push([r.name, r.when, TEA.round(r.cy, 2), TEA.round(r.m3, 2), r.loads == null ? "" : r.loads, TEA.round(r.truck || 0, 2), r.corr || 0, r.note || ""]); });
+    TEA.csv("TEA-stockpile.csv", data);
+  }
+
+  $("shape").addEventListener("change", sync);
+  $("flatKind").addEventListener("change", sync);
+  $("entry").addEventListener("change", sync);
+  $("heightHow").addEventListener("change", sync);
+  $("coneHow").addEventListener("change", sync);
+  var unitNow = "imperial";
+  document.addEventListener("tea-unit", function () {
+    var next = TEA.unit();
+    if ($("entry").value === "direct" && next !== unitNow) {
+      ["ridgeL", "ridgeW", "flatBD", "flatTD", "flatBL", "flatBW", "flatTL", "flatTW"].forEach(function (id) {
+        var n = TEA.num($(id).value);
+        if (!isFinite(n)) return;
+        $(id).value = String(TEA.round(TEA.convert(n, "length", unitNow, next), 2));
+      });
+    }
+    unitNow = next;
+    sync();
   });
-}
+  $("go").addEventListener("click", calc);
+  $("saveBtn").addEventListener("click", saveMeasure);
+  $("csvBtn").addEventListener("click", csv);
+  $("printBtn").addEventListener("click", function () {
+    if (!last) return;
+    TEA.printReport({
+      title: "Stockpile estimate",
+      subtitle: last.name,
+      meta: [["When", new Date().toLocaleString()], ["Correction", last.corr + "%"]],
+      tables: [{ title: "Result", columns: ["Item", "Value"], rows: [["Cubic yards", TEA.fmt(last.cy, 2)], ["Cubic metres", TEA.fmt(last.m3, 2)], ["Truck loads", last.loads == null ? "—" : String(last.loads)]] }],
+      notes: [last.note, "Estimate, not a survey."]
+    });
+  });
+  $("saved").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-drop]");
+    if (!btn) return;
+    var rows = savedList();
+    rows.splice(Number(btn.getAttribute("data-drop")), 1);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(rows));
+    renderSaved();
+  });
 
-var shown = false;
-var last = null;
-document.getElementById("go").addEventListener("click", function () { calc(true); });
-document.getElementById("main").addEventListener("input", function () { if (shown) calc(false); });
-document.addEventListener("tea-unit", function () { if (shown) calc(false); db.write(); });
-var printBtn = document.getElementById("print");
-if (printBtn) printBtn.addEventListener("click", function () { if (last) TEA.printReport(last.print); });
-var csvBtn = document.getElementById("csv");
-if (csvBtn) csvBtn.addEventListener("click", function () { if (last) TEA.csv(last.file, last.csv); else TEA.toast("Calculate first"); });
-document.getElementById("clear").addEventListener("click", function () { db.clear(); location.reload(); });
-var dateEl = document.getElementById("date");
-if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+  function onTilt(ev) {
+    if (ev.beta == null) return;
+    var raw = 90 - ev.beta;
+    tilt.angle = raw - tilt.zero;
+    $("angleRead").textContent = TEA.fmt(tilt.angle, 1) + "°";
+  }
+  $("enableTilt").addEventListener("click", function () {
+    var ask = window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission;
+    var start = function () {
+      window.addEventListener("deviceorientation", onTilt);
+      tilt.on = true;
+      $("tiltNote").textContent = "Tilt is on. Set level, then sight the top.";
+    };
+    if (typeof ask === "function") {
+      DeviceOrientationEvent.requestPermission().then(function (res) {
+        if (res === "granted") start();
+        else $("tiltNote").textContent = "Tilt permission was not granted. Type the height instead.";
+      }).catch(function () { $("tiltNote").textContent = "Tilt is not available. Type the height instead."; });
+    } else if (window.DeviceOrientationEvent) start();
+    else $("tiltNote").textContent = "This device is not reporting tilt. Type the height instead.";
+  });
+  $("calibrate").addEventListener("click", function () {
+    if (tilt.angle == null) { TEA.toast("Enable tilt first"); return; }
+    tilt.zero += tilt.angle;
+    tilt.angle = 0;
+    $("angleRead").textContent = "0.0°";
+    TEA.toast("Level set");
+  });
+
+  function showPace() {
+    $("pacePanel").hidden = false;
+    $("arPanel").hidden = true;
+    $("tabPace").className = "btn btn-accent";
+    $("tabAR").className = "btn btn-ghost";
+  }
+  function showAR() {
+    $("pacePanel").hidden = true;
+    $("arPanel").hidden = false;
+    $("tabAR").className = "btn btn-accent";
+    $("tabPace").className = "btn btn-ghost";
+  }
+  $("tabPace").addEventListener("click", showPace);
+  $("tabAR").addEventListener("click", showAR);
+
+  function fallback(msg) {
+    var el = $("ar-fallback");
+    el.hidden = false;
+    el.textContent = msg;
+    showPace();
+  }
+
+  /* ---------- AR ---------- */
+  var xr = { session: null, ref: null, hitSource: null, gl: null, latest: null, toes: [], tops: [], history: [] };
+  function setKind(kind) {
+    topKind = kind;
+    ["kindPeak", "kindRidge", "kindFlat"].forEach(function (id) {
+      var b = $(id);
+      b.className = b.getAttribute("data-kind") === kind ? "on" : "";
+      b.setAttribute("aria-pressed", b.getAttribute("data-kind") === kind ? "true" : "false");
+    });
+  }
+  function arCounts() {
+    $("arCounts").textContent = "Toe " + xr.toes.length + " · Top " + xr.tops.length + " · " + (placing === "toe" ? "Placing toe" : "Placing top");
+  }
+  function place(kind) {
+    if (!xr.latest) { $("arStatus").textContent = "Point at the ground until the reticle sits on it"; return; }
+    var p = { x: xr.latest.x, y: xr.latest.y, z: xr.latest.z };
+    if (kind === "toe") xr.toes.push(p);
+    else xr.tops.push(p);
+    xr.history.push(kind);
+    arCounts();
+    $("arStatus").textContent = kind === "toe" ? "Toe marked" : "Top marked";
+  }
+  var ignoreSelect = 0;
+  function uiTap() { ignoreSelect = performance.now() + 500; }
+  $("markToe").addEventListener("click", function () { uiTap(); placing = "toe"; $("markToe").className = "btn btn-accent"; $("markTop").className = "btn btn-ghost"; arCounts(); });
+  $("markTop").addEventListener("click", function () { uiTap(); placing = "top"; $("markTop").className = "btn btn-accent"; $("markToe").className = "btn btn-ghost"; arCounts(); });
+  document.querySelectorAll("[data-kind]").forEach(function (b) { b.addEventListener("click", function () { uiTap(); setKind(b.getAttribute("data-kind")); }); });
+  $("arUndo").addEventListener("click", function () {
+    var k = xr.history.pop();
+    if (!k) return;
+    if (k === "toe") xr.toes.pop(); else xr.tops.pop();
+    arCounts();
+  });
+  $("arRestart").addEventListener("click", function () { xr.toes = []; xr.tops = []; xr.history = []; arCounts(); $("arStatus").textContent = "Cleared. Walk the toe again."; });
+  $("arExit").addEventListener("click", function () { if (xr.session) xr.session.end(); });
+  $("arDone").addEventListener("click", function () {
+    var got = arVolume();
+    if (got.error) { $("arStatus").textContent = got.error; return; }
+    xr.pending = got;
+    if (xr.session) xr.session.end();
+  });
+
+  function arVolume() {
+    if (xr.toes.length < 3) return { error: "Mark at least three toe points." };
+    var m3 = 0;
+    if (topKind === "peak") {
+      if (!xr.tops.length) return { error: "Mark the peak." };
+      m3 = F.pyramidVolume(xr.toes, xr.tops[xr.tops.length - 1]);
+    } else if (topKind === "ridge") {
+      if (xr.tops.length < 2) return { error: "Mark at least two ridge points." };
+      m3 = F.ridgeVolume(xr.toes, xr.tops);
+    } else {
+      if (xr.tops.length < 3) return { error: "Mark at least three points around the top edge." };
+      m3 = F.loftVolume(xr.toes, xr.tops);
+    }
+    if (!(m3 > 0)) return { error: "Those points did not make a solid. Check the toe loop and the top." };
+    return { m3: m3 };
+  }
+
+  function mat4Multiply(a, b) {
+    var o = new Float32Array(16);
+    for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  }
+  function mat4Invert(a) {
+    var o = new Float32Array(16);
+    var a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+    var b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,b04=a01*a13-a03*a11,b05=a02*a13-a03*a12;
+    var b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
+    var det=b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06;
+    if (!det) return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+    det=1/det;
+    o[0]=(a11*b11-a12*b10+a13*b09)*det; o[1]=(a02*b10-a01*b11-a03*b09)*det; o[2]=(a31*b05-a32*b04+a33*b03)*det; o[3]=(a22*b04-a21*b05-a23*b03)*det;
+    o[4]=(a12*b08-a10*b11-a13*b07)*det; o[5]=(a00*b11-a02*b08+a03*b07)*det; o[6]=(a32*b02-a30*b05-a33*b01)*det; o[7]=(a20*b05-a22*b02+a23*b01)*det;
+    o[8]=(a10*b10-a11*b08+a13*b06)*det; o[9]=(a01*b08-a00*b10-a03*b06)*det; o[10]=(a30*b04-a31*b02+a33*b00)*det; o[11]=(a21*b02-a20*b04-a23*b00)*det;
+    o[12]=(a11*b07-a10*b09-a12*b06)*det; o[13]=(a00*b09-a01*b07+a02*b06)*det; o[14]=(a31*b01-a30*b03-a32*b00)*det; o[15]=(a20*b03-a21*b01+a22*b00)*det;
+    return o;
+  }
+  function ring(cx, cy, cz, r) {
+    var pts = [];
+    for (var i = 0; i < 16; i++) {
+      var a = i / 16 * Math.PI * 2, b = ((i + 1) % 16) / 16 * Math.PI * 2;
+      pts.push(cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r, cx + Math.cos(b) * r, cy, cz + Math.sin(b) * r);
+    }
+    return pts;
+  }
+  function drawAR(gl, prog, mvp) {
+    gl.useProgram(prog.p);
+    gl.uniformMatrix4fv(prog.mvp, false, mvp);
+    function lines(arr, color) {
+      if (arr.length < 6) return;
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STREAM_DRAW);
+      gl.enableVertexAttribArray(prog.pos);
+      gl.vertexAttribPointer(prog.pos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform3fv(prog.color, color);
+      gl.drawArrays(gl.LINES, 0, arr.length / 3);
+      gl.deleteBuffer(buf);
+    }
+    function chain(pts, closed) {
+      var arr = [];
+      for (var i = 0; i < pts.length; i++) {
+        var a = pts[i], b = pts[(i + 1) % pts.length];
+        if (!closed && i === pts.length - 1) break;
+        arr.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+      return arr;
+    }
+    if (xr.latest) lines(ring(xr.latest.x, xr.latest.y, xr.latest.z, 0.08), [1, 1, 1]);
+    lines(chain(xr.toes, true), [0.96, 0.77, 0]);
+    lines(chain(xr.tops, topKind === "flat"), topKind === "peak" ? [1, 0.48, 0.1] : [1, 0.48, 0.1]);
+    xr.toes.concat(xr.tops).forEach(function (p) {
+      lines([p.x, p.y, p.z, p.x, p.y + 0.15, p.z], [0.96, 0.77, 0]);
+    });
+  }
+
+  async function startAR() {
+    $("ar-fallback").hidden = true;
+    if (!navigator.xr || !navigator.xr.requestSession) {
+      fallback("Walk-around measuring needs a phone that can start an AR session, such as Android Chrome with ARCore. This browser does not have one. Measure by pacing instead.");
+      return;
+    }
+    var supported = false;
+    try { supported = await navigator.xr.isSessionSupported("immersive-ar"); } catch (e) { supported = false; }
+    if (!supported) {
+      fallback("This browser did not start an AR session. Walk-around measuring needs Android Chrome with ARCore. Measure by pacing on this device.");
+      return;
+    }
+    var canvas = $("ar-canvas");
+    var gl = canvas.getContext("webgl", { xrCompatible: true, alpha: true });
+    if (!gl) { fallback("AR drawing could not start on this phone. Measure by pacing instead."); return; }
+    try { await gl.makeXRCompatible(); } catch (e) {}
+    var session;
+    try {
+      session = await navigator.xr.requestSession("immersive-ar", {
+        requiredFeatures: ["hit-test"],
+        optionalFeatures: ["dom-overlay", "local-floor"],
+        domOverlay: { root: $("ar-ui") }
+      });
+    } catch (err) {
+      fallback("The AR session did not start. Some phones fail this step even when AR is installed. Measure by pacing, which does not need AR.");
+      return;
+    }
+    var overlayOk = session.enabledFeatures ? session.enabledFeatures.indexOf("dom-overlay") !== -1 : !!session.domOverlayState;
+    if (!overlayOk) {
+      session.end();
+      fallback("AR started without on-screen controls, so the toe and top buttons could not be shown. Measure by pacing instead.");
+      return;
+    }
+    xr.session = session;
+    xr.gl = gl;
+    xr.toes = []; xr.tops = []; xr.history = []; xr.latest = null; xr.pending = null;
+    placing = "toe"; setKind("peak");
+    $("ar-ui").classList.add("on");
+    arCounts();
+    var vs = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vs, "attribute vec3 aPos; uniform mat4 uMVP; void main(){ gl_Position = uMVP * vec4(aPos,1.0); gl_PointSize = 12.0; }");
+    gl.compileShader(vs);
+    var fs = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fs, "precision mediump float; uniform vec3 uColor; void main(){ gl_FragColor = vec4(uColor,1.0); }");
+    gl.compileShader(fs);
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    var program = { p: prog, pos: gl.getAttribLocation(prog, "aPos"), mvp: gl.getUniformLocation(prog, "uMVP"), color: gl.getUniformLocation(prog, "uColor") };
+    await gl.makeXRCompatible();
+    var layer = new XRWebGLLayer(session, gl, { alpha: true });
+    session.updateRenderState({ baseLayer: layer });
+    try { xr.ref = await session.requestReferenceSpace("local-floor"); }
+    catch (e) { xr.ref = await session.requestReferenceSpace("local"); }
+    var viewer = await session.requestReferenceSpace("viewer");
+    xr.hitSource = await session.requestHitTestSource({ space: viewer });
+    session.addEventListener("select", function () { if (performance.now() < ignoreSelect) return; place(placing); });
+    session.addEventListener("end", function () {
+      $("ar-ui").classList.remove("on");
+      xr.session = null;
+      if (xr.pending) {
+        var ft3 = xr.pending.m3 * 35.31466672148859;
+        var kind = topKind === "flat" ? "flat" : topKind === "ridge" ? "ridge" : "cone";
+        $("pileName").value = $("pileName").value || "AR pile";
+        publish(ft3, "AR " + topKind + ". " + xr.toes.length + " toe points, " + xr.tops.length + " top points. Volume came from the phone’s AR metres.", "ar");
+        drawPlan(kind);
+        xr.pending = null;
+        showPace();
+      }
+    });
+    function frame(t, fr) {
+      if (!xr.session) return;
+      session.requestAnimationFrame(frame);
+      var pose = fr.getViewerPose(xr.ref);
+      var glLayer = session.renderState.baseLayer;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glLayer.framebuffer);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      var hits = fr.getHitTestResults(xr.hitSource);
+      if (hits.length) {
+        var hp = hits[0].getPose(xr.ref);
+        if (hp) xr.latest = { x: hp.transform.position.x, y: hp.transform.position.y, z: hp.transform.position.z };
+      }
+      if (!pose) return;
+      for (var i = 0; i < pose.views.length; i++) {
+        var view = pose.views[i];
+        var vp = glLayer.getViewport(view);
+        gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        var inv = mat4Invert(view.transform.matrix);
+        var mvp = mat4Multiply(view.projectionMatrix, inv);
+        drawAR(gl, program, mvp);
+      }
+    }
+    session.requestAnimationFrame(frame);
+  }
+  $("startAR").addEventListener("click", function () { startAR(); });
+
+  sync();
+  renderSaved();
+  setKind("peak");
+})();
 </script>
 </body>
 </html>
