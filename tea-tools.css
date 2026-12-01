@@ -634,6 +634,35 @@ tr.total td { font-weight: 700; color: var(--accent); border-bottom: 0; }
 .run-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card-2); }
 .run-card h3 { margin: 0 0 6px; font-family: var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
 .code-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+.mh-modes, .mh-tools { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.mh-modes .btn, .mh-tools .btn { flex: 0 0 auto; min-height: 48px; }
+.mh-prompt { font-family: var(--display); font-size: clamp(28px, 8vw, 40px); line-height: 1.02; letter-spacing: 0.02em; text-transform: uppercase; margin: 0 0 12px; }
+.mh-input { font-size: 28px; min-height: 64px; }
+.mh-next { min-height: 64px; font-size: 18px; }
+.mh-heard { border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin: 10px 0; background: var(--card-2); }
+.mh-gap { font-family: var(--display); letter-spacing: 0.03em; text-transform: uppercase; font-size: 18px; margin: 8px 0; }
+.mh-gap.ok { color: var(--green); }
+.mh-gap.short { color: var(--orange); }
+.mh-gap.over { color: var(--red); }
+.stack-col { display: flex; flex-direction: column; gap: 3px; width: min(280px, 100%); margin: 12px auto; }
+.stack-piece { border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; padding: 4px 8px; color: #1a1400; line-height: 1.15; }
+.mh-row { display: grid; grid-template-columns: 1fr 84px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.mh-scroll { overflow-x: auto; }
+.mh-scroll table { width: 100%; border-collapse: collapse; }
+.mh-scroll th, .mh-scroll td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+.mh-scroll th { font-family: var(--display); letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--muted); }
+.mh-view { position: relative; width: 100%; height: min(42vh, 420px); min-height: 220px; background: #0c1014; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; touch-action: none; }
+.mh-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.mh-stage canvas { position: absolute; left: 0; top: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; margin: 6px 6px 0 0; padding: 8px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .mh-scroll table, .mh-scroll thead, .mh-scroll tbody, .mh-scroll tr, .mh-scroll th, .mh-scroll td { display: block; width: 100%; min-width: 0; }
+  .mh-scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mh-scroll tr { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 8px 10px; background: var(--card-2); }
+  .mh-scroll td { border: 0; padding: 4px 0; }
+  .mh-scroll td::before { content: attr(data-label); display: block; font-family: var(--display); letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--muted); }
+}
 @media (max-width: 640px) {
   .pipe-view { height: 42vh; min-height: 220px; }
+  .mh-view { height: 36vh; min-height: 200px; }
 }

@@ -941,6 +941,283 @@
       };
     },
 
+    /* Example only. Not a precaster standard. Replace heights with the sheet you build from. */
+    manholeExampleCatalog: function () {
+      return {
+        label: "Example, replace with your precaster's sheet",
+        bases: [{ id: "ex-base-24", name: "Pre-benched base 24 in", kind: "base", heightIn: 24 }],
+        barrels: [
+          { id: "ex-barrel-48", name: "Barrel 48 in", kind: "barrel", heightIn: 48 },
+          { id: "ex-barrel-36", name: "Barrel 36 in", kind: "barrel", heightIn: 36 },
+          { id: "ex-barrel-24", name: "Barrel 24 in", kind: "barrel", heightIn: 24 },
+          { id: "ex-barrel-12", name: "Barrel 12 in", kind: "barrel", heightIn: 12 }
+        ],
+        tops: [
+          { id: "ex-cone-24", name: "Cone 24 in", kind: "top", heightIn: 24 },
+          { id: "ex-slab-8", name: "Flat slab 8 in", kind: "top", heightIn: 8 }
+        ],
+        rings: [
+          { id: "ex-ring-6", name: "Grade ring 6 in", kind: "ring", heightIn: 6 },
+          { id: "ex-ring-4", name: "Grade ring 4 in", kind: "ring", heightIn: 4 },
+          { id: "ex-ring-3", name: "Grade ring 3 in", kind: "ring", heightIn: 3 },
+          { id: "ex-ring-2", name: "Grade ring 2 in", kind: "ring", heightIn: 2 }
+        ],
+        castings: [
+          { id: "ex-cast-high", name: "Casting, high profile 8 in", kind: "casting", profile: "high", heightIn: 8 },
+          { id: "ex-cast-low", name: "Casting, low profile 4 in", kind: "casting", profile: "low", heightIn: 4 }
+        ]
+      };
+    },
+
+    /* Depth in feet. Base elevation, when given, replaces the lowest invert. Adjustment is added. */
+    manholeDepth: function (mh) {
+      mh = mh || {};
+      if (mh.rimFt == null || mh.rimFt === "" || !isFinite(Number(mh.rimFt))) return { ok: false, reason: "Need a rim elevation." };
+      var rim = Number(mh.rimFt);
+      var inv = [];
+      (mh.ins || []).concat(mh.outs || []).forEach(function (row) {
+        var n = Number(row && row.elevFt);
+        if (isFinite(n)) inv.push(n);
+      });
+      var lowest = inv.length ? Math.min.apply(null, inv) : null;
+      var usedBase = isFinite(Number(mh.baseFt)) && mh.baseSet !== false && mh.baseFt !== null && mh.baseFt !== "";
+      if (mh.baseSet === false) usedBase = false;
+      if (!usedBase && !isFinite(Number(mh.baseFt))) usedBase = false;
+      if (mh.baseSet === true && isFinite(Number(mh.baseFt))) usedBase = true;
+      if (!usedBase && lowest == null) return { ok: false, reason: "Need an invert or a base elevation." };
+      var ref = usedBase ? Number(mh.baseFt) : lowest;
+      var adj = isFinite(Number(mh.adjustFt)) ? Number(mh.adjustFt) : 0;
+      var depth = rim - ref + adj;
+      return {
+        ok: true,
+        depthFt: depth,
+        lowestInvertFt: lowest,
+        usedBase: usedBase,
+        referenceFt: ref,
+        adjustFt: adj,
+        negative: depth <= 0
+      };
+    },
+
+    /* Fewest pieces whose heights sum to the greatest total that does not exceed targetIn. */
+    manholePack: function (items, targetIn) {
+      var src = (items || []).filter(function (it) { return it && it.heightIn > 0; })
+        .slice().sort(function (a, b) { return b.heightIn - a.heightIn; });
+      if (!(targetIn > 0) || !src.length) return { count: 0, heightIn: 0, pieces: [] };
+      var scale = 1000;
+      var limit = Math.round(targetIn * scale);
+      if (limit > 1500000) {
+        scale = 1;
+        limit = Math.round(targetIn);
+      }
+      if (limit < 1) return { count: 0, heightIn: 0, pieces: [] };
+      var heights = src.map(function (it) { return Math.max(1, Math.round(it.heightIn * scale)); });
+      var INF = 1e15;
+      var count = new Array(limit + 1);
+      var prev = new Array(limit + 1);
+      var which = new Array(limit + 1);
+      var i;
+      for (i = 0; i <= limit; i++) { count[i] = INF; prev[i] = -1; which[i] = -1; }
+      count[0] = 0;
+      for (var h = 0; h <= limit; h++) {
+        if (count[h] >= INF) continue;
+        for (var k = 0; k < heights.length; k++) {
+          var nh = h + heights[k];
+          if (nh > limit) continue;
+          if (count[h] + 1 < count[nh]) {
+            count[nh] = count[h] + 1;
+            prev[nh] = h;
+            which[nh] = k;
+          }
+        }
+      }
+      var bestH = 0;
+      for (h = 1; h <= limit; h++) if (count[h] < INF) bestH = h;
+      var pieces = [];
+      var cur = bestH;
+      var guard = 0;
+      while (cur > 0 && which[cur] >= 0 && guard < 10000) {
+        var item = src[which[cur]];
+        pieces.push({ id: item.id, name: item.name, kind: item.kind, profile: item.profile || "", heightIn: item.heightIn });
+        cur = prev[cur];
+        guard += 1;
+      }
+      pieces.reverse();
+      return { count: pieces.length, heightIn: bestH / scale, pieces: pieces };
+    },
+
+    manholeBuild: function (targetIn, catalog, opts) {
+      opts = opts || {};
+      catalog = catalog || {};
+      var tol = isFinite(Number(opts.toleranceIn)) ? Number(opts.toleranceIn) : 0.25;
+      var bases = (catalog.bases || []).filter(function (it) { return it && it.heightIn > 0; });
+      var tops = (catalog.tops || []).filter(function (it) { return it && it.heightIn > 0; });
+      var castings = (catalog.castings || []).filter(function (it) { return it && it.heightIn > 0; });
+      if (!isFinite(targetIn) || targetIn <= 0) return { ok: false, reason: "Depth has to be greater than zero." };
+      if (!bases.length || !tops.length || !castings.length) return { ok: false, reason: "The catalog needs a base, a top, and a casting." };
+      var base = bases[0];
+      if (opts.baseId) {
+        for (var b = 0; b < bases.length; b++) if (bases[b].id === opts.baseId) base = bases[b];
+      }
+      function copy(it) {
+        return { id: it.id, name: it.name, kind: it.kind, profile: it.profile || "", heightIn: it.heightIn };
+      }
+      var options = [];
+      tops.forEach(function (top) {
+        castings.forEach(function (casting) {
+          var fixed = base.heightIn + top.heightIn + casting.heightIn;
+          var barrels, rings, built, gap;
+          if (fixed > targetIn + 1e-6) {
+            barrels = { pieces: [], heightIn: 0 };
+            rings = { pieces: [], heightIn: 0 };
+            built = fixed;
+            gap = targetIn - built;
+          } else {
+            barrels = formulas.manholePack(catalog.barrels, targetIn - fixed);
+            rings = formulas.manholePack(catalog.rings, targetIn - fixed - barrels.heightIn);
+            built = fixed + barrels.heightIn + rings.heightIn;
+            gap = targetIn - built;
+          }
+          options.push({
+            key: base.id + "|" + top.id + "|" + casting.id,
+            base: copy(base),
+            top: copy(top),
+            casting: copy(casting),
+            barrels: barrels.pieces,
+            rings: rings.pieces,
+            builtIn: built,
+            targetIn: targetIn,
+            gapIn: gap,
+            within: Math.abs(gap) <= tol + 1e-4
+          });
+        });
+      });
+      options.sort(function (a, b) {
+        if (a.within !== b.within) return a.within ? -1 : 1;
+        var ag = Math.abs(a.gapIn), bg = Math.abs(b.gapIn);
+        if (Math.abs(ag - bg) > 1e-4) return ag - bg;
+        if (a.rings.length !== b.rings.length) return a.rings.length - b.rings.length;
+        return a.barrels.length - b.barrels.length;
+      });
+      return { ok: true, toleranceIn: tol, chosen: options[0], alternatives: options };
+    },
+
+    manholeComponentTotals: function (manholes) {
+      var map = {};
+      var order = [];
+      (manholes || []).forEach(function (mh) {
+        var stack = mh && mh.stack;
+        if (!stack) return;
+        var all = [stack.base, stack.top].concat(stack.barrels || [], stack.rings || [], [stack.casting]);
+        all.forEach(function (p) {
+          if (!p || !p.id) return;
+          if (!map[p.id]) {
+            map[p.id] = { id: p.id, name: p.name, kind: p.kind, heightIn: p.heightIn, count: 0 };
+            order.push(p.id);
+          }
+          map[p.id].count += 1;
+        });
+      });
+      return order.map(function (id) { return map[id]; });
+    },
+
+    manholeNextId: function (prev) {
+      var m = String(prev || "").match(/^(.*?)(\d+)\s*$/);
+      if (!m) return "MH-1";
+      return m[1] + String(Number(m[2]) + 1);
+    },
+
+    /* Spoken elevations: "three forty two point one five" and "342.15". */
+    manholeParseSpoken: function (input) {
+      if (input == null) return { ok: false };
+      var s = String(input).toLowerCase().replace(/,/g, " ").replace(/-/g, " ").trim();
+      if (!s) return { ok: false };
+      var neg = false;
+      if (/^(minus|negative)\b/.test(s)) {
+        neg = true;
+        s = s.replace(/^(minus|negative)\s*/, "");
+      }
+      s = s.replace(/\b(feet|foot|ft|metres|meters|meter|inches|inch|elevation|rim|and)\b/g, " ");
+      s = s.replace(/\s+/g, " ").trim();
+      if (/^-?\d+(\.\d+)?$/.test(s)) {
+        var direct = parseFloat(s);
+        return isFinite(direct) ? { ok: true, value: neg ? -direct : direct } : { ok: false };
+      }
+      var ones = { zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+      var teens = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+      var tens = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+      function word(tok) {
+        if (ones.hasOwnProperty(tok)) return { kind: "one", v: ones[tok] };
+        if (teens.hasOwnProperty(tok)) return { kind: "teen", v: teens[tok] };
+        if (tens.hasOwnProperty(tok)) return { kind: "ten", v: tens[tok] };
+        if (/^\d+$/.test(tok)) {
+          var n = parseInt(tok, 10);
+          if (n < 10) return { kind: "one", v: n };
+          if (n < 20) return { kind: "teen", v: n };
+          if (n < 100 && n % 10 === 0) return { kind: "ten", v: n };
+          return { kind: "num", v: n };
+        }
+        return null;
+      }
+      var parts = s.split(/\bpoint\b|\bdot\b/);
+      if (parts.length > 2) return { ok: false };
+      function collapseHundreds(tokens) {
+        var out = [];
+        for (var i = 0; i < tokens.length; i++) {
+          var w = word(tokens[i]);
+          var n2 = i + 1 < tokens.length ? word(tokens[i + 1]) : null;
+          if (w && w.kind === "one" && w.v >= 1 && w.v <= 9 && n2 && (n2.kind === "ten" || (n2.kind === "num" && n2.v >= 10 && n2.v < 100))) {
+            var val = w.v * 100 + n2.v;
+            var n3 = i + 2 < tokens.length ? word(tokens[i + 2]) : null;
+            if (n2.kind === "ten" && n3 && n3.kind === "one") {
+              val += n3.v;
+              i += 2;
+            } else i += 1;
+            out.push(String(val));
+            continue;
+          }
+          out.push(tokens[i]);
+        }
+        return out;
+      }
+      function parseIntSide(text) {
+        var tokens = collapseHundreds(String(text || "").trim().split(/\s+/).filter(Boolean));
+        if (!tokens.length) return 0;
+        if (tokens.every(function (t) { var w = word(t); return w && w.kind === "one"; })) {
+          return parseInt(tokens.map(function (t) { return String(word(t).v); }).join(""), 10);
+        }
+        var total = 0, current = 0, saw = false;
+        for (var i = 0; i < tokens.length; i++) {
+          var tok = tokens[i];
+          if (tok === "hundred") { current = (current || 1) * 100; saw = true; continue; }
+          if (tok === "thousand") { total += (current || 1) * 1000; current = 0; saw = true; continue; }
+          var w = word(tok);
+          if (!w) return null;
+          current += w.v;
+          saw = true;
+        }
+        return saw ? total + current : null;
+      }
+      var whole = parseIntSide(parts[0]);
+      if (whole == null) return { ok: false };
+      var frac = 0;
+      if (parts.length === 2 && parts[1].trim()) {
+        var ftoks = parts[1].trim().split(/\s+/).filter(Boolean);
+        if (ftoks.every(function (t) { var w = word(t); return w && w.kind === "one"; })) {
+          var digits = ftoks.map(function (t) { return String(word(t).v); }).join("");
+          frac = parseInt(digits, 10) / Math.pow(10, digits.length);
+        } else {
+          var fv = parseIntSide(parts[1]);
+          if (fv == null) return { ok: false };
+          var digits2 = String(Math.abs(Math.round(fv)));
+          frac = Math.abs(fv) / Math.pow(10, digits2.length);
+        }
+      }
+      var value = whole + frac;
+      if (!isFinite(value)) return { ok: false };
+      return { ok: true, value: neg ? -value : value };
+    },
+
     markup: function (direct, steps) {
       var running = direct;
       var lines = [{ key: "direct", label: "Direct cost", pct: null, amount: direct, subtotal: direct }];
