@@ -433,6 +433,59 @@
       return vol;
     },
 
+    planDistance: function (a, b) {
+      return Math.hypot((b.x - a.x), (b.y - a.y));
+    },
+    planPathLength: function (points) {
+      var d = 0;
+      for (var i = 1; i < points.length; i++) d += formulas.planDistance(points[i - 1], points[i]);
+      return d;
+    },
+    planScaleFromPoints: function (a, b, realFeet) {
+      var d = formulas.planDistance(a, b);
+      if (!(d > 0) || !(realFeet > 0)) return null;
+      return { feetPerPixel: realFeet / d, pixels: d };
+    },
+    planFeet: function (points, feetPerPixel) {
+      if (!(feetPerPixel > 0)) return null;
+      return formulas.planPathLength(points) * feetPerPixel;
+    },
+    planMeters: function (feet) { return feet * 0.3048; },
+    planFormatFtIn: function (feet) {
+      if (!isFinite(feet)) return "—";
+      var sign = feet < 0 ? "-" : "";
+      var totalIn = Math.abs(feet) * 12;
+      var whole = Math.floor(totalIn / 12 + 1e-8);
+      var inches = totalIn - whole * 12;
+      var sixteenths = Math.round(inches * 16);
+      if (sixteenths >= 192) { whole += 1; sixteenths = 0; }
+      var inchWhole = Math.floor(sixteenths / 16);
+      var rem = sixteenths % 16;
+      var frac = "";
+      if (rem) {
+        var g = rem, h = 16;
+        while (h) { var t = g % h; g = h; h = t; }
+        frac = " " + (rem / g) + "/" + (16 / g);
+      }
+      var inchStr = inchWhole ? String(inchWhole) + frac : (frac ? frac.trim() : "0");
+      return sign + whole + "'-" + inchStr + '"';
+    },
+    /* Printed ratio. pageWidthPts is the PDF page width. renderWidthPx is the bitmap width.
+       1 inch on the sheet = feetPerPaperInch of ground, or a unitless 1:ratio. */
+    planScaleFromSheet: function (o) {
+      if (!(o.pageWidthPts > 0) || !(o.renderWidthPx > 0)) return null;
+      var paperInches = o.pageWidthPts / 72;
+      var pxPerInch = o.renderWidthPx / paperInches;
+      var feetPerInch = o.ratio > 0 ? o.ratio / 12 : o.feetPerPaperInch;
+      if (!(feetPerInch > 0) || !(pxPerInch > 0)) return null;
+      return {
+        feetPerPixel: feetPerInch / pxPerInch,
+        feetPerPaperInch: feetPerInch,
+        paperRatio: Math.round(feetPerInch * 12),
+        pxPerInch: pxPerInch
+      };
+    },
+
     compaction: function (field, max) {
       if (!(max > 0) || !Number.isFinite(field)) return null;
       return (field / max) * 100;

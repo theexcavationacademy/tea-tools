@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan Scale and Measure — T.E.A. Field Tools</title>
+<meta name="description" content="Set a scale on a PDF or photo, measure runs, and mark up the sheet. Stays on this device.">
+<meta name="theme-color" content="#12161c">
+<link rel="icon" href="tea-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tea-tools.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the sheet</a>
+<header class="topbar">
+  <a class="brand" href="tea-tools-hub.html">
+    <span class="brand-mark" aria-hidden="true">TEA</span>
+    <span><span class="brand-name">The Excavation Academy</span><span class="brand-sub">Field Tools</span></span>
+  </a>
+  <div class="top-actions">
+    <a class="text-link" href="tea-tools-hub.html">All tools</a>
+    <button type="button" class="btn btn-ghost" data-theme>Light</button>
+    <a class="btn btn-accent" href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">Academy</a>
+  </div>
+</header>
+<main id="main" class="page">
+  <p class="kicker">Estimating and bidding</p>
+  <h1>Plan scale</h1>
+  <p class="lede">Open a PDF or a photo of a sheet. Set the scale from a known length, then measure and mark it up. The sheet stays on this device.</p>
+  <p class="form-error" id="math-warn" hidden></p>
+
+  <section class="panel">
+    <h2 class="panel-title">Sheet</h2>
+    <div class="actions">
+      <label class="btn btn-accent">Open PDF or photo<input id="file" type="file" accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg" hidden></label>
+      <button type="button" class="btn btn-ghost" id="fitBtn">Fit</button>
+      <button type="button" class="btn btn-ghost" id="prevPage">Prev</button>
+      <button type="button" class="btn btn-ghost" id="nextPage">Next</button>
+    </div>
+    <p class="panel-note" id="fileNote">No sheet open. Pinch to zoom. Two fingers always pan. One finger follows the tool you picked.</p>
+    <label class="field" id="pageWrap" hidden style="margin-top:10px">Page
+      <select id="pagePick"></select>
+    </label>
+  </section>
+
+  <div id="viewport" class="plan-view">
+    <div id="stage" class="plan-stage">
+      <canvas id="doc"></canvas>
+      <canvas id="overlay"></canvas>
+    </div>
+    <canvas id="loupe" class="plan-loupe" width="148" height="148" hidden></canvas>
+  </div>
+
+  <div class="tool-dock">
+    <div class="tool-scroll" id="modes">
+      <button type="button" class="btn btn-accent" data-mode="pan">Move</button>
+      <button type="button" class="btn btn-ghost" data-mode="scale">Scale</button>
+      <button type="button" class="btn btn-ghost" data-mode="dist">Distance</button>
+      <button type="button" class="btn btn-ghost" data-mode="run">Run</button>
+      <button type="button" class="btn btn-ghost" data-mode="select">Select</button>
+      <button type="button" class="btn btn-ghost" data-mode="arrow">Arrow</button>
+      <button type="button" class="btn btn-ghost" data-mode="pen">Pen</button>
+      <button type="button" class="btn btn-ghost" data-mode="highlight">Highlight</button>
+      <button type="button" class="btn btn-ghost" data-mode="comment">Comment</button>
+      <button type="button" class="btn btn-ghost" data-mode="text">Text</button>
+    </div>
+    <div class="tool-scroll" style="margin-top:8px">
+      <button type="button" class="swatch on" data-color="#f5c400" style="background:#f5c400"></button>
+      <button type="button" class="swatch" data-color="#ff7a1a" style="background:#ff7a1a"></button>
+      <button type="button" class="swatch" data-color="#ff5d5d" style="background:#ff5d5d"></button>
+      <button type="button" class="swatch" data-color="#3ddc97" style="background:#3ddc97"></button>
+      <button type="button" class="swatch" data-color="#8ebfff" style="background:#8ebfff"></button>
+      <button type="button" class="swatch" data-color="#f4f6f8" style="background:#f4f6f8"></button>
+      <button type="button" class="btn btn-ghost" data-stroke="2">Thin</button>
+      <button type="button" class="btn btn-accent" data-stroke="4">Med</button>
+      <button type="button" class="btn btn-ghost" data-stroke="10">Thick</button>
+    </div>
+    <p class="scale-read" id="scaleRead">Scale not set</p>
+    <p id="liveRead">Pick Scale, tap the two ends of a known line, then enter its real length.</p>
+  </div>
+
+  <section class="panel" id="scalePanel">
+    <h2 class="panel-title">Known length</h2>
+    <div class="grid g3">
+      <label class="field">Feet<input id="realFeet" type="number" min="0" step="1" value="20"></label>
+      <label class="field">Inches<input id="realInches" type="number" min="0" step="0.125" value="0"></label>
+      <label class="field">Or metres<input id="realMeters" type="number" min="0" step="0.001" placeholder="optional"></label>
+    </div>
+    <button type="button" class="btn btn-accent btn-wide" id="applyScale">Apply this length</button>
+    <div class="grid g2" style="margin-top:12px">
+      <label class="field">1 inch on the sheet equals feet<input id="ratioFeet" type="number" min="0" step="1" placeholder="20"></label>
+      <label class="field">Or a ratio 1 to<input id="ratioN" type="number" min="0" step="1" placeholder="500"></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="applyArch">Use inch scale</button>
+      <button type="button" class="btn btn-ghost" id="applyRatio">Use ratio</button>
+      <button type="button" class="btn btn-ghost" id="clearScale">Clear scale points</button>
+    </div>
+    <p class="panel-note">A printed ratio is only right if the PDF is at true sheet size. A scan, a photo, or a sheet that was fit-to-page should be scaled from a known dimension. Check the scale on a second known length before you take off a run.</p>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Measurements</h2>
+    <div class="tool-scroll" id="labels">
+      <button type="button" class="btn btn-accent" data-label="W">W</button>
+      <button type="button" class="btn btn-ghost" data-label="SS">SS</button>
+      <button type="button" class="btn btn-ghost" data-label="SAN">SAN</button>
+      <button type="button" class="btn btn-ghost" data-label="STM">STM</button>
+    </div>
+    <label class="field" style="margin-top:8px">Label or note<input id="customLabel" type="text" placeholder="Optional label"></label>
+    <label class="field">Comment or text<input id="noteText" type="text" placeholder="Type it, then tap the sheet"></label>
+    <div class="actions">
+      <button type="button" class="btn btn-accent" id="finishRun">Save run</button>
+      <button type="button" class="btn btn-ghost" id="undoBtn">Undo</button>
+      <button type="button" class="btn btn-ghost" id="redoBtn">Redo</button>
+      <button type="button" class="btn btn-ghost" id="deleteBtn">Delete selected</button>
+      <button type="button" class="btn btn-ghost" id="clearBtn">Clear</button>
+    </div>
+    <div id="totals" style="margin-top:10px"></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Take it with you</h2>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="exportJson">Export markup</button>
+      <label class="btn btn-ghost">Import markup<input id="importJson" type="file" accept="application/json,.json" hidden></label>
+      <button type="button" class="btn btn-ghost" id="exportPng">Export page PNG</button>
+      <button type="button" class="btn btn-ghost" id="exportPdf">Export marked PDF</button>
+      <button type="button" class="btn btn-accent" id="exportCsv">CSV</button>
+    </div>
+    <p class="panel-note">Marks autosave on this device for this file and page. The PDF itself is not kept. Open the same file name again and the marks return. Export markup JSON if you want a copy you can import later. A marked PDF needs the original PDF still open.</p>
+  </section>
+
+  <details class="how">
+    <summary>Tips for a decent takeoff</summary>
+    <p>Zoom in and use the magnifier when you set the scale. Then measure a second known dimension and see if it agrees. Scanned sheets can be skewed, and a photo of a sheet is worse. A ratio such as 1 inch equals 20 feet, or 1:500, only works when the PDF page is the real sheet size.</p>
+    <p>Lengths are shown in feet and inches first, then metres. Results are estimates for takeoff, not a survey. Have a qualified person check them before you price the work.</p>
+  </details>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <p class="disclaimer">Results are estimates for takeoff, not a survey. Have a qualified person check the lengths before you bid. Call 811 or your local one-call before you dig.</p>
+    <p class="foot-links"><a href="https://www.skool.com/the-excavation-academy-2540" target="_blank" rel="noopener">The Excavation Academy on Skool</a> · <a href="tea-tools-hub.html">All tools</a></p>
+    <p class="fine">© The Excavation Academy. Canada and the United States.</p>
+  </div>
+</footer>
+<div id="tea-print"></div>
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/pdfjs/pdf-lib.min.js"></script>
+<script src="tea-tools.js"></script>
+<script src="tea-pwa.js" defer></script>
+<script>
+(function () {
+  var F = TEA.formulas;
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js";
+
+  (function guard() {
+    var s = F.planScaleFromPoints({ x: 0, y: 0 }, { x: 144, y: 0 }, 20);
+    var len = s && F.planFeet([{ x: 0, y: 0 }, { x: 144, y: 0 }], s.feetPerPixel);
+    var ok = s && Math.abs(len - 20) < 1e-6 && Math.abs(F.planMeters(20) - 6.096) < 1e-9 && F.planFormatFtIn(20) === "20'-0\"";
+    var sheet = F.planScaleFromSheet({ pageWidthPts: 612, renderWidthPx: 1224, feetPerPaperInch: 20 });
+    ok = ok && sheet && Math.abs(sheet.feetPerPixel - 20 / 144) < 1e-9;
+    if (!ok) {
+      var el = document.getElementById("math-warn");
+      el.hidden = false;
+      el.textContent = "The scale check on this page did not match. Treat the lengths with extra care.";
+    }
+  })();
+
+  var view = { scale: 1, x: 0, y: 0 };
+  var doc = { name: "", page: 1, pages: 1, widthPts: 0, feetPerPixel: 0, scalePts: [] };
+  var pdfDoc = null, pdfBytes = null;
+  var measures = [], marks = [], draft = null, selected = null;
+  var mode = "pan", color = "#f5c400", stroke = 4, label = "W";
+  var seq = 1, undoStack = [], redoStack = [];
+  var pointers = {}, pinch = null, gesturePinch = false, down = null, moved = 0, anchor = null;
+  var viewport = document.getElementById("viewport");
+  var stage = document.getElementById("stage");
+  var docCanvas = document.getElementById("doc");
+  var overlay = document.getElementById("overlay");
+  var loupe = document.getElementById("loupe");
+  var octx = overlay.getContext("2d");
+
+  function $(id) { return document.getElementById(id); }
+  function uid() { seq += 1; return seq; }
+  function key() { return (doc.name || "sheet") + "::" + doc.page; }
+  function currentLabel() { return ($("customLabel").value || "").trim() || label; }
+
+  function applyView() {
+    stage.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.scale + ")";
+    drawOverlay();
+  }
+  function fit() {
+    if (!docCanvas.width) return;
+    view.scale = Math.max(0.05, (viewport.clientWidth - 2) / docCanvas.width);
+    view.x = 0; view.y = 0;
+    applyView();
+  }
+  function sizeCanvases(w, h) {
+    docCanvas.width = w; docCanvas.height = h;
+    overlay.width = w; overlay.height = h;
+    docCanvas.style.width = w + "px"; docCanvas.style.height = h + "px";
+    overlay.style.width = w + "px"; overlay.style.height = h + "px";
+    stage.style.width = w + "px"; stage.style.height = h + "px";
+  }
+  function toBitmap(clientX, clientY) {
+    var rect = viewport.getBoundingClientRect();
+    return { x: (clientX - rect.left - view.x) / view.scale, y: (clientY - rect.top - view.y) / view.scale };
+  }
+  function zoomAt(clientX, clientY, factor) {
+    var rect = viewport.getBoundingClientRect();
+    var sx = clientX - rect.left, sy = clientY - rect.top;
+    var bx = (sx - view.x) / view.scale, by = (sy - view.y) / view.scale;
+    view.scale = Math.min(16, Math.max(0.15, view.scale * factor));
+    view.x = sx - bx * view.scale; view.y = sy - by * view.scale;
+    applyView();
+  }
+
+  function hexRgb(hex) {
+    var n = parseInt(String(hex).slice(1), 16);
+    return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 };
+  }
+  function drawArrowHead(ctx, a, b, size) {
+    var ang = Math.atan2(b.y - a.y, b.x - a.x);
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - size * Math.cos(ang - 0.4), b.y - size * Math.sin(ang - 0.4));
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - size * Math.cos(ang + 0.4), b.y - size * Math.sin(ang + 0.4));
+    ctx.stroke();
+  }
+  function strokePoly(ctx, pts) {
+    if (!pts || pts.length < 2) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+  }
+  function drawOverlay() {
+    var ctx = octx;
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    var lw = Math.max(1.5, 2 / view.scale);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    marks.forEach(function (m) { paintMark(ctx, m, lw, m.id === (selected && selected.id)); });
+    if (draft && draft.points) paintMark(ctx, draft, lw, true);
+    measures.forEach(function (m) {
+      ctx.strokeStyle = m.id === (selected && selected.id) ? "#ffffff" : "#f5c400";
+      ctx.lineWidth = lw;
+      strokePoly(ctx, m.points);
+      if (m.points.length) {
+        var p = m.points[m.points.length - 1];
+        ctx.fillStyle = "#f5c400";
+        ctx.font = (14 / view.scale) + "px Barlow, sans-serif";
+        var len = doc.feetPerPixel ? F.planFormatFtIn(F.planFeet(m.points, doc.feetPerPixel)) : "";
+        ctx.fillText((m.label ? m.label + " " : "") + len, p.x + 6 / view.scale, p.y - 6 / view.scale);
+      }
+    });
+    if (doc.scalePts.length) {
+      ctx.strokeStyle = "#ff7a1a"; ctx.fillStyle = "#ff7a1a"; ctx.lineWidth = lw;
+      strokePoly(ctx, doc.scalePts);
+      doc.scalePts.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 5 / view.scale, 0, 7); ctx.fill(); });
+    }
+    if (anchor) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(anchor.x, anchor.y, 5 / view.scale, 0, 7); ctx.fill(); }
+  }
+  function paintMark(ctx, m, lw, hot) {
+    ctx.save();
+    ctx.strokeStyle = m.color || color;
+    ctx.fillStyle = m.color || color;
+    ctx.lineWidth = Math.max(lw, (m.width || stroke) / view.scale);
+    if (m.type === "highlight" || m.kind === "highlight") { ctx.globalAlpha = 0.35; ctx.lineWidth = Math.max(ctx.lineWidth, 18 / view.scale); }
+    if (m.type === "pen" || m.type === "highlight" || m.kind === "pen" || m.kind === "highlight") strokePoly(ctx, m.points);
+    if (m.type === "arrow" || m.kind === "arrow") {
+      ctx.globalAlpha = 1;
+      strokePoly(ctx, m.points);
+      if (m.points && m.points.length >= 2) drawArrowHead(ctx, m.points[0], m.points[m.points.length - 1], 14 / view.scale);
+    }
+    if (m.type === "comment" || m.type === "text") {
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(m.x, m.y, (m.type === "comment" ? 8 : 3) / view.scale, 0, 7); ctx.stroke();
+      ctx.font = (16 / view.scale) + "px Barlow, sans-serif";
+      ctx.fillText(m.text || "", m.x + 12 / view.scale, m.y);
+    }
+    if (hot) { ctx.globalAlpha = 1; ctx.strokeStyle = "#fff"; }
+    ctx.restore();
+  }
+
+  function liveText() {
+    var el = $("liveRead");
+    if (!docCanvas.width) { el.textContent = "Open a PDF or a photo to start."; return; }
+    if (mode === "scale") el.textContent = doc.scalePts.length === 1 ? "Tap the other end of the known line." : "Tap the two ends of a line you know the length of. The magnifier stays up while your finger is down.";
+    else if (!doc.feetPerPixel) el.textContent = "Set a scale before the lengths mean anything on the ground.";
+    else if (draft && draft.points && draft.points.length > 1) el.textContent = F.planFormatFtIn(F.planFeet(draft.points, doc.feetPerPixel)) + " · " + F.planMeters(F.planFeet(draft.points, doc.feetPerPixel)).toFixed(3) + " m";
+    else if (mode === "run") el.textContent = "Tap each bend. Save run when the pipe run is done.";
+    else el.textContent = "Drag or tap two points to measure. Feet and inches, then metres.";
+  }
+  function scaleText() {
+    if (!(doc.feetPerPixel > 0)) { $("scaleRead").textContent = "Scale not set"; return; }
+    var bits = [];
+    if (doc.widthPts && docCanvas.width) {
+      var fpi = doc.feetPerPixel * (docCanvas.width / (doc.widthPts / 72));
+      bits.push("1 in = " + F.planFormatFtIn(fpi) + " (" + F.planMeters(fpi).toFixed(3) + " m)");
+      bits.push("1:" + Math.round(fpi * 12));
+    }
+    bits.push(F.planFormatFtIn(doc.feetPerPixel) + " / px");
+    bits.push(F.planMeters(doc.feetPerPixel).toFixed(4) + " m / px");
+    $("scaleRead").textContent = bits.join(" · ");
+  }
+
+  function renderLists() {
+    var totals = {};
+    measures.forEach(function (m) {
+      var feet = doc.feetPerPixel ? F.planFeet(m.points, doc.feetPerPixel) : 0;
+      var keyName = m.label || "Other";
+      totals[keyName] = (totals[keyName] || 0) + feet;
+    });
+    var names = Object.keys(totals);
+    $("totals").innerHTML = names.length ? names.map(function (n) {
+      return "<p><strong>" + TEA.esc(n) + "</strong> " + TEA.esc(F.planFormatFtIn(totals[n])) + " · " + TEA.esc(F.planMeters(totals[n]).toFixed(3)) + " m</p>";
+    }).join("") : "<p class=\"panel-note\">No lengths yet.</p>";
+    var rows = measures.map(function (m) {
+      var feet = doc.feetPerPixel ? F.planFeet(m.points, doc.feetPerPixel) : 0;
+      return "<tr data-pick=\"measure\" data-id=\"" + m.id + "\"><td>" + TEA.esc(m.label || "") + "</td><td>" + TEA.esc(F.planFormatFtIn(feet)) + "</td><td>" + TEA.esc(feet ? F.planMeters(feet).toFixed(3) : "—") + "</td><td><button type=\"button\" class=\"btn btn-ghost\" data-del=\"measure\" data-id=\"" + m.id + "\">Delete</button></td></tr>";
+    });
+    var markRows = marks.map(function (m) {
+      return "<tr data-pick=\"mark\" data-id=\"" + m.id + "\"><td>" + TEA.esc(m.type) + "</td><td colspan=\"2\">" + TEA.esc(m.text || "") + "</td><td><button type=\"button\" class=\"btn btn-ghost\" data-del=\"mark\" data-id=\"" + m.id + "\">Delete</button></td></tr>";
+    });
+    $("list").innerHTML = "<div class=\"sheet\"><table><thead><tr><th>Label</th><th>Feet</th><th>Metres</th><th></th></tr></thead><tbody>" + rows.concat(markRows).join("") + "</tbody></table></div>";
+    liveText();
+  }
+
+  function snapshot() {
+    return JSON.stringify({ measures: measures, marks: marks, feetPerPixel: doc.feetPerPixel, scalePts: doc.scalePts });
+  }
+  function restoreSnap(raw) {
+    var s = JSON.parse(raw);
+    measures = s.measures || []; marks = s.marks || [];
+    doc.feetPerPixel = s.feetPerPixel || 0; doc.scalePts = s.scalePts || [];
+    selected = null; draft = null; anchor = null;
+    drawOverlay(); scaleText(); renderLists();
+  }
+  function pushUndo() {
+    undoStack.push(snapshot());
+    if (undoStack.length > 40) undoStack.shift();
+    redoStack = [];
+  }
+  function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restoreSnap(undoStack.pop()); persist(); }
+  function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restoreSnap(redoStack.pop()); persist(); }
+
+  function stateObj() {
+    return { name: doc.name, page: doc.page, feetPerPixel: doc.feetPerPixel, scalePts: doc.scalePts, measures: measures, marks: marks, widthPts: doc.widthPts };
+  }
+  function persist() {
+    var payload = stateObj();
+    var k = key();
+    idbPut(k, payload).catch(function () {});
+    try {
+      var s = JSON.stringify(payload);
+      if (s.length < 1200000) localStorage.setItem("tea3:plan:" + k, s);
+    } catch (e) {}
+  }
+  function idb() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open("tea-plan", 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("pages"); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  function idbPut(k, value) {
+    return idb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction("pages", "readwrite");
+        tx.objectStore("pages").put(value, k);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+  function idbGet(k) {
+    return idb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction("pages", "readonly");
+        var req = tx.objectStore("pages").get(k);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+  function applyState(data) {
+    if (!data) return;
+    doc.feetPerPixel = data.feetPerPixel || 0;
+    doc.scalePts = data.scalePts || [];
+    measures = data.measures || [];
+    marks = data.marks || [];
+    drawOverlay(); scaleText(); renderLists();
+  }
+  function loadState() {
+    idbGet(key()).then(function (data) {
+      if (data) { applyState(data); return; }
+      try { applyState(JSON.parse(localStorage.getItem("tea3:plan:" + key()) || "null")); } catch (e) {}
+    }).catch(function () {
+      try { applyState(JSON.parse(localStorage.getItem("tea3:plan:" + key()) || "null")); } catch (e) {}
+    });
+  }
+
+  function realFeetFromForm() {
+    var meters = TEA.num($("realMeters").value);
+    if (meters > 0) return meters / 0.3048;
+    var feet = TEA.num($("realFeet").value) || 0;
+    var inches = TEA.num($("realInches").value) || 0;
+    var total = feet + inches / 12;
+    return total > 0 ? total : NaN;
+  }
+  function setScale(feetPerPixel, note) {
+    pushUndo();
+    doc.feetPerPixel = feetPerPixel;
+    scaleText(); renderLists(); persist();
+    TEA.toast(note || "Scale set");
+  }
+
+  function hitItem(p) {
+    var slop = 18 / view.scale;
+    function nearSeg(a, b) {
+      var dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+      var t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
+      return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+    }
+    for (var i = marks.length - 1; i >= 0; i--) {
+      var m = marks[i];
+      if ((m.type === "text" || m.type === "comment") && Math.hypot(p.x - m.x, p.y - m.y) < slop * 2) return { kind: "mark", id: m.id, item: m };
+      var pts = m.points || [];
+      for (var s = 1; s < pts.length; s++) if (nearSeg(pts[s - 1], pts[s]) < slop) return { kind: "mark", id: m.id, item: m };
+    }
+    for (var j = measures.length - 1; j >= 0; j--) {
+      var g = measures[j];
+      for (var k = 1; k < g.points.length; k++) if (nearSeg(g.points[k - 1], g.points[k]) < slop) return { kind: "measure", id: g.id, item: g };
+    }
+    return null;
+  }
+  function translateItem(item, dx, dy) {
+    if (item.points) item.points.forEach(function (p) { p.x += dx; p.y += dy; });
+    if (item.x != null) { item.x += dx; item.y += dy; }
+  }
+
+  function commitMeasure(points) {
+    if (!points || points.length < 2) return;
+    pushUndo();
+    measures.push({ id: uid(), kind: points.length > 2 ? "run" : "dist", label: currentLabel(), points: points.map(copyPt) });
+    draft = null; anchor = null;
+    drawOverlay(); renderLists(); persist();
+  }
+  function commitMark(mark) {
+    pushUndo();
+    mark.id = uid(); mark.color = mark.color || color; mark.width = mark.width || stroke;
+    marks.push(mark);
+    draft = null;
+    drawOverlay(); renderLists(); persist();
+  }
+  function copyPt(p) { return { x: p.x, y: p.y }; }
+
+  function onDown(e) {
+    if (e.target.closest && e.target.closest("button, input, select, label, a")) return;
+    viewport.setPointerCapture(e.pointerId);
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pointers).length >= 2) { gesturePinch = true; pinch = pointerPair(); draft = null; return; }
+    down = toBitmap(e.clientX, e.clientY);
+    moved = 0;
+    if (mode === "pen" || mode === "highlight") {
+      draft = { type: mode, kind: mode, points: [copyPt(down)], color: color, width: stroke };
+    } else if (mode === "arrow" || mode === "dist") {
+      draft = { type: mode === "arrow" ? "arrow" : "dist", kind: mode, points: [copyPt(down), copyPt(down)], color: color, width: stroke };
+    }
+    showLoupe(e);
+  }
+  function pointerPair() {
+    var pts = Object.keys(pointers).map(function (id) { return pointers[id]; });
+    if (pts.length < 2) return null;
+    return { a: pts[0], b: pts[1], dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 };
+  }
+  function onMove(e) {
+    if (!pointers[e.pointerId]) return;
+    var prev = pointers[e.pointerId];
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pointers).length >= 2 && pinch) {
+      var now = pointerPair();
+      if (now && pinch.dist) {
+        zoomAt(now.midX, now.midY, now.dist / pinch.dist);
+        view.x += now.midX - pinch.midX; view.y += now.midY - pinch.midY;
+        applyView();
+        pinch = now;
+      }
+      return;
+    }
+    var p = toBitmap(e.clientX, e.clientY);
+    moved += Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
+    if (mode === "pan" && down) { view.x += e.clientX - prev.x; view.y += e.clientY - prev.y; applyView(); }
+    else if ((mode === "pen" || mode === "highlight") && draft) { draft.points.push(copyPt(p)); drawOverlay(); }
+    else if ((mode === "arrow" || mode === "dist") && draft && moved > 6) { draft.points[1] = copyPt(p); drawOverlay(); liveText(); }
+    else if (mode === "select" && selected && selected.dragging && moved > 3) {
+      translateItem(selected.item, p.x - selected.last.x, p.y - selected.last.y);
+      selected.last = p; drawOverlay();
+    }
+    if (mode === "scale" || mode === "dist" || mode === "run") showLoupe(e);
+  }
+  function onUp(e) {
+    delete pointers[e.pointerId];
+    if (Object.keys(pointers).length >= 1) return;
+    var skip = gesturePinch;
+    gesturePinch = false;
+    pinch = null;
+    hideLoupe();
+    if (skip) { down = null; draft = null; drawOverlay(); return; }
+    var p = toBitmap(e.clientX, e.clientY);
+    if (mode === "scale" && moved < 8) addScalePoint(down || p);
+    else if (mode === "comment" && moved < 8) dropNote("comment", down || p);
+    else if (mode === "text" && moved < 8) dropNote("text", down || p);
+    else if (mode === "pen" || mode === "highlight") { if (draft && draft.points.length > 1) commitMark(draft); else draft = null; }
+    else if (mode === "arrow") { if (draft && moved > 8) commitMark(draft); else draft = null; }
+    else if (mode === "dist") {
+      if (draft && moved > 8) commitMeasure(draft.points);
+      else tapDistance(down || p);
+      draft = null;
+    } else if (mode === "run" && moved < 8) {
+      if (!draft) draft = { kind: "run", points: [] };
+      draft.points.push(copyPt(down || p));
+      drawOverlay(); liveText();
+    } else if (mode === "select" && moved < 8) {
+      var hit = hitItem(down || p);
+      selected = hit ? { kind: hit.kind, id: hit.id, item: hit.item, dragging: false, last: p } : null;
+      drawOverlay();
+    }
+    if (mode === "select" && selected) selected.dragging = false;
+    down = null;
+  }
+  function addScalePoint(p) {
+    if (doc.scalePts.length >= 2) doc.scalePts = [];
+    doc.scalePts.push(copyPt(p));
+    drawOverlay();
+    liveText();
+    if (doc.scalePts.length === 2) $("liveRead").textContent = "Enter the real length, then apply it.";
+  }
+  function tapDistance(p) {
+    if (!anchor) { anchor = copyPt(p); drawOverlay(); $("liveRead").textContent = "Tap the other end."; return; }
+    commitMeasure([anchor, copyPt(p)]);
+  }
+  function dropNote(type, p) {
+    var text = ($("noteText").value || "").trim();
+    if (!text) { TEA.toast("Type the note first"); return; }
+    commitMark({ type: type, x: p.x, y: p.y, text: text, color: color, width: stroke });
+  }
+
+  function showLoupe(e) {
+    var p = toBitmap(e.clientX, e.clientY);
+    var ctx = loupe.getContext("2d");
+    var src = 36;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 148, 148);
+    ctx.drawImage(docCanvas, p.x - src, p.y - src, src * 2, src * 2, 0, 0, 148, 148);
+    ctx.strokeStyle = "#f5c400"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(74, 58); ctx.lineTo(74, 90); ctx.moveTo(58, 74); ctx.lineTo(90, 74); ctx.stroke();
+    var rect = viewport.getBoundingClientRect();
+    var lx = e.clientX - rect.left - 160;
+    var ly = e.clientY - rect.top - 170;
+    if (lx < 8) lx = e.clientX - rect.left + 24;
+    if (ly < 8) ly = e.clientY - rect.top + 24;
+    loupe.style.left = lx + "px"; loupe.style.top = ly + "px";
+    loupe.hidden = false;
+  }
+  function hideLoupe() { loupe.hidden = true; }
+
+  viewport.addEventListener("pointerdown", onDown, true);
+  viewport.addEventListener("pointermove", onMove, true);
+  viewport.addEventListener("pointerup", onUp, true);
+  viewport.addEventListener("pointercancel", onUp, true);
+  viewport.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive: false });
+
+  function afterSheet() {
+    fit();
+    undoStack = []; redoStack = [];
+    measures = []; marks = []; doc.scalePts = []; doc.feetPerPixel = 0; draft = null; anchor = null;
+    loadState();
+    drawOverlay(); scaleText(); renderLists();
+    $("fileNote").textContent = doc.name + (doc.pages > 1 ? " · page " + doc.page + " of " + doc.pages : "");
+  }
+  async function renderPdfPage(num) {
+    var page = await pdfDoc.getPage(num);
+    var viewportPdf = page.getViewport({ scale: 2 });
+    sizeCanvases(viewportPdf.width, viewportPdf.height);
+    await page.render({ canvasContext: docCanvas.getContext("2d"), viewport: viewportPdf }).promise;
+    var box = page.view;
+    doc.widthPts = box[2] - box[0];
+    doc.page = num;
+    afterSheet();
+  }
+  function fillPages() {
+    var sel = $("pagePick");
+    sel.innerHTML = "";
+    for (var i = 1; i <= doc.pages; i++) {
+      var o = document.createElement("option");
+      o.value = String(i); o.textContent = "Page " + i;
+      if (i === doc.page) o.selected = true;
+      sel.appendChild(o);
+    }
+    $("pageWrap").hidden = doc.pages < 2;
+  }
+  async function openFile(file) {
+    doc.name = file.name;
+    var buf = await file.arrayBuffer();
+    if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+      pdfBytes = buf.slice(0);
+      pdfDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+      doc.pages = pdfDoc.numPages;
+      fillPages();
+      await renderPdfPage(1);
+    } else {
+      pdfBytes = null; pdfDoc = null; doc.pages = 1; doc.widthPts = 0; doc.page = 1;
+      fillPages();
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        sizeCanvases(img.naturalWidth, img.naturalHeight);
+        docCanvas.getContext("2d").drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        afterSheet();
+      };
+      img.src = url;
+    }
+  }
+
+  $("file").addEventListener("change", function () {
+    var file = $("file").files && $("file").files[0];
+    if (!file) return;
+    openFile(file).catch(function () { TEA.toast("That file did not open"); });
+  });
+  $("pagePick").addEventListener("change", function () { if (pdfDoc) renderPdfPage(Number($("pagePick").value)).catch(function () { TEA.toast("That page did not draw"); }); });
+  $("prevPage").addEventListener("click", function () { if (pdfDoc && doc.page > 1) renderPdfPage(doc.page - 1); });
+  $("nextPage").addEventListener("click", function () { if (pdfDoc && doc.page < doc.pages) renderPdfPage(doc.page + 1); });
+  $("fitBtn").addEventListener("click", fit);
+
+  document.getElementById("modes").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-mode]");
+    if (!btn) return;
+    mode = btn.getAttribute("data-mode");
+    draft = null; anchor = null;
+    document.querySelectorAll("#modes .btn").forEach(function (b) { b.className = "btn " + (b === btn ? "btn-accent" : "btn-ghost"); });
+    liveText(); drawOverlay();
+  });
+  document.querySelector(".tool-dock").addEventListener("click", function (e) {
+    var sw = e.target.closest("[data-color]");
+    if (sw) {
+      color = sw.getAttribute("data-color");
+      document.querySelectorAll(".swatch").forEach(function (s) { s.classList.toggle("on", s === sw); });
+    }
+    var st = e.target.closest("[data-stroke]");
+    if (st) {
+      stroke = Number(st.getAttribute("data-stroke"));
+      document.querySelectorAll("[data-stroke]").forEach(function (b) { b.className = "btn " + (b === st ? "btn-accent" : "btn-ghost"); });
+    }
+  });
+  $("labels").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-label]");
+    if (!b) return;
+    label = b.getAttribute("data-label");
+    $("customLabel").value = "";
+    document.querySelectorAll("#labels .btn").forEach(function (x) { x.className = "btn " + (x === b ? "btn-accent" : "btn-ghost"); });
+  });
+
+  $("applyScale").addEventListener("click", function () {
+    if (doc.scalePts.length < 2) { TEA.toast("Tap two points on the known line first"); return; }
+    var feet = realFeetFromForm();
+    var scale = F.planScaleFromPoints(doc.scalePts[0], doc.scalePts[1], feet);
+    if (!scale) { TEA.toast("Enter the real length"); return; }
+    setScale(scale.feetPerPixel, "Scale set from the known line");
+  });
+  function sheetScale(opts) {
+    if (!doc.widthPts) { TEA.toast("A printed ratio needs a PDF page size. Use a known length on a scan or a photo."); return; }
+    var scale = F.planScaleFromSheet(Object.assign({ pageWidthPts: doc.widthPts, renderWidthPx: docCanvas.width }, opts));
+    if (!scale) { TEA.toast("Enter the scale"); return; }
+    setScale(scale.feetPerPixel, "Scale set from the printed ratio");
+  }
+  $("applyArch").addEventListener("click", function () { sheetScale({ feetPerPaperInch: TEA.num($("ratioFeet").value) }); });
+  $("applyRatio").addEventListener("click", function () { sheetScale({ ratio: TEA.num($("ratioN").value) }); });
+  $("clearScale").addEventListener("click", function () { doc.scalePts = []; drawOverlay(); liveText(); });
+  $("finishRun").addEventListener("click", function () { if (draft && draft.points && draft.points.length > 1) commitMeasure(draft.points); else TEA.toast("Tap the run first"); });
+  $("undoBtn").addEventListener("click", undo);
+  $("redoBtn").addEventListener("click", redo);
+  $("deleteBtn").addEventListener("click", function () {
+    if (!selected) { TEA.toast("Select a mark or a length first"); return; }
+    pushUndo();
+    if (selected.kind === "mark") marks = marks.filter(function (m) { return m.id !== selected.id; });
+    else measures = measures.filter(function (m) { return m.id !== selected.id; });
+    selected = null; drawOverlay(); renderLists(); persist();
+  });
+  $("clearBtn").addEventListener("click", function () {
+    if (!confirm("Clear lengths and markup on this page?")) return;
+    pushUndo(); measures = []; marks = []; draft = null; selected = null; drawOverlay(); renderLists(); persist();
+  });
+  $("list").addEventListener("click", function (e) {
+    var del = e.target.closest("[data-del]");
+    if (del) {
+      pushUndo();
+      var id = Number(del.getAttribute("data-id"));
+      if (del.getAttribute("data-del") === "mark") marks = marks.filter(function (m) { return m.id !== id; });
+      else measures = measures.filter(function (m) { return m.id !== id; });
+      drawOverlay(); renderLists(); persist();
+      return;
+    }
+    var row = e.target.closest("[data-pick]");
+    if (!row) return;
+    selected = { kind: row.getAttribute("data-pick"), id: Number(row.getAttribute("data-id")), item: null, dragging: false, last: { x: 0, y: 0 } };
+    selected.item = (selected.kind === "mark" ? marks : measures).filter(function (m) { return m.id === selected.id; })[0];
+    mode = "select";
+    drawOverlay();
+  });
+  viewport.addEventListener("pointerdown", function (e) {
+    if (mode !== "select" || e.button) return;
+    var p = toBitmap(e.clientX, e.clientY);
+    var hit = hitItem(p);
+    if (!hit) return;
+    pushUndo();
+    selected = { kind: hit.kind, id: hit.id, item: hit.item, dragging: true, last: p };
+  }, true);
+
+  function download(name, blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  $("exportJson").addEventListener("click", function () {
+    download((doc.name || "plan") + "-markup.json", new Blob([JSON.stringify(stateObj(), null, 2)], { type: "application/json" }));
+  });
+  $("importJson").addEventListener("change", function () {
+    var file = $("importJson").files[0];
+    $("importJson").value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        pushUndo();
+        applyState(JSON.parse(String(reader.result)));
+        persist();
+        TEA.toast("Markup imported");
+      } catch (e) { TEA.toast("That file is not plan markup"); }
+    };
+    reader.readAsText(file);
+  });
+  $("exportPng").addEventListener("click", function () {
+    if (!docCanvas.width) { TEA.toast("Open a sheet first"); return; }
+    var c = document.createElement("canvas");
+    c.width = docCanvas.width; c.height = docCanvas.height;
+    var g = c.getContext("2d");
+    g.drawImage(docCanvas, 0, 0);
+    g.drawImage(overlay, 0, 0);
+    c.toBlob(function (blob) { download((doc.name || "plan") + "-page.png", blob); }, "image/png");
+  });
+  $("exportPdf").addEventListener("click", function () {
+    if (!pdfBytes || !window.PDFLib) { TEA.toast("Open the original PDF to export a marked sheet. A photo can be exported as PNG."); return; }
+    exportMarkedPdf().catch(function () { TEA.toast("The marked PDF could not be built"); });
+  });
+  async function exportMarkedPdf() {
+    var lib = PDFLib;
+    var out = await lib.PDFDocument.load(pdfBytes);
+    var page = out.getPages()[doc.page - 1];
+    var height = page.getHeight();
+    var s = docCanvas.width / doc.widthPts;
+    var font = await out.embedFont(lib.StandardFonts.Helvetica);
+    function P(p) { return { x: p.x / s, y: height - p.y / s }; }
+    function col(hex) { var c = hexRgb(hex || "#f5c400"); return lib.rgb(c.r, c.g, c.b); }
+    marks.forEach(function (m) {
+      var c = col(m.color);
+      if ((m.type === "pen" || m.type === "highlight") && m.points && m.points.length > 1) {
+        for (var i = 1; i < m.points.length; i++) {
+          page.drawLine({ start: P(m.points[i - 1]), end: P(m.points[i]), thickness: (m.type === "highlight" ? 10 : (m.width || 2)) / s, color: c, opacity: m.type === "highlight" ? 0.35 : 1 });
+        }
+      }
+      if (m.type === "arrow" && m.points && m.points.length >= 2) {
+        var a = P(m.points[0]), b = P(m.points[m.points.length - 1]);
+        page.drawLine({ start: a, end: b, thickness: (m.width || 2) / s, color: c });
+        var ang = Math.atan2(b.y - a.y, b.x - a.x), size = 8;
+        page.drawLine({ start: b, end: { x: b.x - size * Math.cos(ang - 0.4), y: b.y - size * Math.sin(ang - 0.4) }, thickness: 1.5, color: c });
+        page.drawLine({ start: b, end: { x: b.x - size * Math.cos(ang + 0.4), y: b.y - size * Math.sin(ang + 0.4) }, thickness: 1.5, color: c });
+      }
+      if (m.type === "comment" || m.type === "text") {
+        var at = P({ x: m.x, y: m.y });
+        page.drawText(String(m.text || "").slice(0, 180), { x: at.x + 6, y: at.y, size: 10, font: font, color: c });
+      }
+    });
+    measures.forEach(function (m) {
+      var c = lib.rgb(0.96, 0.77, 0);
+      for (var i = 1; i < m.points.length; i++) page.drawLine({ start: P(m.points[i - 1]), end: P(m.points[i]), thickness: 1.25, color: c });
+      if (m.points.length && doc.feetPerPixel) {
+        var end = P(m.points[m.points.length - 1]);
+        var feet = F.planFeet(m.points, doc.feetPerPixel);
+        page.drawText((m.label ? m.label + " " : "") + F.planFormatFtIn(feet), { x: end.x + 4, y: end.y + 4, size: 9, font: font, color: c });
+      }
+    });
+    var bytes = await out.save();
+    download((doc.name || "plan").replace(/\.pdf$/i, "") + "-marked.pdf", new Blob([bytes], { type: "application/pdf" }));
+  }
+  $("exportCsv").addEventListener("click", function () {
+    var rows = [["File", "Page", "Label", "Feet-inches", "Feet", "Metres"]];
+    measures.forEach(function (m) {
+      var feet = doc.feetPerPixel ? F.planFeet(m.points, doc.feetPerPixel) : 0;
+      rows.push([doc.name, doc.page, m.label || "", F.planFormatFtIn(feet), TEA.round(feet, 3), TEA.round(F.planMeters(feet), 3)]);
+    });
+    if (rows.length === 1) { TEA.toast("No lengths yet"); return; }
+    TEA.csv("TEA-plan-measure.csv", rows);
+  });
+
+  document.querySelectorAll("#modes .btn").forEach(function (b, i) { if (i) b.className = "btn btn-ghost"; });
+  renderLists();
+  scaleText();
+})();
+</script>
+</body>
+</html>
