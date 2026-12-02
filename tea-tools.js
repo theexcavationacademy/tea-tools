@@ -223,6 +223,216 @@
       return (L * W * H) / 3;
     },
 
+    /* Jobsite pile volumes. Linear units in, cubic units out. */
+    coneVolume: function (radius, height) {
+      if (!(radius > 0) || !(height > 0)) return 0;
+      return Math.PI * radius * radius * height / 3;
+    },
+    frustumVolume: function (radiusBottom, radiusTop, height) {
+      if (!(height > 0) || !(radiusBottom > 0)) return 0;
+      var R = radiusBottom, r = Math.max(0, radiusTop || 0);
+      return Math.PI * height / 3 * (R * R + R * r + r * r);
+    },
+    /* Peaked long pile with round ends. Length along the ridge, width across.
+       When length equals width the solid is a cone. */
+    windrowRounded: function (length, width, height) {
+      if (!(length > 0) || !(width > 0) || !(height > 0)) return 0;
+      if (length < width) return Math.PI * length * width * height / 12;
+      var prism = (width * height / 2) * (length - width);
+      var ends = Math.PI * width * width * height / 12;
+      return prism + ends;
+    },
+    /* Flat-top round pile, radii. */
+    /* Rectangular flat-top, linear sides. Exact prismoid. */
+    rectFrustum: function (lengthBottom, widthBottom, lengthTop, widthTop, height) {
+      if (!(height > 0)) return 0;
+      var Lb = lengthBottom, Wb = widthBottom, Lt = Math.max(0, lengthTop || 0), Wt = Math.max(0, widthTop || 0);
+      return height / 6 * (Lb * Wb + Lt * Wt + (Lb + Lt) * (Wb + Wt));
+    },
+    heightFromSlope: function (slopeLength, horizontalRun) {
+      if (!(slopeLength > 0) || !(horizontalRun >= 0)) return null;
+      if (slopeLength <= horizontalRun) return null;
+      return Math.sqrt(slopeLength * slopeLength - horizontalRun * horizontalRun);
+    },
+    heightFromClinometer: function (eyeHeight, standOff, angleDeg) {
+      if (!(standOff >= 0) || !isFinite(angleDeg)) return null;
+      var rad = angleDeg * Math.PI / 180;
+      var rise = standOff * Math.tan(rad);
+      if (!isFinite(rise)) return null;
+      return (eyeHeight || 0) + rise;
+    },
+    radiusFromPerimeter: function (perimeter) {
+      if (!(perimeter > 0)) return 0;
+      return perimeter / (2 * Math.PI);
+    },
+    applyCorrection: function (volume, percent) {
+      return volume * (1 + (Number(percent) || 0) / 100);
+    },
+
+    polygonSignedArea: function (pts) {
+      var a = 0;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], q = pts[(i + 1) % pts.length];
+        a += p.x * q.z - q.x * p.z;
+      }
+      return a / 2;
+    },
+    ringCCW: function (pts) {
+      var copy = pts.slice();
+      if (formulas.polygonSignedArea(copy) < 0) copy.reverse();
+      return copy;
+    },
+    pointInRing: function (x, z, pts) {
+      var inside = false;
+      for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        var xi = pts[i].x, zi = pts[i].z, xj = pts[j].x, zj = pts[j].z;
+        var hit = ((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / ((zj - zi) || 1e-12) + xi);
+        if (hit) inside = !inside;
+      }
+      return inside;
+    },
+    /* Volume of a polygonal pyramid. Exact, apex may sit anywhere in plan. */
+    pyramidVolume: function (base, apex) {
+      if (!base || base.length < 3 || !apex) return 0;
+      var ring = formulas.ringCCW(base);
+      var y0 = 0;
+      ring.forEach(function (p) { y0 += p.y || 0; });
+      y0 /= ring.length;
+      var v = 0;
+      for (var i = 0; i < ring.length; i++) {
+        var b = ring[i], c = ring[(i + 1) % ring.length];
+        var area = ((b.x - apex.x) * (c.z - apex.z) - (c.x - apex.x) * (b.z - apex.z)) / 2;
+        var h = ((apex.y - y0) + ((b.y || 0) - y0) + ((c.y || 0) - y0)) / 3;
+        v += area * h;
+      }
+      return Math.abs(v);
+    },
+    _resampleClosed: function (pts, n) {
+      var P = formulas.ringCCW(pts);
+      var segs = [];
+      var total = 0;
+      for (var i = 0; i < P.length; i++) {
+        var a = P[i], b = P[(i + 1) % P.length];
+        var len = Math.hypot(b.x - a.x, b.z - a.z);
+        segs.push({ a: a, b: b, len: len, start: total });
+        total += len;
+      }
+      if (!(total > 0)) return P.slice(0, n);
+      var out = [];
+      for (var k = 0; k < n; k++) {
+        var dist = (k / n) * total;
+        var seg = segs[segs.length - 1];
+        for (var s = 0; s < segs.length; s++) {
+          if (dist <= segs[s].start + segs[s].len) { seg = segs[s]; break; }
+        }
+        var t = seg.len > 0 ? (dist - seg.start) / seg.len : 0;
+        t = Math.max(0, Math.min(1, t));
+        out.push({
+          x: seg.a.x + (seg.b.x - seg.a.x) * t,
+          y: (seg.a.y || 0) + ((seg.b.y || 0) - (seg.a.y || 0)) * t,
+          z: seg.a.z + (seg.b.z - seg.a.z) * t
+        });
+      }
+      return out;
+    },
+    /* Loft a base ring to a top ring and integrate down to the base plane. */
+    loftVolume: function (base, top) {
+      if (!base || base.length < 3 || !top || top.length < 3) return 0;
+      var y0 = 0;
+      base.forEach(function (p) { y0 += p.y || 0; });
+      y0 /= base.length;
+      var N = 64;
+      var B = formulas._resampleClosed(base, N);
+      var T = formulas._resampleClosed(top, N);
+      var best = 0, bestD = Infinity;
+      for (var i = 0; i < N; i++) {
+        var dx = T[i].x - B[0].x, dz = T[i].z - B[0].z, d2 = dx * dx + dz * dz;
+        if (d2 < bestD) { bestD = d2; best = i; }
+      }
+      var Tr = [];
+      for (var k = 0; k < N; k++) Tr.push(T[(k + best) % N]);
+      var v = 0;
+      function add(a, b, c) {
+        var area = ((b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)) / 2;
+        var h = ((a.y - y0) + (b.y - y0) + (c.y - y0)) / 3;
+        v += area * h;
+      }
+      for (var n = 0; n < N; n++) {
+        var j = (n + 1) % N;
+        add(B[n], Tr[j], Tr[n]);
+        add(B[n], B[j], Tr[j]);
+      }
+      var cx = 0, cy = 0, cz = 0;
+      Tr.forEach(function (p) { cx += p.x; cy += p.y; cz += p.z; });
+      var cent = { x: cx / N, y: cy / N, z: cz / N };
+      for (var m = 0; m < N; m++) add(cent, Tr[m], Tr[(m + 1) % N]);
+      return Math.abs(v);
+    },
+    /* Sharp ridge: tent from the ridge polyline down to the toe ring. */
+    ridgeVolume: function (base, ridge) {
+      if (!base || base.length < 3 || !ridge || ridge.length < 2) return 0;
+      var ring = formulas.ringCCW(base);
+      var y0 = 0;
+      ring.forEach(function (p) { y0 += p.y || 0; });
+      y0 /= ring.length;
+      function closest(x, z) {
+        var best = null;
+        for (var i = 0; i < ridge.length - 1; i++) {
+          var a = ridge[i], b = ridge[i + 1];
+          var vx = b.x - a.x, vz = b.z - a.z;
+          var len2 = vx * vx + vz * vz;
+          var t = len2 > 0 ? ((x - a.x) * vx + (z - a.z) * vz) / len2 : 0;
+          t = Math.max(0, Math.min(1, t));
+          var px = a.x + vx * t, pz = a.z + vz * t;
+          var dist = Math.hypot(x - px, z - pz);
+          var y = (a.y || 0) + ((b.y || 0) - (a.y || 0)) * t;
+          if (!best || dist < best.dist) best = { dist: dist, x: px, z: pz, y: y };
+        }
+        return best;
+      }
+      function rayExit(x, z, dx, dz) {
+        var best = Infinity;
+        for (var i = 0; i < ring.length; i++) {
+          var a = ring[i], b = ring[(i + 1) % ring.length];
+          var ex = b.x - a.x, ez = b.z - a.z;
+          var det = dx * ez - dz * ex;
+          if (Math.abs(det) < 1e-12) continue;
+          var t = ((a.x - x) * ez - (a.z - z) * ex) / det;
+          var u = ((a.x - x) * dz - (a.z - z) * dx) / det;
+          if (t > 1e-6 && u >= -1e-6 && u <= 1 + 1e-6 && t < best) best = t;
+        }
+        return best;
+      }
+      var box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+      ring.forEach(function (p) {
+        box.minX = Math.min(box.minX, p.x); box.maxX = Math.max(box.maxX, p.x);
+        box.minZ = Math.min(box.minZ, p.z); box.maxZ = Math.max(box.maxZ, p.z);
+      });
+      var n = 90;
+      var sx = (box.maxX - box.minX) / n, sz = (box.maxZ - box.minZ) / n;
+      if (!(sx > 0) || !(sz > 0)) return 0;
+      var vol = 0;
+      for (var ix = 0; ix < n; ix++) {
+        for (var iz = 0; iz < n; iz++) {
+          var x = box.minX + (ix + 0.5) * sx;
+          var z = box.minZ + (iz + 0.5) * sz;
+          if (!formulas.pointInRing(x, z, ring)) continue;
+          var c = closest(x, z);
+          var h = c.y;
+          if (c.dist > 1e-4) {
+            var dx = (x - c.x) / c.dist, dz = (z - c.z) / c.dist;
+            var exit = rayExit(x, z, dx, dz);
+            var total = c.dist + (isFinite(exit) ? exit : 0);
+            var t = total > 0 ? Math.min(1, c.dist / total) : 1;
+            h = c.y * (1 - t) + y0 * t;
+          }
+          var rise = h - y0;
+          if (rise > 0) vol += rise * sx * sz;
+        }
+      }
+      return vol;
+    },
+
     compaction: function (field, max) {
       if (!(max > 0) || !Number.isFinite(field)) return null;
       return (field / max) * 100;
